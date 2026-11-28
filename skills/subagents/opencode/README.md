@@ -2,6 +2,10 @@
 
 Delegate coding to OpenCode CLI: features, PR review.
 
+## When to use
+
+- When the user asks to delegate coding or PR review to OpenCode CLI.
+
 | Field | Value |
 |---|---|
 | Origin | Vendored from the Hermes Agent bundled skill library (commit f5ec6a0 ingest; folder renamed `meta` → `subagents` since) |

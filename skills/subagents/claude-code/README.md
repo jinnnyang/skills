@@ -2,6 +2,10 @@
 
 Delegate coding to Claude Code CLI: features, PRs, code review workflows.
 
+## When to use
+
+- When the user asks to delegate coding work (features, PRs, code review) to Claude Code CLI.
+
 | Field | Value |
 |---|---|
 | Origin | Vendored from the Hermes Agent bundled skill library (commit f5ec6a0 ingest; folder renamed `meta` → `subagents` since) |

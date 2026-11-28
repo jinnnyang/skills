@@ -2,6 +2,10 @@
 
 Clone/create/fork repos; manage remotes, releases.
 
+## When to use
+
+- Cloning, creating, or forking repos; managing remotes and releases.
+
 | Field | Value |
 |---|---|
 | Origin | Original work, authored in-repo |

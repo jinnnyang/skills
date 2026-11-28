@@ -2,6 +2,10 @@
 
 Review PRs and local changes: diff strategies, checklists (debug statements, secrets, conflict markers), structured output format.
 
+## When to use
+
+- Reviewing PRs on GitHub via gh/REST: diffs, inline comments. For local changes since a fixed point, use engineering/code-review instead.
+
 | Field | Value |
 |---|---|
 | Origin | Original work, authored in-repo |

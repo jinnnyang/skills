@@ -2,6 +2,10 @@
 
 大雾型超大工作（单 session 装不下）的寻路规划：把「通往目的地的路」画成 issue tracker 上的共享决策票地图（decision tickets，问的是决策不是施工切片），一次解一票，路线清晰后移交 to-spec。
 
+## 触发条件
+
+- 一大块工作超出单个 agent 会话的容量，需要拆成 issue tracker 上的决策工单地图并逐个解决时。
+
 ## 依赖
 
 - 步骤 1 调用 `grilling` + `domain-modeling`（均在本仓库 `skills/engineering/`）。

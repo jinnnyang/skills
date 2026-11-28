@@ -2,6 +2,10 @@
 
 Full PR lifecycle: branch, commit, open, track CI, merge.
 
+## When to use
+
+- The full PR lifecycle on GitHub: branch, commit, open, CI, merge.
+
 | Field | Value |
 |---|---|
 | Origin | Original work, authored in-repo |

@@ -2,6 +2,10 @@
 
 领域建模：主动挑战术语、构造边界场景，谈定即落盘——更新 `GLOSSARY.md`（格式见 GLOSSARY-FORMAT.md）、写 ADR（格式见 ADR-FORMAT.md）。文件惰性创建：有内容可写才建。
 
+## 触发条件
+
+- 讨论代码库术语、编写或修改 GLOSSARY.md、记录或修改 ADR 时。
+
 ## 依赖
 
 - 无外部依赖。被 grill-with-docs、wayfinder 引用；前者产出的 GLOSSARY.md/ADR 由它维护。

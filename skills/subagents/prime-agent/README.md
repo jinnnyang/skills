@@ -4,6 +4,10 @@ Orchestrate prime-agent sessions: workspace/role isolation, task briefs,
 delegate.sh / setup-profiles.sh scripts. Companion to the installed
 prime-delegate Hermes plugin (prime_spawn/prime_status/prime_respond/prime_stop).
 
+## When to use
+
+- When the user asks to delegate tasks to prime-agent CLI (coding, MCP), or mentions prime_spawn / prime-delegate.
+
 | Field | Value |
 |---|---|
 | Origin | Original work, authored in-repo (rewritten from a verified live workflow, commits 2bf5d6c → ce84787) |

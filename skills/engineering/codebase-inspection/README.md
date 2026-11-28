@@ -2,6 +2,10 @@
 
 Inspect codebases with pygount: LOC, language ratios, file composition.
 
+## When to use
+
+- When the user asks for codebase size or composition statistics: LOC, languages, ratios (pygount).
+
 | Field | Value |
 |---|---|
 | Origin | Vendored from the Hermes Agent bundled skill library |

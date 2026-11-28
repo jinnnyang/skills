@@ -2,6 +2,11 @@
 
 确定性产物校验 CLI：file/xlsx/docx/pdf/pptx/text/archive/rubric 八个家族、58 个子命令，交付前自检「文件结构和数值对不对」这类有确定答案的问题。每次调用输出一个 JSON 对象（`ok` / `result.passed` / `evidence.quote`，`ok` 报工具执行、结论在 `result.passed`），证据可直接引用。**只读**：绝不创建或修改被检查的文件。
 
+## 触发条件
+
+- 交付或上传文件前的确定性校验：文件格式、sheet/章节存在性、单元格值、公式、关键词、字数、页数、占位符、签名等。
+- 需要对产物做有确定答案的检查（只读，不修改被检文件）。
+
 | Field | Value |
 |---|---|
 | Origin | Vendored from Doubao desktop agent workspace skills (`...\.doubao\agent_mode\workspace\.skills\verifier-hub` v2.1) |

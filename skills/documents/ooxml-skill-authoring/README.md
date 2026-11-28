@@ -3,6 +3,10 @@
 Meta-skill for building or fixing *original* docx/pptx/xlsx skills in this repo:
 license gates, schema sourcing rules, validation chain.
 
+## When to use
+
+- When building or fixing original docx/pptx/xlsx skills in this repo — license gates, schema sourcing, validation chain.
+
 | Field | Value |
 |---|---|
 | Origin | Original work, authored in-repo from this project's own licensing decisions |

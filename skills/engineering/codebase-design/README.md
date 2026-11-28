@@ -2,6 +2,11 @@
 
 深模块设计的共享词汇表：module / interface / depth / seam / adapter / leverage / locality，及删除测试、「接口即测试面」「一个 adapter = 假想 seam，两个 = 真 seam」等原则。DEEPENING.md 与 DESIGN-IT-TWICE.md 为进阶参考。
 
+## 触发条件
+
+- 用户想设计或改进模块接口、寻找「深模块」机会、决定 seam 位置、让代码更可测试或对 AI 更可导航。
+- 其他技能需要 deep-module 词汇时。
+
 ## 依赖
 
 - 无外部依赖。上游 improve-codebase-architecture（未收编）会调用它取词汇；TDD 流程也可参考。

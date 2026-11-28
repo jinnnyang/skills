@@ -2,6 +2,10 @@
 
 GitHub auth setup: HTTPS tokens, SSH keys, gh CLI login — detection flow with decision tree.
 
+## When to use
+
+- GitHub authentication problems: HTTPS tokens, SSH keys, gh CLI login.
+
 | Field | Value |
 |---|---|
 | Origin | Original work, authored in-repo |

@@ -2,6 +2,10 @@
 
 Pull a GitHub repo's understanding material — DeepWiki docs, Gitingest code digest, or GitDiagram architecture diagram — then read or edit it **section-by-section** so you never stuff a whole large document into context.
 
+## When to use
+
+- Pulling a GitHub repo's docs, code digest, or architecture diagram (DeepWiki / Gitingest / GitDiagram) and reading it section-by-section.
+
 It pairs four TypeScript CLIs:
 
 - **`deepwiki.com.ts`** — fetch a repo's wiki `structure.md` + `contents.md` and cache them locally.

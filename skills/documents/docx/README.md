@@ -3,6 +3,10 @@
 Create, read, edit, and analyze Word documents (.docx/.dotx) — including tracked
 changes, comments, and OOXML schema validation.
 
+## When to use
+
+- Any task involving .docx or .dotx files: creating, reading, or editing Word documents; tracked changes; comments; find/replace (including across split runs); extracting or reorganizing content.
+
 | Field | Value |
 |---|---|
 | Origin | Original work. Design was informed by reading Anthropic's `document-skills/docx` (source-available, **not** redistributable — no code or text from it is included) |

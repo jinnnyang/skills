@@ -2,6 +2,11 @@
 
 用 `npx skills` CLI(vercel-labs/skills,MIT)管理开放技能生态:发现(skills.sh 排行榜 + `find`)、安装(`add`,project/global、symlink/copy、锁文件)、更新(`check`/`update`)、移除(`remove`)、免安装试用(`use`),以及把本仓库作为技能源直装。
 
+## 触发条件
+
+- 用户想发现、安装、更新、试用或移除技能（「找个技能」「装个技能」「更新技能」）。
+- 用户想把本仓库（jinnnyang/skills）作为技能源装进某个 agent。
+
 | Field | Value |
 |---|---|
 | Origin | 自研;内容依据 [vercel-labs/skills](https://github.com/vercel-labs/skills) 的 `docs/`(commands.md、creating-skills.md、agents.md、troubleshooting.md,MIT) |

@@ -2,6 +2,11 @@
 
 Karpathy 式个人 LLM 知识库:agent 维护 `raw/`(不可变原始材料)与 `wiki/`(编译后的知识文章)两个目录。三种操作——**Ingest**(抓取→分诊→编译/级联更新)、**Query**(带引用的检索问答)、**Lint**(索引/链接/证据一致性检查,安全项自动修)。核心不变量:wiki 文章里每个承重事实都能在所链 raw 文件中逐字找到,由 `scripts/check_evidence.py` 验证。
 
+## 触发条件
+
+- 建立或维护个人 LLM 知识库：摄入材料（ingest）、查询知识（query）、质量检查（lint）。
+- 用户说「加进 wiki」「我对 X 了解什么」，或提到 LLM wiki / Karpathy wiki。
+
 | Field | Value |
 |---|---|
 | Origin | https://github.com/Astro-Han/karpathy-llm-wiki |

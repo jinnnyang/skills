@@ -3,6 +3,10 @@
 Create, edit, and analyze PowerPoint decks (.pptx/.potx): unpack-edit-repack,
 slide duplication/reordering, template filling, validation.
 
+## When to use
+
+- Any .pptx/.potx involvement: creating decks, reading or extracting content, editing slides, duplicating/reordering, filling templates, layouts, speaker notes, or comments. Trigger on mentions of "deck", "slides", "presentation", or a .pptx/.potx filename.
+
 | Field | Value |
 |---|---|
 | Origin | Original work (SKILL.md, scripts, validators) |
