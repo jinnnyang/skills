@@ -12,6 +12,7 @@
 |---|---|
 | Origin | Vendored from Doubao desktop agent workspace skills (`...\.doubao\agent_mode\workspace\.skills\doubao-human-signal` v2.2.9) |
 | Vendored date | 2026-10-23（上游随 Doubao 桌面端更新，无独立公开仓库） |
+| Upstream status | Doubao 2026-11-25 更新后该技能已从上游安装目录移除，本副本为唯一存世版本 |
 | Author / License | ByteDance Doubao team / 未附许可声明；经确认仅个人内部使用，不用于商业用途，不对外分发 |
 | Vendored scope | SKILL.md、references/ 11 个文件原样拷贝 |
 | Local modifications | frontmatter `name: doubao-human-signal` → `human-signal`（去平台前缀）；剔除 `agents/openai.yaml` |

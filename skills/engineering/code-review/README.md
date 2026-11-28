@@ -17,7 +17,7 @@
 
 | Field | Value |
 |---|---|
-| Origin | Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) v1.3.1 (`engineering/code-review`) |
+| Origin | Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) v1.3.1 (`engineering/code-review`)；v1.3.2 同步于 2026-11-28（sub-agent fresh context window 修正 #1341） |
 | Author / License | Matt Pocock / MIT（LICENSE 随目录保留） |
 | Vendored scope | SKILL.md 原样拷贝；剔除 `agents/openai.yaml`（Codex UI 元数据） |
 | Local modifications | none |

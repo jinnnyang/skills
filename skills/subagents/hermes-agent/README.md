@@ -11,7 +11,7 @@ Use, configure, theme, extend, and orchestrate Hermes Agent itself; references c
 | Origin | Vendored from the Hermes Agent bundled skill library (commit f5ec6a0 ingest; folder renamed `meta` → `subagents` since) |
 | Upstream | `%LOCALAPPDATA%/hermes/hermes-agent/skills/autonomous-ai-agents/hermes-agent` |
 | Author / License | Hermes Agent + Teknium / MIT |
-| Local modifications | Frontmatter only: `version`/`author`/`platforms` moved under `metadata:` for agentskills.io spec compliance (quick_validate). Content otherwise identical |
+| Local modifications | Frontmatter moved under `metadata:` for agentskills.io spec compliance (quick_validate); SKILL.md 增补 external-agent-delegation 引导段与 tags；`references/troubleshooting.md`、`references/windows-quirks.md` 为本机扩展版（中文 Windows/GBK、插件配置 bootstrap 排错等，上游无对应内容） |
 
 ## Sync notes
 

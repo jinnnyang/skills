@@ -14,6 +14,8 @@
 | Author / License | ByteDance Doubao team / 未附许可；仅个人内部使用，不用于商业用途。frontend-design.md 上游为 anthropics/skills（Apache-2.0），文内已注明改编 |
 | Vendored scope | SKILL.md、references/、scripts/ 原样拷贝 |
 | Local modifications | frontmatter `name: html` → `html-page`（避免与通用技能名冲突）；「发布成 doubao-html 链接」路径改为注明平台不适用；剔除 `agents/`、`assets/` |
+| Vendored date | 2026-10-23（上游随 Doubao 桌面端更新，无独立公开仓库） |
+| Upstream sync | 2026-11-28 对照上游重构版（SKILL.md v1.0.79，2026-11-25）：上游删除了 references/、SKILL.md 改为交付/发布向。本仓库保留原 SKILL.md 设计方法论与全部 references/（现为唯一存世副本），仅同步新版 `scripts/shot.py`（无自动修复，快检 + 截图 + `--json`），自检小节按新脚本重写，并吸收上游两条 CSS 规则（导航吸顶用 sticky、容器内文字用 span 包裹） |
 
 ## 实测
 

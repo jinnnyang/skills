@@ -10,6 +10,7 @@
 | Field | Value |
 |---|---|
 | Origin | Vendored from Doubao desktop agent workspace skills (`...\.doubao\agent_mode\workspace\.skills\verifier-hub` v2.1) |
+| Upstream status | Doubao 2026-11-25 更新后该技能已从上游安装目录移除，本副本为唯一存世版本 |
 | Author / License | ByteDance Doubao team / frontmatter 标注「Proprietary — internal use only」；经确认仅个人内部使用，不用于商业用途，不对外分发 |
 | Vendored scope | SKILL.md、README.md（上游原版全文保留于本文件末尾）、bin/verifier + verifier.cmd、lib/*.py、references/、requirements.txt 原样拷贝 |
 | Local modifications | none（上游 SKILL.md 中的 skills/ 相对路径在本仓库同样成立） |

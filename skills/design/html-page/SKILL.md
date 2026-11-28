@@ -39,6 +39,8 @@ description: 专门设计、生成和修改可直接在浏览器中打开的 HTM
   - CSS 写在 `<style>`、JS 写在 `<script>` 内联块里，**不拆出** `.js` **/** `.css` **/ 额外 HTML 文件**。
   - 多「页面」用页内 hash 路由切换视图，大段代码用分段注释组织（`<!-- ===== 视图：xxx ===== -->`）。
   - **原生 JS**：不用 React / Vue / JSX / Babel / 任何构建工具，不用 `type="module"`。状态管理用普通对象 + 重渲染函数。
+  - **顶部导航栏吸顶**：页面顶部导航栏（`nav` / `header`）**不使用 `position: fixed` 布局**；需要吸顶时用 `position: sticky; top: 0`。
+  - **容器内文字包裹**：`flex` / `grid` / `table` 类容器里的文字必须用 `<span>` 标签包起来。
   - **静态资源引用**：
     - 图片、音视频等**由元素 `src` 或 CSS `url()` 加载**的素材，先下载到 `assets/`；生图搜图返回的 URL 会过期，不能直接写进 html，下载后按运行环境选引用方式：
       - **本地电脑**：用相对路径，如 `<img src="assets/hero.png">`，不写绝对路径。省掉上传这一步，交付更快。
@@ -77,24 +79,25 @@ description: 专门设计、生成和修改可直接在浏览器中打开的 HTM
 禁止使用 **artifacts-preview skill**
 
 ```bash
-python3 <SKILL_DIR>/scripts/shot.py <html_path>
+python3 <SKILL_DIR>/scripts/shot.py <html_path>                        # 快检：语法 + 标签闭合 + 控制台报错 + 裂图
+python3 <SKILL_DIR>/scripts/shot.py <html_path> ./desk.png ./mob.png   # 快检 + 桌面/移动两张截图
+python3 <SKILL_DIR>/scripts/shot.py <html_path> --json                 # 快检 + 完整 JSON 报告
 ```
 
-一次调用同时产出桌面（1440×900）与移动（390×844）两张 full-page 截图（默认 JPEG，宽度压到 1000px）。主图过 800KB 时脚本会自动切片输出（默认 3200px/片），摘要里会列出分片路径并说明按顺序读。
+桌面视口默认 1440×900，移动 390×844（`--only desktop|mobile|both` 只查单端）。长图分片输出，摘要里列出分片路径并说明按顺序读。**无 critical 错误即直接交付：禁止为留白、对齐、字号等视觉细节反复截图打磨。**
 
-`shot.py` 的 stdout 会输出短摘要：给 `status`、各 severity 计数、截图路径、按规则聚合的 finding，以及 `reportPath`。不要用 `tail` / `grep` / pipe 处理 stdout。完整报告每次都会写到 `_shots/report.json`。要看 evidence / hint 细节就 Read。
+stdout 输出文本摘要；要看完整报告加 `--json`。不要用 `tail` / `grep` / pipe 处理 stdout。
 
-HTML 文件自检默认**自动修复**脚本已支持、修法确定的问题。发生修复时，脚本会先备份原文件，再复查并生成新的报告与截图；未解决的问题仍列在报告中。用 `--no-auto-fix` 可只检查；带 `--eval` / `--eval-file` 的交互检查不会自动修复。
-
-**跨视口对比**：脚本还会把桌面 / 移动的图表容器尺寸做匹配，若某个图表在桌面正常、在移动端却没占到视口宽度的 65%（典型：`width:X% + inline-block` 双栏没在媒体查询里堆叠成单栏），会以 `responsiveChartIssues` 报出。这类 case 桌面截图完全正常，只在移动端表现为「空图 / 一根线 / 坐标轴叠一起」，肉眼只看桌面截图看不出来。**触发时必须核对移动截图**。
+- 截图输出目录默认 <html 所在目录>/_shots/，不属于交付产物，严禁删除（e.g., 不要用 rm -f 等指令去删除目录或过程产物）。因为删除指令会触发权限确认、打断交付，增加用户等待。
+- 复杂交互 / 游戏 / 多状态验证：`PYTHONPATH=<SKILL_DIR>/scripts` 后 `from shot import open_page`，`pg.errors` 直接拿捕获的报错列表。
+- **跨视口核对**：桌面正常、移动端「空图 / 一根线 / 坐标轴叠一起」是典型的响应式缺陷——出了截图就必须核对移动那张。
 
 **自我检查并确认**下所有图片路径是静态写在 html 的 `src` 属性和 `CSS url()` 里的。否则如果它是经 JS 生成的，会导致发布之后图裂
 
 **按用户当前端判断看对应那张**：用户处于电脑端则核对桌面截图，处于手机端则核对移动截图。判断不出端时则默认检查电脑端。
 
 - 输出目录默认 <html 所在目录>/_shots/，不属于交付产物，严禁删除（e.g., 不要用 rm -f 等指令去删除目录或过程产物）。因为删除指令会触发权限确认、打断交付，增加用户等待。
-- 只想看一屏用 `--only desktop`。
-- 脚本内部已处理常见坑：默认模式下 `.rv / .fade / [data-aos]` 等滚动揭示元素强制显现（避免 `opacity:0` 截空白，`--motion normal` 保留页面真实状态）、关掉 `scroll-behavior:smooth`、滚一遍触发 lazy 图片、`networkidle` 不可达时退回 `domcontentloaded`——**不需要另写截图脚本再走一遍**。
+- 页面用了滚动揭示元素（`.rv` / `.fade` / `[data-aos]`，`opacity:0` 起始）时，截图会截到空白——快检前先确认这些元素在无滚动状态下也可见，或临时去掉动画类再检。
 
 
 ## 外部资源
@@ -242,16 +245,15 @@ HTML 文件自检默认**自动修复**脚本已支持、修法确定的问题�
 
 #### shot.py 报告的正确读法
 
-stdout 会输出短摘要：给 `status`、各 severity 计数、截图路径、按规则聚合的 finding，以及 `reportPath`。
+stdout 输出文本摘要；加 `--json` 输出完整 JSON 报告（severity 计数、finding 与证据、截图路径）。
 不要用 `tail` / `grep` / pipe 处理 stdout。
-完整报告每次都会写到 `_shots/report.json`。要看 evidence / hint 细节就 Read。
 
 #### 验收的结束判据
 
 - 结束标准是：**影响功能、阅读、用户明确要求的问题已确认解决**。不要求 warning 清零。
 - 同类问题一次改完，不要一条一条改一条一条重跑。
 - 首次完整验收之后，只重查改动影响到的部分；只有改了全局布局、DOM 结构或外部依赖才重新完整验收。
-- 有 selector 就直接参考 selector 改，没 selector 的规则（如 favicon 这类文档级）看 `reportPath`。
+- 有 selector 就直接参考 selector 改，没 selector 的规则（如 favicon 这类文档级）看 `--json` 报告。
 
 #### 改文件的顺序
 
