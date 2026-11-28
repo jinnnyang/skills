@@ -52,56 +52,104 @@ def as_bool(value, default=True):
 
 
 def config_candidates(explicit=None):
-    """按优先级返回候选配置文件：显式 > 环境变量指定 > 当前目录 > 用户级 > 技能目录。"""
+    """按优先级返回候选配置文件：显式 > 环境变量指定 > 技能目录 > 当前目录 > 用户级。
+
+    技能目录（<SKILL_DIR>/config.json）是随技能分发的默认位：技能包自带配置时无需任何环境变量或参数。
+    """
     if explicit:
         return [(explicit, "命令行 --config")]
     env_path = os.environ.get("FIREFLY_III_CONFIG")
     if env_path:
         return [(env_path, "环境变量 FIREFLY_III_CONFIG")]
     return [
+        (os.path.join(SKILL_DIR, "config.json"), "技能目录（默认）"),
         (os.path.join(os.getcwd(), "config.json"), "当前工作目录"),
         (USER_CONFIG, "用户级配置"),
-        (os.path.join(SKILL_DIR, "config.json"), "技能目录（兼容）"),
     ]
 
 
-def load_config(explicit=None):
-    # 环境变量直给地址与令牌时，优先于任何配置文件（标准 CLI 约定：显式传入 > 环境变量 > 文件）
-    base_env = os.environ.get("FIREFLY_III_BASE_URL", "").strip()
-    token_env = os.environ.get("FIREFLY_III_ACCESS_TOKEN", "").strip()
-    if base_env and token_env and not explicit:
-        return {"FIREFLY_III_BASE_URL": base_env, "FIREFLY_III_ACCESS_TOKEN": token_env,
-                "_path": "(环境变量)", "_origin": "环境变量 FIREFLY_III_BASE_URL/ACCESS_TOKEN"}
+def _merge_config(file_cfg: dict | None, explicit: str | None = None) -> dict:
+    """合并配置文件与环境变量。
 
+    语义：
+    - 同源完整（URL+KEY 都来自文件或都来自环境变量，另一处为空）→ 静默。
+    - 同一字段在文件与环境变量重复设置，或 URL/KEY 凭证分散在两处 → 向 stderr 输出警告，
+      以环境变量覆盖文件值；某字段的环境变量为空则跳过该字段（保留文件值）。
+    """
+    URL, KEY = "FIREFLY_III_BASE_URL", "FIREFLY_III_ACCESS_TOKEN"
+    file_cfg = dict(file_cfg) if file_cfg else {}
+    file_values = {k: str(file_cfg.get(k, "") or "").strip() for k in (URL, KEY)}
+    env_values = {k: os.environ.get(k, "").strip() for k in (URL, KEY)}
+
+    dup = [k for k in (URL, KEY) if env_values[k] and file_values[k]]
+    split = (bool(env_values[URL]) and not env_values[KEY] and bool(file_values[KEY])) or \
+            (bool(env_values[KEY]) and not env_values[URL] and bool(file_values[URL]))
+    warnings = []
+    if dup:
+        warnings.append("字段重复定义，以环境变量为准：" + "、".join(dup))
+    if split:
+        warnings.append("凭证分散在配置文件与环境变量两处（一处提供 URL，另一处提供 KEY），"
+                        "建议合并到一处以便排查；合并结果：URL=" +
+                        ("环境变量" if env_values[URL] else "文件") + "，KEY=" +
+                        ("环境变量" if env_values[KEY] else "文件"))
+
+    for env_name in ("FIREFLY_III_BASE_URL", "FIREFLY_III_ACCESS_TOKEN",
+                     "FIREFLY_III_TIMEOUT", "FIREFLY_III_BYPASS_PROXY"):
+        raw = os.environ.get(env_name, "").strip()
+        if raw:
+            file_cfg[env_name] = raw
+    if file_cfg.get("_origin") and (dup or split):
+        file_cfg["_origin"] += " + 环境变量覆盖(" + ",".join(sorted(dup)) + ")"
+    if warnings:
+        file_cfg["_warnings"] = warnings
+        for w in warnings:
+            print("警告：" + w, file=sys.stderr)
+    return file_cfg
+
+
+
+def load_config(explicit=None):
+    """取配置文件（默认技能目录 config.json），再与环境变量合并（重复/分散时警告，环境变量覆盖）。"""
+    file_cfg = None
     for path, origin in config_candidates(explicit):
         if not os.path.exists(path):
             continue
         try:
             with open(path, encoding="utf-8") as fh:
-                cfg = json.load(fh)
+                file_cfg = json.load(fh)
         except (json.JSONDecodeError, OSError) as exc:
             raise FfError(f"配置文件无法读取：{path}\n原因：{exc}") from exc
-        base = str(cfg.get("FIREFLY_III_BASE_URL", "") or "").strip()
-        token = str(cfg.get("FIREFLY_III_ACCESS_TOKEN", "") or "").strip()
-        if not base or not token:
-            raise FfError(f"{path} 缺少 FIREFLY_III_BASE_URL 或 FIREFLY_III_ACCESS_TOKEN")
-        if token.lower().startswith("your-") or token == "your-token-here":
-            raise FfError(f"{path} 里的 ACCESS_TOKEN 还是模板占位值，需要填真实令牌")
-        cfg["FIREFLY_III_BASE_URL"] = base
-        cfg["FIREFLY_III_ACCESS_TOKEN"] = token
-        cfg["_path"] = path
-        cfg["_origin"] = origin
-        return cfg
+        if not isinstance(file_cfg, dict):
+            raise FfError(f"配置文件必须是 JSON 对象：{path}")
+        file_cfg["_path"] = path
+        file_cfg["_origin"] = origin
+        break
 
-    tried = "\n".join(f"  - {p}（{o}）" for p, o in config_candidates(explicit))
-    raise FfError(
-        "找不到可用的配置。已尝试：\n" + tried + "\n"
-        "配置方法（任选其一）：\n"
-        "  a) 复制 config.example.json 到 ~/.prime/agent/fireflyiii-admin/config.json 并填 BASE_URL/ACCESS_TOKEN\n"
-        "  b) 设置环境变量 FIREFLY_III_BASE_URL 与 FIREFLY_III_ACCESS_TOKEN\n"
-        "  c) 用 --config /path/to/config.json 指定\n"
-        "令牌来源：网页登录 → 个人档案(Profile) → OAuth → 个人访问令牌 → 创建新令牌"
-    )
+    cfg = _merge_config(file_cfg, explicit)
+
+    base = str(cfg.get("FIREFLY_III_BASE_URL", "") or "").strip()
+    token = str(cfg.get("FIREFLY_III_ACCESS_TOKEN", "") or "").strip()
+    if not base or not token:
+        missing = []
+        if not base:
+            missing.append("FIREFLY_III_BASE_URL")
+        if not token:
+            missing.append("FIREFLY_III_ACCESS_TOKEN")
+        raise FfError(
+            "缺少 " + "、".join(missing) + "（文件与环境变量合并后仍缺失）。\n"
+            "已尝试的配置文件：\n" + "\n".join(f"  - {p}（{o}）" for p, o in config_candidates(explicit)) + "\n"
+            "配置方法（任选其一；URL+KEY 建议放在同一处）：\n"
+            "  a) 复制 config.example.json 到 <SKILL_DIR>/config.json 并填 BASE_URL/ACCESS_TOKEN（随技能分发，默认位）\n"
+            "  b) 复制到 ~/.prime/agent/fireflyiii-admin/config.json（本机用户级）\n"
+            "  c) 设置环境变量 FIREFLY_III_BASE_URL 与 FIREFLY_III_ACCESS_TOKEN\n"
+            "  d) 用 --config /path/to/config.json 指定\n"
+            "令牌来源：网页登录 → 个人档案(Profile) → OAuth → 个人访问令牌 → 创建新令牌"
+        )
+    cfg["FIREFLY_III_BASE_URL"] = base
+    cfg["FIREFLY_III_ACCESS_TOKEN"] = token
+    return cfg
+
+
 
 
 class Client:

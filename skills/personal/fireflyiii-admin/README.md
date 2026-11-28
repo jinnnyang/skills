@@ -8,6 +8,7 @@
 | Author / License | jinnnyang / MIT（仓库默认） |
 | Installed copy | `~/.prime/agent/skills/fireflyiii-admin`（prime-agent 实际加载的副本；入库后以本仓库为源，更新需双向手工同步） |
 | Ingested | 2026-11-28 |
+| Local modifications | 2026-11-28 配置机制改进（为随技能分发到异构环境）：`<SKILL_DIR>/config.json` 提为默认位（查找链第 3 位）；环境变量改为按字段覆盖文件值，并对「字段重复/凭证分散两处」输出 stderr 警告（原为「两变量齐设才整体生效、静默」）；同源完整则静默；SKILL.md 0.3 节同步改写。本地 `check` 实测通过 |
 | Upstream status | 无外部上游 |
 
 ## 触发条件

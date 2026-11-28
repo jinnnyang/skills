@@ -38,13 +38,11 @@ for c in python3 python py; do "$c" -V 2>/dev/null && break; done
 
 ### 0.3 配置：一个地址 + 一个令牌
 
-配置按以下顺序查找，**先命中者生效**（`check` 会回显用的是哪一份）：
+配置按以下规则生效（`check` 会回显用的是哪一份、哪些字段被环境变量覆盖）：
 
-1. `--config <路径>`
-2. 环境变量 `FIREFLY_III_CONFIG`
-3. 当前工作目录的 `config.json`
-4. `~/.prime/agent/fireflyiii-admin/config.json`（推荐，凭证不随技能目录走）
-5. 环境变量 `FIREFLY_III_BASE_URL` + `FIREFLY_III_ACCESS_TOKEN`
+1. **配置文件**按序查找，先命中者生效：`--config <路径>` → 环境变量 `FIREFLY_III_CONFIG` 指定的路径 → **`<SKILL_DIR>/config.json`（技能目录，随技能分发的默认位）** → 当前工作目录 `config.json` → `~/.prime/agent/fireflyiii-admin/config.json`（本机用户级，推荐，凭证不随技能目录走）。
+2. **环境变量与文件合并**：URL+KEY 完整来自同一处（都在文件、或都在环境变量，另一处为空）→ 静默生效。同一字段两处重复设置，或凭证分散两处（一处 URL、另一处 KEY）→ 向 stderr 输出警告，**以环境变量覆盖文件值**；某字段的环境变量为空则跳过该字段（保留文件值）。可组合（例如文件存令牌、环境变量只改地址），但会收到分散警告——排查问题时优先把 URL+KEY 合并到一处。
+3. 合并后仍缺地址或令牌 → 报错并列出已尝试的候选路径与配置方法。
 
 需要用户提供两样东西：
 
