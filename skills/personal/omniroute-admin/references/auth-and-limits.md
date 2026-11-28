@@ -48,7 +48,7 @@
 | `oma_` 进不去的路由 | `/api/services`、`/api/mcp` 等 spawn 进程的 LOCAL_ONLY 路由，admin scope 也不行 |
 | `POST /api/models/test` | 每次真实调用上游，消耗 token/额度 |
 | 明文 Key 只出现一次 | 库里只存 `key_hash`（SHA-256）与 `key_prefix`，无法反查 |
-| 本机 curl 打 127.0.0.1 | 必须 `-H 'Host: aptapi.dev'` 且 `-k`，否则 nginx 400/证书错误 |
+| 本机 curl 打 127.0.0.1 | 必须 `-H 'Host: <网关域名>'` 且 `-k`，否则 nginx 400/证书错误 |
 | SSH 不可用时 | 管理 API 可直连公网域名，是唯一管理通道（2026-11-18 实测） |
 | 测试权限矩阵 | 只带一种凭证；cookie 与 Bearer 并存时 cookie 全权限会掩盖令牌限制 |
 

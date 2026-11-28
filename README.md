@@ -22,16 +22,21 @@ skills/
 │   ├── terminal/
 │   │   ├── term-cli/                # 交互式终端会话控制（vendor 自 EliasOenal/term-cli, BSD-3-Clause-Clear）
 │   │   └── powershell-safe-invocation/  # PowerShell 安全调用规范（vendor 自 Misaka-Mikoto-Tech, MIT）
+│   ├── browser/
+│   │   ├── chrome-cdp/              # 本地 Chrome 会话检查与操作（vendor 自 pasky/chrome-cdp-skill, MIT）
+│   │   └── playwright-cli/          # 浏览器自动化 / Playwright 测试（vendor 自 microsoft/playwright-cli, Apache-2.0）
+│   ├── gitnexus/
+│   │   └── ...                      # GitNexus 代码知识图谱 7 件套（bundled 自 npm gitnexus 1.6.6, 仅供个人内部使用）
+│   ├── personal/
+│   │   ├── fireflyiii-account/      # 记账判断层（自研）：会计知识路由 + 借贷平衡核验
+│   │   ├── fireflyiii-admin/        # Firefly III 操作（自研）：账户/交易/预算/报表/导入导出
+│   │   ├── omniroute-admin/         # OmniRoute 网关管理 API（自研，地址与密钥首跑配置，无内置默认）
+│   │   └── wechat-ilink/            # 微信 iLink Bot 网关控制面（自研）
 │   ├── creative/
 │   │   └── human-signal/            # 去 AI 味写作（vendor 自 Doubao 桌面端技能，仅个人内部使用）
 │   ├── design/
 │   │   ├── visualization/           # 统一可视化（ECharts/HTML-SVG/原图叠加，vendor 自 Doubao，仅个人内部使用）
 │   │   └── html-page/               # 单页 HTML 开发 + 截图自检（vendor 自 Doubao，仅个人内部使用）
-│   ├── personal/
-│   │   ├── fireflyiii-account/      # 记账判断层（自研）：会计知识路由 + 借贷平衡核验
-│   │   ├── fireflyiii-admin/        # Firefly III 操作（自研）：账户/交易/预算/报表/导入导出
-│   │   ├── omniroute-admin/         # OmniRoute 网关管理 API（自研，生产 aptapi.dev）
-│   │   └── wechat-ilink/            # 微信 iLink Bot 网关控制面（自研）
 │   └── meta/
 │       ├── skill-creator/           # 元技能：创建/测试/评估/优化其他技能（源自 anthropics/skills, Apache-2.0）
 │       ├── skill-creator-for-work/  # 字节版技能创建指南（vendor 自 Doubao 桌面端技能, Apache-2.0）
@@ -52,6 +57,7 @@ skills/
 
 - `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库，已冒烟测试）。只带 SKILL.md + references/ + scripts/，examples/tests/assets 未带入。
 - `personal/*`（4 个）：自研个人服务技能，2026-11-28 从本机 prime-agent 安装目录（`~/.prime/agent/skills`）收编入库；安装副本仍在用，更新需双向手工同步。
+- `browser/*`、`gitnexus/*`、`subagents/codexhost-delegation`、`github/github-issue-to-pr`、`engineering/` 新增 5 个 mattpocock misc：2026-11-28 从本机 agent 安装目录（`~/.agents/skills`）收编，来源见各自 README。
 - `meta/skills-ecosystem`：自研。用 `npx skills` CLI（vercel-labs/skills, MIT）管理开放技能生态：发现（skills.sh + `find`）、安装（`add`、范围/symlink/锁文件）、`check`/`update`/`remove`/`use`，以及 `npx skills add jinnnyang/skills` 从本仓库直装（已实测）。
 - `meta/skill-creator`：源自 anthropics/skills（Apache-2.0），含 agents/、scripts/、eval-viewer/ 全管线。
 - `documents/pptx`：自研 PPTX 技能（SKILL.md、脚本、校验器均为原创；XSD 来自 ECMA-376/W3C 官方发布，许可见其 SCHEMAS-LICENSE.md）。

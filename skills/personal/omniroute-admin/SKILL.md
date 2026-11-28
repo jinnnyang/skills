@@ -1,6 +1,6 @@
 ---
 name: omniroute-admin
-description: 操作 OmniRoute 网关（生产 aptapi.dev）的管理 API —— 健康断言、combo 成员查询与增删、供应商连接清单、模型真实可用性探测、API Key 与 CLI 令牌管理、关键设置读写。当用户提到 OmniRoute、aptapi.dev、combo / 路由组合、供应商连接、某个模型到底能不能用、管理 API 怎么调用、批量改成员或清理失效模型时使用。
+description: 操作 OmniRoute 网关的管理 API —— 健康断言、combo 成员查询与增删、供应商连接清单、模型真实可用性探测、API Key 与 CLI 令牌管理、关键设置读写。当用户提到 OmniRoute、网关地址、combo / 路由组合、供应商连接、某个模型到底能不能用、管理 API 怎么调用、批量改成员或清理失效模型时使用。
 ---
 
 # OmniRoute 管理（omniroute-admin）
@@ -11,6 +11,8 @@ description: 操作 OmniRoute 网关（生产 aptapi.dev）的管理 API —— 
 
 管理 API 有三种凭证，按优先级自动选用（见 `references/auth-and-limits.md`）：
 
+**首次使用（初始化）**：本技能不带任何默认网关地址与密钥。第一次运行前，先确认 `~/.omniroute-admin.json` 已存在且 `base`、`admin_key` 都不是占位符；没有就向用户索要网关地址和 API Key（或让用户自行填写），写好后再调任何命令。代码层面，`base` 为空时调用会直接报「网关地址未配置（首次使用）」。
+
 | 方式 | 环境变量 | 说明 |
 |---|---|---|
 | manage scope 的 API Key | `OMNIROUTE_ADMIN_KEY=sk-…` | 长期自动化首选 |
@@ -20,10 +22,10 @@ description: 操作 OmniRoute 网关（生产 aptapi.dev）的管理 API —— 
 或写入 `~/.omniroute-admin.json`：
 
 ```json
-{"base": "https://aptapi.dev", "admin_key": "<sk-… 占位符，用户自行填入>", "verify_tls": true}
+{"base": "<网关地址，如 https://gateway.example.com>", "admin_key": "<sk-… 占位符，用户自行填入>", "verify_tls": true}
 ```
 
-集群地址不是 aptapi.dev 时改 `base`（或 `OMNIROUTE_BASE`）。
+集群地址就是 `base` 本身（或 `OMNIROUTE_BASE` 环境变量）；首次使用必须先填真实地址。
 
 ## 缺少认证信息时：先问，不要自取
 

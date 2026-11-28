@@ -22,4 +22,4 @@
 
 ## 与上游 find-skills 的关系
 
-上游自带 `skills/find-skills` 技能(只覆盖发现+安装);全局 `~/.agents/skills/find-skills` 已装原版 + Hermes 补丁。本技能覆盖完整生命周期并补充本仓库特有用法,避免重复 vendor。
+上游自带 `skills/find-skills` 技能(只覆盖发现+安装);全局 `~/.agents/skills/find-skills` 已装原版 + Hermes 补丁。本技能覆盖完整生命周期并补充本仓库特有用法,避免重复 vendor。2026-11-28 评估结论:find-skills 独有内容仅为「未找到时的兜底话术」与 `npx skills init` 提示,已并入本技能发现小节,**决定不 vendor find-skills**。

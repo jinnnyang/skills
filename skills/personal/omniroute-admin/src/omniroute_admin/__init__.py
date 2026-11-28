@@ -1,4 +1,4 @@
-"""OmniRoute 管理 API 客户端（生产网关 aptapi.dev）。
+"""OmniRoute 管理 API 客户端。
 
 通过管理 API 只读查询与安全修改 OmniRoute 配置：健康、combo、供应商连接、
 模型目录、模型可用性探测、API Key、CLI 令牌、设置。
@@ -10,7 +10,7 @@
 
 配置文件默认 ``~/.omniroute-admin.json``，可用 ``OMNIROUTE_ADMIN_CONFIG`` 覆盖::
 
-    {"base": "https://aptapi.dev", "jwt_secret": "...", "verify_tls": true}
+    {"base": "https://gateway.example.com", "jwt_secret": "...", "verify_tls": true}
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from typing import Any
 
 import httpx
 
-DEFAULT_BASE = "https://aptapi.dev"
+DEFAULT_BASE = ""  # 无默认地址：首次使用必须由用户在 ~/.omniroute-admin.json 配置
 CONFIG_PATH = Path(os.environ.get("OMNIROUTE_ADMIN_CONFIG", str(Path.home() / ".omniroute-admin.json")))
 BACKUP_DIR = Path(os.environ.get("OMNIROUTE_ADMIN_BACKUP_DIR", str(Path.home() / ".omniroute-admin" / "backups")))
 TIMEOUT = 60.0
@@ -117,7 +117,14 @@ def request(
     对网络抖动（TLS EOF / 连接重置）自动重试（默认 5 次，递增退避）；4xx/5xx 直接抛 OmniRouteError。
     """
     cfg = config()
-    url = (base or cfg["base"]) + (path if path.startswith("/") else "/" + path)
+    _base = base or cfg["base"]
+    if not _base:
+        raise OmniRouteError(
+            "OmniRoute 网关地址未配置（首次使用）。请在 ~/.omniroute-admin.json 写入 "
+            '{"base": "<网关地址>", "admin_key": "<sk-…>"，'
+            "或设置 OMNIROUTE_BASE / OMNIROUTE_ADMIN_KEY 环境变量；地址与密钥向用户索要。"
+        )
+    url = _base + (path if path.startswith("/") else "/" + path)
     headers = {"Accept": "application/json", **_auth_headers(cfg)}
     if body is not None:
         headers["Content-Type"] = "application/json"

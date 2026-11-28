@@ -19,6 +19,7 @@ license: MIT
 1. 先看 [skills.sh 排行榜](https://skills.sh/)(按安装量排序,常见需求通常已有高安装量技能,如 vercel-labs/agent-skills、anthropics/skills)
 2. 再搜索:`npx skills find [query] [--owner <owner>]`(无参数进入 fzf 式交互搜索)
 3. **推荐前必须验证质量**:安装量(优先 1K+,<100 谨慎)、来源(官方组织优先)、仓库 star 数;给出技能名、用途、安装量、安装命令、skills.sh 链接
+4. **没找到时**:如实告知没有现成技能,提议直接用通用能力完成任务;确属高频需求可建议 `npx skills init <name>` 自建(本仓库内则走 `meta/skill-creator`)
 
 ## 安装技能
 
