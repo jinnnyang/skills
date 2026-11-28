@@ -1,0 +1,6 @@
+[project]
+name = "wechat-ilink"
+version = "0.1.0"
+description = "Manage the WeChat iLink gateway (pa-wechat) from Prime Agent."
+requires-python = ">=3.11"
+dependencies = []

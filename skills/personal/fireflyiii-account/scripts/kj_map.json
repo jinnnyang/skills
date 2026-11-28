@@ -1,0 +1,532 @@
+{
+  "L2-小企业": {
+    "1001": {
+      "name": "库存现金",
+      "status": "可映射",
+      "account_type": "asset",
+      "account_role": "cashWalletAsset",
+      "liability_type": "—",
+      "tx_type": "withdrawal / deposit / transfer"
+    },
+    "1002": {
+      "name": "银行存款",
+      "status": "可映射",
+      "account_type": "asset",
+      "account_role": "defaultAsset",
+      "liability_type": "—",
+      "tx_type": "withdrawal / deposit / transfer"
+    },
+    "2001": {
+      "name": "短期借款",
+      "status": "可映射",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "loan",
+      "tx_type": "deposit / transfer"
+    },
+    "2501": {
+      "name": "长期借款",
+      "status": "可映射",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "loan",
+      "tx_type": "deposit / transfer"
+    },
+    "5001": {
+      "name": "主营业务收入",
+      "status": "可映射",
+      "account_type": "revenue",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit"
+    },
+    "5051": {
+      "name": "其他业务收入",
+      "status": "可映射",
+      "account_type": "revenue",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit"
+    },
+    "5111": {
+      "name": "投资收益",
+      "status": "可映射",
+      "account_type": "revenue",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit"
+    },
+    "5301": {
+      "name": "营业外收入",
+      "status": "可映射",
+      "account_type": "revenue",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit"
+    },
+    "5403": {
+      "name": "营业税金及附加",
+      "status": "可映射",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5601": {
+      "name": "销售费用",
+      "status": "可映射",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5602": {
+      "name": "管理费用",
+      "status": "可映射",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5603": {
+      "name": "财务费用",
+      "status": "可映射",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5711": {
+      "name": "营业外支出",
+      "status": "可映射",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5801": {
+      "name": "所得税费用",
+      "status": "可映射",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "1012": {
+      "name": "其他货币资金",
+      "status": "近似",
+      "account_type": "asset",
+      "account_role": "savingAsset",
+      "liability_type": "—",
+      "tx_type": "transfer"
+    },
+    "1121": {
+      "name": "应收票据",
+      "status": "近似",
+      "account_type": "—（无应收/预付账户，往来用收入或支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit（收款）/ withdrawal（付款）"
+    },
+    "1122": {
+      "name": "应收账款",
+      "status": "近似",
+      "account_type": "—（无应收/预付账户，往来用收入或支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit（收款）/ withdrawal（付款）"
+    },
+    "1123": {
+      "name": "预付账款",
+      "status": "近似",
+      "account_type": "—（无应收/预付账户，往来用收入或支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit（收款）/ withdrawal（付款）"
+    },
+    "1131": {
+      "name": "应收股利",
+      "status": "近似",
+      "account_type": "—（无应收/预付账户，往来用收入或支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit（收款）/ withdrawal（付款）"
+    },
+    "1132": {
+      "name": "应收利息",
+      "status": "近似",
+      "account_type": "—（无应收/预付账户，往来用收入或支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit（收款）/ withdrawal（付款）"
+    },
+    "1221": {
+      "name": "其他应收款",
+      "status": "近似",
+      "account_type": "—（无应收/预付账户，往来用收入或支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "deposit（收款）/ withdrawal（付款）"
+    },
+    "1601": {
+      "name": "固定资产",
+      "status": "近似",
+      "account_type": "—（购置付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "1701": {
+      "name": "无形资产",
+      "status": "近似",
+      "account_type": "—（购置付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "2201": {
+      "name": "应付票据",
+      "status": "近似",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "debt",
+      "tx_type": "transfer"
+    },
+    "2202": {
+      "name": "应付账款",
+      "status": "近似",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "debt",
+      "tx_type": "transfer"
+    },
+    "2203": {
+      "name": "预收账款",
+      "status": "近似",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "debt",
+      "tx_type": "transfer"
+    },
+    "2211": {
+      "name": "应付职工薪酬",
+      "status": "近似",
+      "account_type": "—（发放用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "2221": {
+      "name": "应交税费",
+      "status": "近似",
+      "account_type": "—（缴纳用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "2241": {
+      "name": "其他应付款",
+      "status": "近似",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "debt",
+      "tx_type": "transfer"
+    },
+    "2701": {
+      "name": "长期应付款",
+      "status": "近似",
+      "account_type": "liability",
+      "account_role": "—",
+      "liability_type": "debt",
+      "tx_type": "deposit / transfer"
+    },
+    "4001": {
+      "name": "生产成本",
+      "status": "近似",
+      "account_type": "—（付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "4101": {
+      "name": "制造费用",
+      "status": "近似",
+      "account_type": "—（付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "4301": {
+      "name": "研发支出",
+      "status": "近似",
+      "account_type": "—（付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "4401": {
+      "name": "工程施工",
+      "status": "近似",
+      "account_type": "—（付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "4403": {
+      "name": "机械作业",
+      "status": "近似",
+      "account_type": "—（付款用支出账户）",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5401": {
+      "name": "主营业务成本",
+      "status": "近似",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "5402": {
+      "name": "其他业务成本",
+      "status": "近似",
+      "account_type": "expense",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "withdrawal"
+    },
+    "1101": {
+      "name": "短期投资",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1401": {
+      "name": "材料采购",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1402": {
+      "name": "在途物资",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1403": {
+      "name": "原材料",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1404": {
+      "name": "材料成本差异",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1405": {
+      "name": "库存商品",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1407": {
+      "name": "商品进销差价",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1408": {
+      "name": "委托加工物资",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1411": {
+      "name": "周转材料",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1421": {
+      "name": "消耗性生物资产",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1501": {
+      "name": "长期债券投资",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1511": {
+      "name": "长期股权投资",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1602": {
+      "name": "累计折旧",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1604": {
+      "name": "在建工程",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1605": {
+      "name": "工程物资",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1606": {
+      "name": "固定资产清理",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1621": {
+      "name": "生产性生物资产",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1622": {
+      "name": "生产性生物资产累计折旧",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1702": {
+      "name": "累计摊销",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1801": {
+      "name": "长期待摊费用",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "1901": {
+      "name": "待处理财产损溢",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "2231": {
+      "name": "应付利息",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "2232": {
+      "name": "应付利润",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "2401": {
+      "name": "递延收益",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "3001": {
+      "name": "实收资本",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "3002": {
+      "name": "资本公积",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "3101": {
+      "name": "盈余公积",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "3103": {
+      "name": "本年利润",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    },
+    "3104": {
+      "name": "利润分配",
+      "status": "无法映射",
+      "account_type": "无法映射",
+      "account_role": "—",
+      "liability_type": "—",
+      "tx_type": "—"
+    }
+  }
+}

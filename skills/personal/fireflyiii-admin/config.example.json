@@ -1,0 +1,6 @@
+{
+  "FIREFLY_III_BASE_URL": "http://your-firefly-host-or-ip",
+  "FIREFLY_III_ACCESS_TOKEN": "eyJ...（个人访问令牌，整串复制）",
+  "FIREFLY_III_BYPASS_PROXY": true,
+  "FIREFLY_III_TIMEOUT": 30
+}
