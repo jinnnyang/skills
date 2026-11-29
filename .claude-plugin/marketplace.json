@@ -51,6 +51,7 @@
         "skills/github/github-pr-workflow",
         "skills/github/github-read-repo",
         "skills/github/github-repo-management",
+        "skills/github/update-from-github",
         "skills/gitnexus/gitnexus-cli",
         "skills/gitnexus/gitnexus-debugging",
         "skills/gitnexus/gitnexus-exploring",

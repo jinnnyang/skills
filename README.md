@@ -15,7 +15,8 @@ skills/
 │   ├── engineering/                 # 软件工程工作流（vendor 自 mattpocock/skills, MIT）：grilling/to-spec/to-tickets/code-review/diagnosing-bugs/retro 等
 │   │   └── codebase-inspection/     # pygount 代码量/语言占比统计（vendor 自 Hermes 内置技能, MIT）
 │   ├── github/
-│   │   └── ...                      # GitHub 工作流（gh CLI / git）
+│   │   ├── ...                      # GitHub 工作流（gh CLI / git）
+│   │   └── update-from-github/      # GitHub 子树镜像更新工具（自研：全量备份+覆盖+迁移提示）
 │   ├── knowledge/
 │   │   └── karpathy-llm-wiki/       # Karpathy 式个人 LLM 知识库（vendor 自 Astro-Han, MIT）
 │   ├── subagents/
@@ -61,6 +62,7 @@ skills/
 - `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库，已冒烟测试）。只带 SKILL.md + references/ + scripts/，examples/tests/assets 未带入。
 - `personal/*`：fireflyiii 系与 wechat-ilink 为自研（2026-11-28 从 `~/.prime/agent/skills` 收编，安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
+- `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。
 - `browser/*`、`gitnexus/*`、`subagents/codexhost-delegation`、`github/github-issue-to-pr`、`engineering/` 新增 5 个 mattpocock misc：2026-11-28 从本机 agent 安装目录（`~/.agents/skills`）收编，来源见各自 README。
 - `meta/skills-ecosystem`：自研。用 `npx skills` CLI（vercel-labs/skills, MIT）管理开放技能生态：发现（skills.sh + `find`）、安装（`add`、范围/symlink/锁文件）、`check`/`update`/`remove`/`use`，以及 `npx skills add jinnnyang/skills` 从本仓库直装（已实测）。
 - `meta/skill-creator`：源自 anthropics/skills（Apache-2.0），含 agents/、scripts/、eval-viewer/ 全管线。
