@@ -111,7 +111,13 @@ def check_packaging(root: Path, rel: str, tracked: list[str] | None) -> tuple[li
     if not own:
         return errors, warnings
 
-    rel_dirs = {Path(p).parent.as_posix() for p in own}
+    def _rel_parent(p: str) -> str:
+        parent = Path(p).parent.as_posix()
+        if parent == rel:
+            return ""
+        return parent[len(rel) + 1:] if parent.startswith(rel + "/") else parent
+
+    rel_dirs = {_rel_parent(p) for p in own}
 
     # Rule 1: no native binaries / packaged bodies inside the skill dir.
     for p in own:
@@ -119,11 +125,12 @@ def check_packaging(root: Path, rel: str, tracked: list[str] | None) -> tuple[li
             errors.append(f"packaging: bundled native body '{Path(p).name}' "
                           f"belongs in runtime/ or external install, not the skill dir")
 
-    # Rule 2: C-tier bundled CLI/library (bin/ or lib/) must declare deps.
-    has_bin_or_lib = any(
-        d == "bin" or d == "lib" or d.endswith("/bin") or d.endswith("/lib")
-        for d in rel_dirs
-    )
+    # Rule 2: C-tier bundled CLI/library (root-level bin/ or lib/) must declare deps.
+    # Nested lib/ under examples/ references/ assets/ is sample code, not a bundled package.
+    def _top_dir(dir_path: str) -> str:
+        return dir_path.split("/", 1)[0] if dir_path else ""
+
+    has_bin_or_lib = any(_top_dir(d) in {"bin", "lib"} for d in rel_dirs)
     if has_bin_or_lib:
         dep_files = {Path(p).name for p in own
                      if Path(p).parent.as_posix() == rel}
