@@ -111,6 +111,7 @@ runtime/
 | `browser/playwright-cli`、`gitnexus/*` | A | 仅文档；CLI 外部已装 | playwright-cli 依赖外部 Playwright；gitnexus 为全局 npm 包 |
 | `mechanical/cad-*`（text-to-cad） | A + D1 + D2 | 技能文档内联；`cad` 发行物源码（Python 内核 + 查看器前端）统一归档 `runtime/cad/`；OCP/OCCT 内核与重型 extras 外部 `uv tool install` 按需安装 | 源码为存档对照用，运行用外部 `cad` 包；原生内核不入库 |
 | `mechanical/cad-omnicad` | A + D1 | 技能文档 + references/examples 内联；`omnicad` CLI 源码归档 `runtime/omnicad/`；ezdxf 必需依赖与 intake/autocad extras 外部独立 venv 安装 | 纯 Python 无原生内核；源码存档对照用，运行用外部 `omnicad-skill` 包；原生 AutoCAD 发布为 E 档宿主前提 |
+| `mechanical/cad-automation`、`mechanical/cad-designer` | A（宿主 E） | 纯文档；automation 随附轴承座案例脚本（B 档样例）；宿主 CAD（AutoCAD/中望/浩辰）与 `pyautocad`/`pywin32` 外部外置 | 第三条路线：宿主软件 COM 驱动；无宿主 CAD 时走 ezdxf 离线 DXF fallback |
 | `github/github-read-repo` | B + 可再生产物 | `scripts/`（tsx）；`data/`、`node_modules/` 已 gitignore | 缓存与依赖不入库 |
 
 ### runtime/ 归档清单（2026-11-30）
