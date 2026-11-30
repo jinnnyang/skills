@@ -6,6 +6,7 @@
 |---|---|
 | Origin | Vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，上游技能 `cad`） |
 | Ingested | 2026-11-30 |
+| Runtime source | `cad` 发行物源码存档 `runtime/cad/`：Python 内核（`packages/cad/`）与查看器前端（`packages/core`、`packages/ui`、`apps/web`、`apps/mcp`）；运行时按 SKILL.md 外部 `uv tool install cad` 安装，源码仅供审计对照 |
 | Local modifications | 技能改名 `cad` → `cad-modeling`；Setup 段改为外部 uv 工具按需安装说明；剔除 `agents/openai.yaml`；跨技能引用改为本地技能名；未收编的 FEA、机器人描述技能相关引用已删除 |
 
 ## 触发条件
