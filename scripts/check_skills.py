@@ -8,6 +8,7 @@ Exit 0 when all checks pass, 1 otherwise.
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -22,6 +23,18 @@ NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SOURCE_RE = re.compile(r"(?im)^\s*(#{1,6}\s*|\|\s*)(来源|(source|origin|provenance)\b)")
 TRIGGER_RE = re.compile(r"(?im)^\s*(#{1,6}\s*|\|\s*)(触发|何时|使用时机|使用场景|适用|(when|triggers?)\b)")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.DOTALL)
+
+# --- Runtime packaging rules (docs/skill-runtime-packaging.md) ---
+# Native binaries / packaged bodies that must not live inside a skill dir.
+BINARY_BODY_EXTS = {
+    ".exe", ".dll", ".so", ".dylib", ".pyd", ".node", ".whl", ".jar", ".bin",
+}
+# A C-tier bundled CLI/library must declare its runtime deps in one of these.
+DEP_MANIFEST_NAMES = {"requirements.txt", "pyproject.toml", "package.json"}
+LARGE_FILE_BYTES = 5 * 1024 * 1024
+# Skill subdirs exempt from the large-file warning (images, sample models).
+LARGE_EXEMPT_DIRS = {"assets", "examples"}
+RUNTIME_DIR = "runtime"
 
 
 def check_skill_md(skill_dir: Path) -> list[str]:
@@ -69,6 +82,90 @@ def check_readme(skill_dir: Path) -> list[str]:
     return errors
 
 
+def tracked_files(root: Path) -> list[str] | None:
+    """Repo-relative posix paths tracked by git. None when git is unavailable
+    (packaging checks that rely on tracked files are then skipped)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z"],
+            check=True, capture_output=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return [p.decode("utf-8").replace("\\", "/")
+            for p in out.stdout.split(b"\0") if p]
+
+
+def _under(rel: str, prefix: str) -> bool:
+    return rel == prefix or rel.startswith(prefix + "/")
+
+
+def check_packaging(root: Path, rel: str, tracked: list[str] | None) -> tuple[list[str], list[str]]:
+    """Tier rules for one skill. Returns (errors, warnings)."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    if tracked is None:
+        return errors, warnings
+
+    own = [p for p in tracked if _under(p, rel)]
+    if not own:
+        return errors, warnings
+
+    rel_dirs = {Path(p).parent.as_posix() for p in own}
+
+    # Rule 1: no native binaries / packaged bodies inside the skill dir.
+    for p in own:
+        if Path(p).suffix.lower() in BINARY_BODY_EXTS:
+            errors.append(f"packaging: bundled native body '{Path(p).name}' "
+                          f"belongs in runtime/ or external install, not the skill dir")
+
+    # Rule 2: C-tier bundled CLI/library (bin/ or lib/) must declare deps.
+    has_bin_or_lib = any(
+        d == "bin" or d == "lib" or d.endswith("/bin") or d.endswith("/lib")
+        for d in rel_dirs
+    )
+    if has_bin_or_lib:
+        dep_files = {Path(p).name for p in own
+                     if Path(p).parent.as_posix() == rel}
+        if not (DEP_MANIFEST_NAMES & dep_files):
+            errors.append("packaging: bundled CLI/library (bin/ or lib/) missing "
+                          "dependency manifest (requirements.txt / pyproject.toml / package.json)")
+
+    # Rule 4: large tracked file warning (assets/ and examples/ exempt).
+    rel_parts = rel.split("/")
+    for p in own:
+        parts = set(p.split("/")[len(rel_parts):-1])
+        if parts & LARGE_EXEMPT_DIRS:
+            continue
+        try:
+            size = (root / p).stat().st_size
+        except OSError:
+            continue
+        if size > LARGE_FILE_BYTES:
+            warnings.append(f"packaging: large file '{Path(p).name}' "
+                            f"({size // 1024} KB); document its size source in README")
+    return errors, warnings
+
+
+def check_runtime(root: Path, tracked: list[str] | None) -> list[str]:
+    """Every runtime/<tool>/ dir must carry a MANIFEST.md."""
+    errors: list[str] = []
+    if tracked is None:
+        return errors
+    runtime_prefix = RUNTIME_DIR + "/"
+    tools: dict[str, set[str]] = {}
+    for p in tracked:
+        if not p.startswith(runtime_prefix):
+            continue
+        rest = p[len(runtime_prefix):]
+        if "/" in rest:
+            tools.setdefault(rest.split("/", 1)[0], set()).add(p)
+    for tool, files in tools.items():
+        if not any(Path(p).name == "MANIFEST.md" for p in files):
+            errors.append(f"{RUNTIME_DIR}/{tool}: missing MANIFEST.md")
+    return errors
+
+
 def check_registry(root: Path, skill_paths: list[str]) -> list[str]:
     mf = json.loads((root / MARKETPLACE).read_text(encoding="utf-8"))
     plugins = mf.get("plugins", [])
@@ -91,11 +188,17 @@ def main() -> int:
         print("ERROR: no SKILL.md found under skills/", file=sys.stderr)
         return 1
 
+    tracked = tracked_files(root)
     failures: dict[str, list[str]] = {}
+    warnings: dict[str, list[str]] = {}
     for rel in skill_paths:
         skill_dir = root / rel
         try:
             errors = check_skill_md(skill_dir) + check_readme(skill_dir)
+            pkg_errors, pkg_warnings = check_packaging(root, rel, tracked)
+            errors += pkg_errors
+            if pkg_warnings:
+                warnings[rel] = pkg_warnings
         except (OSError, UnicodeDecodeError) as e:
             errors = [f"cannot read file: {e}"]
         if errors:
@@ -104,18 +207,26 @@ def main() -> int:
         registry_errors = check_registry(root, skill_paths)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         registry_errors = [f"{MARKETPLACE.as_posix()}: cannot read ({e})"]
+    runtime_errors = check_runtime(root, tracked)
 
     for rel, errors in failures.items():
         print(rel)
         for e in errors:
             print(f"  - {e}")
+    for rel, items in warnings.items():
+        print(rel)
+        for w in items:
+            print(f"  ! {w}")
     for e in registry_errors:
+        print(e)
+    for e in runtime_errors:
         print(e)
 
     total = len(skill_paths)
-    if failures or registry_errors:
+    if failures or registry_errors or runtime_errors:
         print(f"FAIL: {len(failures)}/{total} skills with problems"
-              + (", registry out of sync" if registry_errors else ""))
+              + (", registry out of sync" if registry_errors else "")
+              + (", runtime packaging" if runtime_errors else ""))
         return 1
     print(f"OK: {total} skills pass all checks")
     return 0
