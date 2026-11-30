@@ -12,7 +12,7 @@ Karpathy 式个人 LLM 知识库:agent 维护 `raw/`(不可变原始材料)与 `
 | Origin | https://github.com/Astro-Han/karpathy-llm-wiki |
 | Author / License | Astro-Han / MIT（LICENSE 随目录保留） |
 | Vendor 基线 | upstream `main` @ `eafcc77`（2026-07-23, "fix: align log inventory and examples"） |
-| Vendored scope | `SKILL.md`、`references/`（4 个模板）、`scripts/check_evidence.py`、`LICENSE` 原样拷贝；上游 README 存为 `UPSTREAM-README.md`。未带入:`examples/`、`tests/`、`assets/`、`.gitignore` |
+| Vendored scope | `SKILL.md`、`references/`（4 个模板）、`scripts/check_evidence.py`、`tests/`、`examples/`、`assets/`、`.gitignore`、`LICENSE` 原样拷贝；上游 README 存为 `UPSTREAM-README.md`。2026-11-30 补齐首收编时未带入的 `examples/`、`tests/`、`assets/`、`.gitignore`；`tests/test_check_evidence.py` 52 项在本地通过 |
 | Local modifications | 无（与上游 `eafcc77` 逐字节一致） |
 
 ## 同步上游
