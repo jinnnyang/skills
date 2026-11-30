@@ -1,0 +1,14 @@
+# cad-modeling
+
+3D 参数化零件、装配体、机构与 2D 切割轮廓建模：模型写成 build123d Python 脚本，由本地 `cad` 命令构建并在查看器中展示，可导出 STEP / STL / 3MF / GLB / DXF，并做 CNC、钣金、注塑、3D 打印的可制造性检查。
+
+| Field | Value |
+|---|---|
+| Origin | Vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，上游技能 `cad`） |
+| Ingested | 2026-11-30 |
+| Local modifications | 技能改名 `cad` → `cad-modeling`；Setup 段改为外部 uv 工具按需安装说明；剔除 `agents/openai.yaml`；跨技能引用改为本地技能名；未收编的 FEA、机器人描述技能相关引用已删除 |
+
+## 触发条件
+
+- 用户要建模、修改、测量、检查、动画化或导出零件 / 装配体 / CAD 文件（STEP、STL、3MF、GLB、DXF、xbf）。
+- 用户要判断一个零件能否机加工、切割折弯、注塑或 3D 打印（DFM 检查）。
