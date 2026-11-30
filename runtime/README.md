@@ -21,6 +21,7 @@ runtime/
 | 目录 | 上游 | 内容 | 分档 |
 |---|---|---|---|
 | `cad/` | earthtojake/text-to-cad v0.11.21（MIT） | 同一发行物源码存档：Python 内核（模型库、`cad_server`、`cad` 命令、`cad_mcp` stdio 传输，置于 `packages/cad/`）与查看器前端（`@cad/core`、`@cad/ui` 置于 `packages/`，`@cad/web`、`@cad/mcp` 置于 `apps/`）；含上游根 `docs/` 归档 | D1 源码存档；原生 OCP/OCCT 内核与重型 extras 外置（D2）；`node_modules/`、`dist/` 不入库，运行用外部 `cad` 包预构建产物 |
+| `omnicad/` | Haruhi764/OmniCAD-Skill v1.2.0（MIT） | 2D 图纸 CLI 源码：`src/omnicad/` 20 个 Python 文件（DXF 制图 / 限定修订 / OQA 验收 / 可选 AutoCAD COM 发布）；纯 Python ezdxf，无原生内核 | D1 源码存档；`intake`（pypdf/Pillow）、`autocad`（pywin32，仅 Windows）extras 与 Poppler 外置；运行用独立 venv 外部安装 `omnicad-skill` |
 
 未归档的上游外围设施（仅在各 MANIFEST 记录定性）：`apps/docs`（官网文档站）、`apps/api`（遥测/事件后端）、`packages/aliases`（PyPI 旧名占位包）、根 `tests/` 与 `scripts/`（集成测试与打包/发布/CI 设施）。
 

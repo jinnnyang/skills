@@ -109,7 +109,8 @@ runtime/
 | `terminal/term-cli` | C | 脚本本体平铺技能根 + `install.sh` | 纯 shebang 脚本；硬依赖 tmux，Windows 需 WSL/MSYS |
 | `documents/pdf`、`documents/sheet`、`documents/pptx`、`design/*`、`documents/docx` | B | `scripts/` 内 Python 片段 | 轻依赖，随技能演进 |
 | `browser/playwright-cli`、`gitnexus/*` | A | 仅文档；CLI 外部已装 | playwright-cli 依赖外部 Playwright；gitnexus 为全局 npm 包 |
-| `mechanical/cad-*` | A + D1 + D2 | 技能文档内联；`cad` 发行物源码（Python 内核 + 查看器前端）统一归档 `runtime/cad/`；OCP/OCCT 内核与重型 extras 外部 `uv tool install` 按需安装 | 源码为存档对照用，运行用外部 `cad` 包；原生内核不入库 |
+| `mechanical/cad-*`（text-to-cad） | A + D1 + D2 | 技能文档内联；`cad` 发行物源码（Python 内核 + 查看器前端）统一归档 `runtime/cad/`；OCP/OCCT 内核与重型 extras 外部 `uv tool install` 按需安装 | 源码为存档对照用，运行用外部 `cad` 包；原生内核不入库 |
+| `mechanical/cad-omnicad` | A + D1 | 技能文档 + references/examples 内联；`omnicad` CLI 源码归档 `runtime/omnicad/`；ezdxf 必需依赖与 intake/autocad extras 外部独立 venv 安装 | 纯 Python 无原生内核；源码存档对照用，运行用外部 `omnicad-skill` 包；原生 AutoCAD 发布为 E 档宿主前提 |
 | `github/github-read-repo` | B + 可再生产物 | `scripts/`（tsx）；`data/`、`node_modules/` 已 gitignore | 缓存与依赖不入库 |
 
 ### runtime/ 归档清单（2026-11-30）
@@ -117,8 +118,9 @@ runtime/
 | 目录 | 上游 | 分档 | 说明 |
 |---|---|---|---|
 | `runtime/cad/` | earthtojake/text-to-cad v0.11.21（MIT） | D1 源码存档 | 同一发行物：Python 模型库、`cad_server`、`cad` 命令、`cad_mcp` stdio 传输（`packages/cad/`）；前端 `@cad/core`、`@cad/ui`（`packages/`）、`@cad/web`、`@cad/mcp`（`apps/`）；含上游根 `docs/`；原生内核与重型 extras 外置（D2）；`node_modules/`、`dist/` 不入库，运行用外部 `cad` 包预构建产物 |
+| `runtime/omnicad/` | Haruhi764/OmniCAD-Skill v1.2.0（MIT） | D1 源码存档 | 2D 图纸 CLI：`src/omnicad/` 20 个 Python 文件（DXF 制图 / 限定修订 / OQA 验收 / 可选 AutoCAD COM 发布）；纯 Python ezdxf，无原生内核；`intake`（pypdf/Pillow）、`autocad`（pywin32，仅 Windows）extras 与 Poppler 外置；运行用独立 venv 安装 `omnicad-skill` |
 
-未归档：上游 `apps/docs`（官网文档站）、`apps/api`（遥测后端）、`packages/aliases`（旧名占位包）、根 `tests/` 与 `scripts/`（集成测试与打包/发布/CI 设施），定性见各 MANIFEST。
+未归档：text-to-cad 上游 `apps/docs`（官网文档站）、`apps/api`（遥测后端）、`packages/aliases`（旧名占位包）、根 `tests/` 与 `scripts/`（集成测试与打包/发布/CI 设施）；OmniCAD 上游 `tests/`、`scripts/`、`assets/`（品牌资产）、`.github/`，定性见各 MANIFEST。
 
 ## 九、边界案例
 
