@@ -109,8 +109,16 @@ runtime/
 | `terminal/term-cli` | C | 脚本本体平铺技能根 + `install.sh` | 纯 shebang 脚本；硬依赖 tmux，Windows 需 WSL/MSYS |
 | `documents/pdf`、`documents/sheet`、`documents/pptx`、`design/*`、`documents/docx` | B | `scripts/` 内 Python 片段 | 轻依赖，随技能演进 |
 | `browser/playwright-cli`、`gitnexus/*` | A | 仅文档；CLI 外部已装 | playwright-cli 依赖外部 Playwright；gitnexus 为全局 npm 包 |
-| `mechanical/cad-*` | A + D2 | 技能文档内联；`cad` 内核（build123d + OCCT/OCP）外部 `uv tool install` 按需安装 | 重型原生内核，不入库 |
+| `mechanical/cad-*` | A + D1 + D2 | 技能文档内联；`cad` 发行物源码（Python 内核 + 查看器前端）统一归档 `runtime/cad/`；OCP/OCCT 内核与重型 extras 外部 `uv tool install` 按需安装 | 源码为存档对照用，运行用外部 `cad` 包；原生内核不入库 |
 | `github/github-read-repo` | B + 可再生产物 | `scripts/`（tsx）；`data/`、`node_modules/` 已 gitignore | 缓存与依赖不入库 |
+
+### runtime/ 归档清单（2026-11-30）
+
+| 目录 | 上游 | 分档 | 说明 |
+|---|---|---|---|
+| `runtime/cad/` | earthtojake/text-to-cad v0.11.21（MIT） | D1 源码存档 | 同一发行物：Python 模型库、`cad_server`、`cad` 命令、`cad_mcp` stdio 传输（`packages/cad/`）；前端 `@cad/core`、`@cad/ui`（`packages/`）、`@cad/web`、`@cad/mcp`（`apps/`）；含上游根 `docs/`；原生内核与重型 extras 外置（D2）；`node_modules/`、`dist/` 不入库，运行用外部 `cad` 包预构建产物 |
+
+未归档：上游 `apps/docs`（官网文档站）、`apps/api`（遥测后端）、`packages/aliases`（旧名占位包）、根 `tests/` 与 `scripts/`（集成测试与打包/发布/CI 设施），定性见各 MANIFEST。
 
 ## 九、边界案例
 

@@ -16,6 +16,14 @@ runtime/
 - 一个工具只存一份；多个技能共用时在各自 README 引用同一个 `runtime/<tool-slug>/`，不重复 vendor。
 - 工具本体的安装/恢复方式写进该目录 `MANIFEST.md`，不在技能目录里散落安装脚本。
 
+## 当前归档工具
+
+| 目录 | 上游 | 内容 | 分档 |
+|---|---|---|---|
+| `cad/` | earthtojake/text-to-cad v0.11.21（MIT） | 同一发行物源码存档：Python 内核（模型库、`cad_server`、`cad` 命令、`cad_mcp` stdio 传输，置于 `packages/cad/`）与查看器前端（`@cad/core`、`@cad/ui` 置于 `packages/`，`@cad/web`、`@cad/mcp` 置于 `apps/`）；含上游根 `docs/` 归档 | D1 源码存档；原生 OCP/OCCT 内核与重型 extras 外置（D2）；`node_modules/`、`dist/` 不入库，运行用外部 `cad` 包预构建产物 |
+
+未归档的上游外围设施（仅在各 MANIFEST 记录定性）：`apps/docs`（官网文档站）、`apps/api`（遥测/事件后端）、`packages/aliases`（PyPI 旧名占位包）、根 `tests/` 与 `scripts/`（集成测试与打包/发布/CI 设施）。
+
 ## 每个工具必须有 MANIFEST.md
 
 格式见 `docs/skill-runtime-packaging.md` 的「MANIFEST 格式」一节。至少记录：上游来源、收编版本（tag/commit/日期）、许可、调用入口、运行时依赖与版本约束、自检命令、被哪些技能引用、更新记录。
