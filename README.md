@@ -14,6 +14,11 @@ skills/
 │   │   └── sheet/                   # 本地 Excel/CSV 全场景（vendor 自 Doubao v4.2.0，已解耦在线表格，仅个人内部使用）
 │   ├── engineering/                 # 软件工程工作流（vendor 自 mattpocock/skills, MIT）：grilling/to-spec/to-tickets/code-review/diagnosing-bugs/retro 等
 │   │   └── codebase-inspection/     # pygount 代码量/语言占比统计（vendor 自 Hermes 内置技能, MIT）
+│   ├── mechanical/                  # 机械 CAD 设计与制造（vendor 自 earthtojake/text-to-cad v0.11.21, MIT）：参数化建模、PDF 工程图、SendCutSend 预检、3D 打印切片
+│   │   ├── cad-modeling/            # 3D 零件/装配体/机构/2D 轮廓（build123d + OCCT），DFM 可制造性检查
+│   │   ├── cad-drawing/             # 由 3D 几何投影带尺寸 PDF 工程图（三视图/孔标注/标题栏）
+│   │   ├── cad-sendcutsend/         # 下料下单前对照 SendCutSend 指南/目录/规格预检 DXF/STEP
+│   │   └── cad-print3d/             # OrcaSlicer 切片 G-code，Bambu Connect / 其他 FDM 打印机交付
 │   ├── github/
 │   │   ├── ...                      # GitHub 工作流（gh CLI / git）
 │   │   └── update-from-github/      # GitHub 子树镜像更新工具（自研：全量备份+覆盖+迁移提示）
@@ -51,15 +56,22 @@ skills/
 │   └── agent-skills-spec.md         # 规范指针（正文见 agentskills.io/specification）
 ├── template/
 │   └── SKILL.md                     # 新建技能的最小模板
+├── runtime/                         # 跨技能共享的独立 CLI / 包 / 小型应用本体（每工具一份 MANIFEST.md）
+├── docs/
+│   ├── skill-library-reorg.md       # 分类目录改造方案
+│   ├── skill-runtime-packaging.md   # 技能工具包安放规范（五档分类 / MANIFEST / 更新策略 / 校验规则）
+│   ├── commit-convention.md         # 提交信息规范（类型 / 收编映射表 / 粒度 / 三处记录一致性）
+│   └── commit-template.txt          # git 提交信息骨架（git config commit.template 指向此文件）
 ├── scripts/
-│   └── gen_marketplace.py           # 扫描 skills/ 生成 marketplace.json 注册表
+│   ├── gen_marketplace.py           # 扫描 skills/ 生成 marketplace.json 注册表
+│   └── check_skills.py              # 结构 / README / 注册表 / 工具包安放合规校验
 ├── README.md
 └── .gitignore
 ```
 
 ## 当前状态
 
-- `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库，已冒烟测试）。只带 SKILL.md + references/ + scripts/，examples/tests/assets 未带入。
+- `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库）。2026-11-30 补齐首收编时漏带的 examples/tests/assets/.gitignore，`tests/` 52 项本地通过。
 - `personal/*`：fireflyiii 系与 wechat-ilink 为自研（2026-11-28 从 `~/.prime/agent/skills` 收编，安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。
@@ -67,9 +79,10 @@ skills/
 - `meta/skills-ecosystem`：自研。用 `npx skills` CLI（vercel-labs/skills, MIT）管理开放技能生态：发现（skills.sh + `find`）、安装（`add`、范围/symlink/锁文件）、`check`/`update`/`remove`/`use`，以及 `npx skills add jinnnyang/skills` 从本仓库直装（已实测）。
 - `meta/skill-creator`：源自 anthropics/skills（Apache-2.0），含 agents/、scripts/、eval-viewer/ 全管线。
 - `documents/pptx`：自研 PPTX 技能（SKILL.md、脚本、校验器均为原创；XSD 来自 ECMA-376/W3C 官方发布，许可见其 SCHEMAS-LICENSE.md）。
-- `terminal/term-cli`：vendor 自 [EliasOenal/term-cli](https://github.com/EliasOenal/term-cli)（BSD-3-Clause-Clear），仅拷贝 SKILL.md + term-cli/term-assist 脚本 + LICENSE + install.sh；硬依赖 tmux，Windows 需 WSL/MSYS。见其 README.md。
+- `terminal/term-cli`：vendor 自 [EliasOenal/term-cli](https://github.com/EliasOenal/term-cli)（BSD-3-Clause-Clear），含 SKILL.md、term-cli/term-assist 脚本、LICENSE、install.sh，2026-11-30 补齐 tests/ 与 assets/；硬依赖 tmux，Windows 需 WSL/MSYS。见其 README.md。
 - `terminal/powershell-safe-invocation`：vendor 自 [Misaka-Mikoto-Tech/agent-skills](https://github.com/Misaka-Mikoto-Tech/agent-skills)（MIT），SKILL.md + reference.md 原样拷贝。
 - `engineering/*`（13 个）+ `subagents/handoff` + `meta/writing-for-agents`：vendor 自 [mattpocock/skills](https://github.com/mattpocock/skills) v1.3.1（MIT）。分类调整：原 productivity/engineering/in-progress 三桶按本仓库语义收进 engineering/（工作流）、subagents/（跨代理接力）、meta/（元技能）。每个技能剔除 `agents/openai.yaml`，LICENSE 随目录保留，详见各自 README.md。
+- `mechanical/*`（4 个）：vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，2026-11-30 收编）。`cad-modeling`（参数化建模/DFM）、`cad-drawing`（PDF 工程图）、`cad-sendcutsend`（下料预检）、`cad-print3d`（切片交付）。上游 `models/` 全量示例模型随技能带入（`cad-modeling/examples/`、`cad-drawing/examples/`，含简单件与展品模型）。`cad` 运行时（build123d + OCCT 内核）不随技能目录分发，按各技能 Setup 段用 `uv tool install --managed-python --python 3.14 cad` 按需安装；上游 fea、pcb、render、robot-simulation 四个技能本次未收编。
 - 未收编（对委派工作流价值低）：implement、implement-spec、tdd、ask-matt、teach、wizard、wait-what、writing-beats/fragments/shape、pr、research、improve-codebase-architecture、setup-matt-pocock-skills。
 - docx/pdf/xlsx 的 anthropic 原版技能为 source-available、不可再分发，存于本地参考目录（仓库外），后续按需自研替代。
 
@@ -77,7 +90,9 @@ skills/
 
 1. 在 `skills/` 下建目录，写入 `SKILL.md`（frontmatter 必填 `name` + `description`，可选 `license`/`allowed-tools`/`metadata`/`compatibility`；`name` 限 kebab-case ≤64 字符，`description` 限 1024 字符且不得含尖括号）；
 2. 推荐用 `skill-creator` 起草、评估、优化 description；
-3. 在 `.claude-plugin/marketplace.json` 的插件 `skills[]` 数组注册 `./skills/<skill-name>`。
+3. **判断工具包安放档位**（见 `docs/skill-runtime-packaging.md`）：纯文档只留 `references/`；轻量片段放 `scripts/`；小型可内联 CLI/库放 `bin/`+`lib/` 并附依赖清单；跨技能复用的独立工具入 `runtime/<tool>/`（附 `MANIFEST.md`）；重型原生内核/商业软件/云服务只在 README 记安装契约，本体不入库；
+4. 运行 `python scripts/gen_marketplace.py` 同步 `.claude-plugin/marketplace.json`，再跑 `python scripts/check_skills.py` 全量校验；
+5. 提交时按 `docs/commit-convention.md` 写详细提交信息：收编类必须记录上游来源、落点映射表、剔除与未收编、本地改造、运行时安放与验证结果。
 
 ## 使用 skill-creator
 
