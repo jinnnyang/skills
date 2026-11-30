@@ -10,7 +10,7 @@
 
 - **Origin**: https://github.com/EliasOenal/term-cli
 - **License**: BSD-3-Clause-Clear（见本目录 `LICENSE`，上游要求保留版权与许可声明）
-- **Vendor 范围**: 只拷贝技能所需文件 —— `SKILL.md`、`term-cli`、`term-assist`、`LICENSE`、`install.sh`。上游的 `tests/`、`.github/`、`assets/`、CI 未带入。
+- **Vendor 范围**: `SKILL.md`、`term-cli`、`term-assist`、`LICENSE`、`install.sh`、`tests/`（pytest 用例，依赖见 `tests/requirements-test.txt`）、`assets/`（logo 与演示图）。2026-11-30 补齐首收编时未带入的 `tests/`、`assets/`；上游 `.github/` CI 流水线与发布脚本（pyproject、release.sh、RELEASING.md 等）属开发设施，未带入。
 - **同步上游**: 以 `README.md` 为准（本文件；上游原 README 见 repo）——变更时对照上游 commit 重新拉取上述文件。
 - **本地改动**: 无（文件与上游 main 一致，仅加本 README）。
 
