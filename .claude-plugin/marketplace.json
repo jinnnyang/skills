@@ -16,6 +16,7 @@
       "strict": false,
       "skills": [
         "skills/browser/chrome-cdp",
+        "skills/browser/ego-browser",
         "skills/browser/playwright-cli",
         "skills/creative/human-signal",
         "skills/design/html-page",
