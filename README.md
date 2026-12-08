@@ -72,7 +72,7 @@ skills/
 ## 当前状态
 
 - `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库）。2026-11-30 补齐首收编时漏带的 examples/tests/assets/.gitignore，`tests/` 52 项本地通过。
-- `personal/*`：fireflyiii 系与 wechat-ilink 为自研（2026-11-28 从 `~/.prime/agent/skills` 收编，安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
+- `personal/*`：fireflyiii 系、wechat-ilink、anytype-wiki 为自研（前两者 2026-11-28、anytype-wiki 2026-12-08 从 `~/.prime/agent/skills` 收编；安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。
 - `browser/*`、`gitnexus/*`、`subagents/codexhost-delegation`、`github/github-issue-to-pr`、`engineering/` 新增 5 个 mattpocock misc：2026-11-28 从本机 agent 安装目录（`~/.agents/skills`）收编，来源见各自 README。

@@ -1,0 +1,4 @@
+anytype_wiki.json
+raw/
+__pycache__/
+*.pyc

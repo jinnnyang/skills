@@ -1,0 +1,40 @@
+# anytype-wiki
+
+在 Anytype（本地 v2 API）上维护「Agent 增量编译、持续保鲜」的 Wiki：Schema Grill、Ingest、Lint、归档、文件上传/嵌入；也覆盖 PATCH ops 原子编辑、集合与 Set 维护。当用户说「记到 Anytype」「整理进知识库」「wiki 体检」「把这个结论归档」「上传/嵌入文件到 Anytype」时使用。
+
+| Field | Value |
+|---|---|
+| Origin | 自研（原创实现） |
+| Author / License | jinnnyang / MIT（仓库默认） |
+| Installed copy | `~/.prime/agent/skills/anytype-wiki`（prime-agent 实际加载的副本；入库后以本仓库为源，更新需双向手工同步） |
+| Ingested | 2026-12-08 |
+| Local modifications | v0.4.5：集合分页修复、`add_to_collection_checked` 全量回读补漏、`permanent_delete` 错误包装、只读 helper、`merge_blocks` 默认 dry-run；Private 探针确认 `add_items` 一次 60 条全量生效 |
+| Upstream status | 无外部上游 |
+
+## 触发条件
+
+- 用户要求把资料、结论或对话沉淀到 Anytype，或说「记到 Anytype」「整理进知识库」「归档」「wiki 体检」。
+- 需要查询/修改 Anytype 对象、集合、Set、属性、PATCH ops，或上传/嵌入文件。
+- 需要维护空间章程、Schema、Ingest 两遍流程、Lint 健康检查、去重与互惠链接。
+
+## 依赖与配置
+
+- Python >= 3.10，依赖 `httpx`（见 `pyproject.toml`）。
+- Anytype Desktop >= 0.57.3，本地 v2 API（默认 `http://127.0.0.1:31009`）。
+- 配置在 `<SKILL DIR>/anytype_wiki.json`，可用 `ANYTYPE_WIKI_CONFIG` 覆盖；配置文件含 API key，**不要提交**（本目录 `.gitignore` 已排除）。
+- 首次使用先跑 `anytype-wiki doctor`；未认证时用 `pair` + `exchange`。
+
+## 使用
+
+```bash
+cd <SKILL DIR>
+uv pip install -e .
+anytype-wiki doctor
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+库内也提供 `anytype_wiki.iter_objects`、`object_text`、`blocks_to_markdown`、`merge_blocks` 等确定性 helper；`merge_blocks` 默认 dry-run，不自动归档。
+
+## 来源
+
+本技能由本机 `~/.prime/agent/skills/anytype-wiki` 归档入库；上游无外部仓库。
