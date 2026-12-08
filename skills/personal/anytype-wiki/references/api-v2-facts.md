@@ -116,6 +116,7 @@ icon 必须 `{format:"emoji", emoji:"🧪"}`（只给 emoji 字段会 400）。
   `?create_missing_options=true` 让服务端铸造（响应 `created.options` 列出铸了什么）
 - **读集合成员默认只回 25 条**：`GET .../collections/{id}/objects` 默认 `limit=25`，必须显式传 `limit=1000` 并翻页；不要把 25 当成写入失败。
   （2026-12-07 Private 受控探针：3 个集合各一次 `add_items` 60 条，回读均为 60；50+10 分块回读 60。**未发现 add_items 部分应用**；旧记录「54 进 25」是读接口默认页上限导致的误判。批量写入后仍应回读 `collection_items` 全量对账。）
+- **列表端点默认都只回 25 条**：`/v2/spaces`、`/v2/spaces/{s}/types`、`/properties`、`/queries/{id}/objects`、`/collections/{id}/objects` 默认 `limit=25`，必须显式 `limit=1000` 并按 `has_more` 翻页；`limit=1001` 返回 400。`Client._pages` 已统一封装（2026-12-08 实测：55 个属性只回 25；Handbook 的 Set 1180 条只回 25）。
 - **note 类型对象 name 不回显**：create/GET 的 `properties.name` 为 None，list 行名为空串；
   UI 里正常显示（标题在文档块的 title/首段）。不要拿 name=None 判断创建失败；要稳定显示名
   就用 page 类型或手动 set_properties name

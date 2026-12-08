@@ -117,8 +117,21 @@ class Client:
             raise RuntimeError(f"exchange failed: {r.text}")
         return r.json()  # {api_key, grant}
 
+    def _pages(self, path: str, *, params: dict | None = None) -> list[dict]:
+        """GET every page of a list endpoint (server default is 25 per page)."""
+        out, offset = [], 0
+        while True:
+            q = {**(params or {}), "limit": 1000, "offset": offset}
+            r = self._req("GET", path, params=q)
+            page = r.get("data") or []
+            out.extend(page)
+            offset += len(page)
+            if not r.get("has_more") or not page:
+                break
+        return out
+
     def spaces(self) -> list[dict]:
-        return self._req("GET", "/v2/spaces")["data"]
+        return self._pages("/v2/spaces")
 
     def space_id(self, name: str) -> str:
         for s in self.spaces():
@@ -265,19 +278,10 @@ class Client:
 
     # -- collections / queries / types ------------------------------------
     def collection_items(self, space: str, coll_id: str) -> list[dict]:
-        out, offset = [], 0
-        while True:
-            r = self._req("GET", f"/v2/spaces/{space}/collections/{coll_id}/objects",
-                          params={"limit": 1000, "offset": offset})
-            page = r.get("data", [])
-            out.extend(page)
-            offset += len(page)
-            if not r.get("has_more") or not page:
-                break
-        return out
+        return self._pages(f"/v2/spaces/{space}/collections/{coll_id}/objects")
 
     def query_items(self, space: str, query_id: str) -> list[dict]:
-        return self._req("GET", f"/v2/spaces/{space}/queries/{query_id}/objects")["data"]
+        return self._pages(f"/v2/spaces/{space}/queries/{query_id}/objects")
 
     def set_type(self, space: str, oid: str, type_key: str) -> dict:
         # verified via GET /v2/schemas/ops/set_type: key, api key or display name accepted
@@ -290,10 +294,10 @@ class Client:
         return self.patch(space, coll_id, [{"op": "remove_items", "items": items}])
 
     def types(self, space: str) -> list[dict]:
-        return self._req("GET", f"/v2/spaces/{space}/types")["data"]
+        return self._pages(f"/v2/spaces/{space}/types")
 
     def properties(self, space: str) -> list[dict]:
-        return self._req("GET", f"/v2/spaces/{space}/properties")["data"]
+        return self._pages(f"/v2/spaces/{space}/properties")
 
     def create_type(self, space: str, name: str, *, emoji=None) -> dict:
         body: dict[str, Any] = {"name": name}
@@ -374,7 +378,8 @@ def lint(space: str | None = None, *, stale_days=90, client: Client | None = Non
 
     def _eligible(row) -> bool:
         return row.get("type") not in (
-            "file", "image", "audio", "chat_derived", "participant", "query", "collection")
+            "file", "image", "audio", "chat_derived", "participant", "query", "collection",
+            "wiki_log", "wiki_memory", "template")
 
     for rid, row in by_id.items():
         t = row.get("type")

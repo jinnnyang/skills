@@ -51,6 +51,32 @@ class CollectionPaginationTest(unittest.TestCase):
         self.assertEqual(len(list(c.iter_objects("s"))), 35)
         self.assertEqual(len(list(c.iter_objects("s"))), 35)
 
+    def test_properties_follow_has_more(self):
+        c = PagedClient(total=55, cap=25)
+        props = c.properties("s")
+        self.assertEqual(len(props), 55)
+        self.assertEqual(c.offsets, [0, 25, 50])
+
+    def test_types_follow_has_more(self):
+        c = PagedClient(total=30, cap=25)
+        self.assertEqual(len(c.types("s")), 30)
+        self.assertEqual(c.offsets, [0, 25])
+
+    def test_query_items_follow_has_more(self):
+        c = PagedClient(total=55, cap=25)
+        self.assertEqual(len(c.query_items("s", "q")), 55)
+        self.assertEqual(c.offsets, [0, 25, 50])
+
+    def test_spaces_follow_has_more(self):
+        c = PagedClient(total=30, cap=25)
+        self.assertEqual(len(c.spaces()), 30)
+        self.assertEqual(c.offsets, [0, 25])
+
+    def test_properties_empty(self):
+        c = PagedClient(total=0, cap=25)
+        self.assertEqual(c.properties("s"), [])
+        self.assertEqual(c.offsets, [0])
+
 
 if __name__ == "__main__":
     unittest.main()

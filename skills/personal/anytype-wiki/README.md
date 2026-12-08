@@ -8,7 +8,7 @@
 | Author / License | jinnnyang / MIT（仓库默认） |
 | Installed copy | `~/.prime/agent/skills/anytype-wiki`（prime-agent 实际加载的副本；入库后以本仓库为源，更新需双向手工同步） |
 | Ingested | 2026-12-08 |
-| Local modifications | v0.4.5：集合分页修复、`add_to_collection_checked` 全量回读补漏、`permanent_delete` 错误包装、只读 helper、`merge_blocks` 默认 dry-run；Private 探针确认 `add_items` 一次 60 条全量生效 |
+| Local modifications | v0.4.6：`spaces/types/properties/query_items/collection_items` 统一 `has_more` 分页（服务端默认 25 会漏数据）；`lint` 排除 `wiki_log/wiki_memory/template`；补分页与 lint 回归测试；Private 空间章程 v1 落地。v0.4.5：集合分页修复、`add_to_collection_checked` 全量回读补漏、`permanent_delete` 错误包装、只读 helper、`merge_blocks` 默认 dry-run；Private 探针确认 `add_items` 一次 60 条全量生效 |
 | Upstream status | 无外部上游 |
 
 ## 触发条件

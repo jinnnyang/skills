@@ -1,7 +1,7 @@
 # Wiki 约定明细（conventions）
 
 > 落地顺序：类型 → 属性 → Set(动态索引) → 日志对象 → Lint 常态化。
-> 本文件是约定的 Schema 载体（方法论通用，workbuddy-wiki 为首个实例）；改动需过「改约定三问」（现在需要吗？已覆盖吗？会更复杂吗？）并登记 `references/management.md` 第 0 节版本表。当前版本 v0.4.5（变更见 `references/management.md` §0）。
+> 本文件是约定的 Schema 载体（方法论通用，workbuddy-wiki 为首个实例）；改动需过「改约定三问」（现在需要吗？已覆盖吗？会更复杂吗？）并登记 `references/management.md` 第 0 节版本表。当前版本 v0.4.6（变更见 `references/management.md` §0）。
 > 每一步都先读现状（`c.types` / `c.properties` / `c.search`），存在就复用，不要重复创建。
 
 ## 类型与属性模板
