@@ -6,7 +6,7 @@
 |---|---|
 | Origin | 自研（原创实现） |
 | Author / License | jinnnyang / MIT（仓库默认） |
-| Installed copy | `~/.prime/agent/skills/anytype-wiki`（prime-agent 实际加载的副本；入库后以本仓库为源，更新需双向手工同步） |
+| Installed copy | prime-agent 技能目录中的安装副本（入库后以本仓库为源，更新需双向手工同步） |
 | Ingested | 2026-12-08 |
 | Local modifications | v0.4.6：`spaces/types/properties/query_items/collection_items` 统一 `has_more` 分页（服务端默认 25 会漏数据）；`lint` 排除 `wiki_log/wiki_memory/template`；补分页与 lint 回归测试；Private 空间章程 v1 落地。v0.4.5：集合分页修复、`add_to_collection_checked` 全量回读补漏、`permanent_delete` 错误包装、只读 helper、`merge_blocks` 默认 dry-run；Private 探针确认 `add_items` 一次 60 条全量生效 |
 | Upstream status | 无外部上游 |
@@ -41,7 +41,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 - API 版本头为 `2025-11-08`。Desktop 升级可能改端点、字段或分页行为；升级后先跑 `anytype-wiki doctor` 和回归测试，不要假设兼容。
 - 配对需要用户在 Desktop 里授权 4 位码；不能自动登录或绕过授权。
 - `anytype_wiki.json` 含 API key，**不能提交或分享**；换机或换技能目录要重新配置，或用 `ANYTYPE_WIKI_CONFIG` 指向。
-- `~/.prime/agent/skills/anytype-wiki` 是安装副本，与源仓库是两份拷贝；更新需要手工同步。
+- prime-agent 的技能安装副本与源仓库是两份拷贝；更新需要手工同步。
 - 多个空间且用户未指定时，先问用户；不要猜 `default_space_id`。
 - 写入以 PATCH ops 为单位，失败时不要盲目重试；先读回对象状态再决定下一步。
 - 单用户本地工具，没有多 agent 并发写协调；同一对象并发修改可能互相覆盖。
@@ -50,4 +50,4 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## 来源
 
-本技能由本机 `~/.prime/agent/skills/anytype-wiki` 归档入库；上游无外部仓库。
+本技能由本机 prime-agent 技能目录归档入库；上游无外部仓库。
