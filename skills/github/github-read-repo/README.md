@@ -189,3 +189,15 @@ npx tsx scripts/read.md.ts edit --repo Tencent/ncnn --section "X" --replace "New
 - Long blocking fetches (DeepWiki MCP, digest download, SSE) report elapsed time via `scripts/utils/progress.ts`; wiki-builder's crawlers share the same helper at `utils/progress.ts`.
 - Proxy support is centralized in `scripts/utils/tunnel.ts`: a CONNECT handshake to the proxy, then the raw socket is wrapped with `tls.connect` and only handed to `https.request` after `secureConnect`. Without that explicit TLS wrap Node sends plaintext HTTP to :443 behind a proxy (`400 plain HTTP request was sent to HTTPS port`). Wiki-builder's crawlers share the same helper at `utils/tunnel.ts`.
 - Exit codes: `0` success, `1` input error, `2` runtime / I/O / network (pull failures exit 2). On Windows, truncating output with `| Select-Object -First N` yields `$LASTEXITCODE -1` (SIGPIPE) — expected; use `--limit` instead.
+
+## Limitations
+
+- Requires Node.js 20.11+ and network access for pulls. `read`/`outline`/`edit` are offline, but only after a successful pull has populated the cache.
+- Pulls depend on three third-party services: DeepWiki, Gitingest, and GitDiagram. Availability, coverage, quotas, and generated quality vary; GitDiagram generation uses SSE and can be slow or fail for large/unsupported repos.
+- Cached docs/digests are snapshots. They can lag behind the upstream repository; re-run `pull` to refresh.
+- Private repositories: GitDiagram needs `GITHUB_PAT` (Contents: Read-only). DeepWiki/Gitingest coverage of private repos is not guaranteed.
+- On restricted networks, set `HTTPS_PROXY` (HTTP CONNECT) or the per-source proxy variables. `web_extract` may block GitHub URLs; the `curl` fallback needs direct GitHub access or an explicit proxy.
+- Windows PowerShell `curl` does not read `HTTPS_PROXY` automatically; pass `--proxy` explicitly.
+- Large repos can produce very large digests. Use `outline` and section/line-range reads; output limits and model context still apply.
+- This is not a GitHub API client for issues, PRs, actions, or releases. It only pulls docs, code digests, and architecture diagrams.
+- This skill was imported (frontmatter author: Hermes Agent); local changes are not tracked against an upstream repository.

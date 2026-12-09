@@ -35,6 +35,19 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 库内也提供 `anytype_wiki.iter_objects`、`object_text`、`blocks_to_markdown`、`merge_blocks` 等确定性 helper；`merge_blocks` 默认 dry-run，不自动归档。
 
+## 限制
+
+- 依赖 **Anytype Desktop ≥ 0.57.3 正在运行**，并开启本地 v2 API（默认 `http://127.0.0.1:31009`）；只有云端/移动端时不可用。旧版没有 `/v2/*`，只会 404。
+- API 版本头为 `2025-11-08`。Desktop 升级可能改端点、字段或分页行为；升级后先跑 `anytype-wiki doctor` 和回归测试，不要假设兼容。
+- 配对需要用户在 Desktop 里授权 4 位码；不能自动登录或绕过授权。
+- `anytype_wiki.json` 含 API key，**不能提交或分享**；换机或换技能目录要重新配置，或用 `ANYTYPE_WIKI_CONFIG` 指向。
+- `~/.prime/agent/skills/anytype-wiki` 是安装副本，与源仓库是两份拷贝；更新需要手工同步。
+- 多个空间且用户未指定时，先问用户；不要猜 `default_space_id`。
+- 写入以 PATCH ops 为单位，失败时不要盲目重试；先读回对象状态再决定下一步。
+- 单用户本地工具，没有多 agent 并发写协调；同一对象并发修改可能互相覆盖。
+- 上传/嵌入受 Anytype 空间权限和 Desktop 能力限制；大文件和特殊类型需实测。
+- 本地 API 不可达时停手并请用户启动 Desktop；不做服务端可用性兜底。
+
 ## 来源
 
 本技能由本机 `~/.prime/agent/skills/anytype-wiki` 归档入库；上游无外部仓库。
