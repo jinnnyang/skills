@@ -32,7 +32,11 @@ skills/
 │   │   └── powershell-safe-invocation/  # PowerShell 安全调用规范（vendor 自 Misaka-Mikoto-Tech, MIT）
 │   ├── browser/
 │   │   ├── chrome-cdp/              # 本地 Chrome 会话检查与操作（vendor 自 pasky/chrome-cdp-skill, MIT）
-│   │   └── playwright-cli/          # 浏览器自动化 / Playwright 测试（vendor 自 microsoft/playwright-cli, Apache-2.0）
+│   │   ├── playwright-cli/          # 浏览器自动化 / Playwright 测试（vendor 自 microsoft/playwright-cli, Apache-2.0）
+│   │   ├── xhs-session-state-machine/       # 小红书网页状态机（自研，ego-browser）
+│   │   └── opencode-console-web-state-machine/ # OpenCode Console 状态机（自研，ego-browser）
+│   ├── desktop/
+│   │   └── ths-state-machine-intel-mac14/   # 同花顺 macOS 桌面状态机（自研，Intel Mac/macOS 14）
 │   ├── gitnexus/
 │   │   └── ...                      # GitNexus 代码知识图谱 7 件套（bundled 自 npm gitnexus 1.6.6, 仅供个人内部使用）
 │   ├── personal/
@@ -51,6 +55,7 @@ skills/
 │       ├── skill-creator-for-work/  # 字节版技能创建指南（vendor 自 Doubao 桌面端技能, Apache-2.0）
 │       ├── skills-ecosystem/        # 元技能：用 npx skills 管理技能生态（发现/安装/更新/移除，自研，参考 vercel-labs/skills docs, MIT）
 │       ├── verifier-hub/            # 产物确定性校验 CLI（vendor 自 Doubao 桌面端技能，仅个人内部使用）
+│       ├── gui-state-machine-skill/ # 元技能：把网站流程整理成状态机技能（自研）
 │       └── writing-for-agents/      # 元技能：给 agent 写文档的方法论（vendor 自 mattpocock/skills, MIT）
 ├── spec/
 │   └── agent-skills-spec.md         # 规范指针（正文见 agentskills.io/specification）
@@ -72,6 +77,7 @@ skills/
 ## 当前状态
 
 - `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库）。2026-11-30 补齐首收编时漏带的 examples/tests/assets/.gitignore，`tests/` 52 项本地通过。
+- `browser/xhs-session-state-machine`、`browser/opencode-console-web-state-machine`、`meta/gui-state-machine-skill`、`desktop/ths-state-machine-intel-mac14`：2026-12-08 从本机安装目录/本地项目收编的自研技能；`ths` 的 `bin/ocr`、`bin/ThsClick.app` 为平台编译产物，不入库，构建方式见 README。
 - `personal/*`：fireflyiii 系、wechat-ilink、anytype-wiki 为自研（前两者 2026-11-28、anytype-wiki 2026-12-08 从 `~/.prime/agent/skills` 收编；安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。

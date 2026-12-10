@@ -11,7 +11,7 @@
 | v0.4.5 | 2026-12-08 | 新增 `merge_blocks(space, keep, dup, unique_only=True, dry_run=True)`：调用方显式给 keep/dup，只追加 dup 独有文本块；默认只预览，不自动归档；有 `properties.name` 时跳过名字首块（note 首块按内容处理）；补 9 个 FakeClient 测试 |
 | v0.4.4 | 2026-12-07 | `collection_items` 分页修复（limit=1000 循环）；`add_to_collection_checked` 改为全量回读补漏；`permanent_delete` 失败包装为 `PermanentDeleteRefused`；新增只读 `iter_objects` / `object_text` / `blocks_to_markdown`；Private 探针确认 `add_items` 一次 60 条全量生效（25 是读上限）；版本与文档对齐 |
 | v0.4.3 | 2026-12-06 | 未启动提示：Client 捕获 ConnectError 转中文提示；pair/exchange 同样处理；doctor 增加 launch_hints 与「先启动 Desktop」的 next；SKILL 前置写入启动/重试规则；本地 API 请求 `trust_env=False`，避免系统代理导致误报未启动 |
-| v0.4.2 | 2026-12-06 | 配置迁到 `<SKILL DIR>/anytype_wiki.json`：代码按「ANYTYPE_WIKI_CONFIG → 技能目录 → 当前目录」解析，移除 `~/.prime` 写死；文档改用 `<SKILL DIR>` 占位；`raw_dir` 默认 `<SKILL DIR>/raw`；§7 去掉 harness 绑定 |
+| v0.4.2 | 2026-12-06 | 配置迁到 `<SKILL DIR>/anytype_wiki.json`：代码按「ANYTYPE_WIKI_CONFIG → 技能目录 → 当前目录」解析，移除安装目录写死；文档改用 `<SKILL DIR>` 占位；`raw_dir` 默认 `<SKILL DIR>/raw`；§7 去掉 harness 绑定 |
 | v0.4.1 | 2026-12-06 | 依 claude-haiku-5.5 评审修复：落原文先于哈希；ingest.md 补变量赋值与 log_id 取法；来源/归档改用 pmap、互惠定义改为「属性双向可见、link block 需回链」；lint 去掉写死的 Base 回退与 missing_source 文档；conventions 参数与自检对齐；log_id 取不到时明确报错 |
 | v0.4.0 | 2026-12-06 | 吸收 knowledge-compiler：Ingest 改为两遍（只读蓝图→编译）+ SHA-256 缓存去重；互惠链接规则；逐页 `复查日期` 豁免；lint 新增 dead_ends/wanted_pages/pending_concepts |
 | v0.3.4 | 2026-12-06 | 依 deepseek-flash 实测终审修复：类型/属性 key 一律现场解析（tmap/pmap），示例去硬编码；立页计数补翻页+slug 映射+hit id；日志对象缺失时先建；模式 0 补显式建章程对象、注明 select 选项客户端铸不了；归档改为先建来源对象再挂 objects 关系；lint 的 collection_gaps 修复为真实填充 |

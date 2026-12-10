@@ -1,0 +1,10 @@
+bin/ocr
+bin/ThsClick.app/
+fixtures/
+audit/
+monitor/
+receipts/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

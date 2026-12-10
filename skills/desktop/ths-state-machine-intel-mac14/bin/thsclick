@@ -1,0 +1,17 @@
+#!/bin/bash
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+APP="$DIR/ThsClick.app"
+rm -f /tmp/thsclick.out
+open -n "$APP" --args "$@"
+for i in $(seq 1 50); do
+  [ -f /tmp/thsclick.out ] && break
+  sleep 0.1
+done
+if [ -f /tmp/thsclick.out ]; then
+  cat /tmp/thsclick.out
+  rm -f /tmp/thsclick.out
+else
+  echo "no result from ThsClick" >&2
+  exit 1
+fi

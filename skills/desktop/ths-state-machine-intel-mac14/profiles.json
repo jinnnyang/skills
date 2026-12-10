@@ -1,0 +1,17 @@
+{
+ "1920x969@1": {
+  "bounds": [
+   1920,
+   969
+  ],
+  "screen_scale": 1.0,
+  "matched_scale": 1.0,
+  "anchor": [
+   35,
+   95
+  ],
+  "error_px": 0.0,
+  "mode": "canonical",
+  "last_seen": 1796800248
+ }
+}
