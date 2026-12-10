@@ -1,6 +1,6 @@
 # Portability
 
-A state-machine skill has six portability surfaces. Each surface has one owner; do not copy the same fact into two.
+A state-machine skill has seven portability surfaces: site, browser tool, native adapter, machine/OS, project, model, and language. Each surface has one owner; do not copy the same fact into two.
 
 ## 1. Site
 
@@ -52,17 +52,57 @@ Recipes use `page.*` as shorthand for this adapter. If the tool changes, reimple
 
 Snapshot format is part of the contract: refs, line semantics, and whether hidden nodes appear. If the format changes, either normalize it in the adapter or mark the affected regexes as tool-specific.
 
-## 3. Machine and OS
+### Web contract example
 
-- Requires Python >= 3.10 for the template syntax.
+```python
+classify(snapshot, url, *, dom=None, prior_state=None, notice_text="",
+         card_count=None, captcha_count=None) -> StateResult
+validate_probe(dom, require_publish=False) -> None
+publish_ready(dom) -> (bool, missing)
+publish_confirmed(user_text, preview_shown, *, preview_ts, confirm_ts,
+                  shown_token, expected_token) -> bool
+check_publish_gate(dom, user_text, preview_shown, *, preview_ts, confirm_ts,
+                   shown_token, expected_token) -> None   # raises
+write_receipt(path, dom, user_text, preview_shown, *, preview_ts, confirm_ts,
+              shown_token, expected_token) -> dict
+verify_receipt(path, *, token, page_url, max_age=600) -> bool   # gate: True or raise
+Budget(path=...), CaptchaLog(...), SingleFlight(...), StateStore(...)
+```
+
+`publish_ready` is a pure verifier. `verify_receipt` is a gate: it returns
+`True` or raises; there is no `False` branch.
+
+## 3. Native app
+
+The policy is also tool-independent. A native adapter provides whichever rows the capability ladder supports:
+
+| Capability | Contract |
+|---|---|
+| `window()` | app, pid, window id, bounds, scale, minimized, frontmost |
+| `screenshot(window, path)` | window pixels; shadow cropped; scale recorded |
+| `ax_tree(pid)` | roles, labels, values; an empty tree is allowed |
+| `ocr(region)` | text, boxes, confidence |
+| `template(name)` | match score |
+| `press(...)` / `click(...)` | action; state whether background is supported |
+| `begin(page)` / `park()` | lifecycle; restore the previous app |
+| `trusted()` | permission check |
+
+The capability ladder decides which rows exist. The policy (states, precedence, gates) stays in the classifier. See `native-gui.md` for the thinking.
+
+## 4. Machine and OS
+
+- Python >= 3.10 for the `X | Y` type unions used by the web template.
 - Node >= 18 with top-level `await` for the probe.
 - Use `pathlib.Path`, not string concatenation.
 - Use `tempfile.gettempdir()` or a caller-supplied `state_dir`; `/tmp` does not exist on Windows.
 - Pass `encoding="utf-8"` on every text read/write.
 - Avoid POSIX-only commands in recipes; if unavoidable, mark the platform.
+- macOS: accessibility and screen capture are separate TCC grants; rebuilding a signed helper invalidates its grant. Minimize with a writable attribute such as `AXMinimized`; check writability first.
+- Windows: UI Automation and UIAccess; elevation boundaries matter. Linux: AT-SPI; Wayland may block global input.
+- Do not assume a background click works; test it and record the result.
 - Do not ship `__pycache__` or `.pyc` with the skill.
 
-## 4. Project
+## 5. Project
 
 - Reference files relative to the skill directory: `references/...`, `assets/...`.
 - Do not reference the author's absolute home path. If a worked example lives elsewhere, mark it optional.
@@ -70,7 +110,7 @@ Snapshot format is part of the contract: refs, line semantics, and whether hidde
 - A moved skill should load after reloading skills or starting a new session. In Prime, `/reload`; in another host, use its reload mechanism.
 - Optional assets must not be required at runtime.
 
-## 5. Model
+## 6. Model
 
 - Put decisions in tables and code, not in prose the model must remember.
 - Keep `classify()` deterministic; the model chooses actions, not states.
@@ -79,7 +119,7 @@ Snapshot format is part of the contract: refs, line semantics, and whether hidde
 - Avoid relying on long context: reference files are loaded on demand.
 - A weaker model should still fail closed on `S_UNKNOWN` and writes.
 
-## 6. Language and locale
+## 7. Language and locale
 
 - Normalize with `unicodedata.normalize("NFKC", text).casefold()`, then strip whitespace/punctuation. Do not use an ASCII-only whitelist.
 - Exact confirmation phrases already exclude negations and questions; no substring negation regex is needed.
@@ -99,6 +139,7 @@ Snapshot format is part of the contract: refs, line semantics, and whether hidde
 8. Re-run one read-only path and one handoff path before any write.
 9. Delete `__pycache__` and any machine-specific artifacts.
 10. Record Python/Node versions and the date each selector/API was verified.
+11. For native: replace steps 4-6 with the capability matrix and adapter checks; record permission state and whether window capture/click works with another app frontmost.
 
 ## Anti-patterns
 
@@ -110,4 +151,7 @@ Snapshot format is part of the contract: refs, line semantics, and whether hidde
 - State numbers that differ between docs and code.
 - A worked example that is required for the skill to load.
 - A classifier that depends on one tool's snapshot text format without saying so.
+- A coordinate-only write without a gate or foreground requirement.
+- An assumed AX tree; an empty tree is a valid fact.
+- Committing real account screenshots or unredacted fixtures.
 - Unreplaced placeholder strings such as `ACCOUNT_MARKER`.

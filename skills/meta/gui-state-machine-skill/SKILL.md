@@ -1,58 +1,80 @@
 ---
 name: gui-state-machine-skill
-description: Build skills that operate a website through GUI state transitions instead of fixed step scripts. Use when turning a site workflow (search, read, publish, delete, login, captcha, rate limits) into a reusable state machine — inventory page states, define observable signals, map allowed transitions, write action recipes, set safety invariants, and validate with real snapshots plus adversarial review.
+description: Build skills that operate a website or a native desktop app through GUI state transitions instead of fixed step scripts. Use when turning a workflow (search, read, publish, delete, login, captcha, rate limits, dialogs, permissions) into a reusable state machine — inventory page/window states, define observable signals, map allowed transitions, write action recipes, set safety invariants, and validate with real snapshots plus adversarial review.
 ---
 
 # GUI State Machine Skill
 
-Goal: produce a skill that tells an agent **where it is** on a site and **what is safe to do next**. The skill is a decision policy, not an end-to-end automation script.
+Goal: produce a skill that tells an agent **where it is** on a page or in a native app and **what is safe to do next**. The skill is a decision policy, not an end-to-end automation script.
 
 ## When to use
 
-- A site workflow must be repeated: search, open results, read details, publish, delete drafts.
-- The flow breaks on modals, empty states, login walls, captchas, toasts or rate limits.
+- A site or desktop workflow must be repeated: search, open results, read details, publish, delete drafts, read a window, submit a form.
+- The flow breaks on modals, empty states, login walls, captchas, toasts, permission prompts or rate limits.
 - The existing skill is a linear "click A, then B" script that cannot recover.
-- The site has risk control; blind retries make things worse.
+- The site or app has risk control; blind retries make things worse.
+
+## When not to use
+
+- An API, CLI, or file interface covers the task; use it instead of the GUI.
+- The task is one-off; a small script is enough.
+- The write is high-risk and there is no preview, confirmation, audit, or limit.
 
 ## Core model
 
 Three things, in this order:
 
-1. **State** — an observable page condition. Examples: home, search results, note detail, publish form, publish ready, draft box, login required, captcha, page/site/account rate limit, empty result, load error, unknown.
-2. **Signal** — how the state is observed. Prefer URL + DOM structure + page-level notices + probe booleans. Never infer a platform penalty from post content.
+1. **State** — an observable page or window condition. Examples: home, search results, detail, form, ready, login, captcha, rate limit, app not running, permission denied, minimized, modal, warning, rejected, unknown.
+2. **Signal** — how the state is observed. Prefer API/AX/DOM structure, then page notices, then window pixels (OCR/template). Never infer a platform penalty from user content.
 3. **Transition** — the one primary action allowed in that state, plus explicit success, failure, and unknown exits.
 
 A skill is complete when every state has signals, an action, a forbidden-action list, and an exit condition.
+
+## Minimum viable state machine
+
+For a small web flow: `S_ENTRY`, `S_SEARCH`, `S_UNKNOWN`.
+For a native app: `S_NOT_RUNNING`, `S_PERMISSION`, `S_MINIMIZED`, `S_MODAL`,
+`S_UNKNOWN`.
+
+One primary action, one verify step, one stop rule. Add a state only when a
+real failure needs it. Do not build the full table before the first read-only
+walk.
 
 ## Build workflow
 
 | # | Step | Output |
 |---|---|---|
-| 0 | Define scope and non-goals | Task list, "Not covered" |
-| 1 | Walk the site and inventory states, including failures | State table |
+| 0 | Define scope, non-goals, and the capability ladder | Task list, "Not covered", capability matrix |
+| 1 | Walk the site/app and inventory states, including failures | State table |
 | 2 | Extract observable signals for each state | `signals`, confidence |
 | 3 | Map transitions and forbidden actions | `state -> action -> next` |
-| 4 | Write minimal action recipes | `references/recipes.md` (or `operations.md`) |
+| 4 | Write minimal action recipes | `references/recipes.md` (this template) or `operations.md` (generated skill) |
 | 5 | Set invariants: budgets, single-flight, write gates, handoff | Hard rules |
-| 6 | Implement the contract as pure functions | `classify()`, `publish_ready()`, gate |
+| 6 | Implement the contract as pure functions | `observe()`, `classify()`, `verify()`, gate |
 | 7 | Freeze representative snapshots | `fixtures/` (recommended; required for regression tests) |
 | 8 | Run one narrow happy path, then edge states | Field notes |
 | 9 | Adversarial review: reachability, false positives, bypasses | Reviewer reports |
 | 10 | Deliver usage, limits, first-run scope | Final skill |
 
-Details: `references/state-model.md`, `references/recipes.md`, `references/review.md`.
+Step 0 is not optional for native apps: decide whether the app exposes an API,
+an accessibility tree, a DOM, window pixels, or only coordinates. The answer
+changes the observation and action layers; the policy stays the same.
+
+Details: `references/state-model.md`, `references/recipes.md`, `references/review.md`, `references/native-gui.md`.
 
 ## Signal rules
 
-- **Structure before text.** URL path and DOM containers are more stable than visible copy.
+- **Structure before text.** URL path, DOM containers, and accessibility roles are more stable than visible copy.
+- **Native apps may have no structure.** An empty AX tree is a fact; record it and use window pixels (OCR/template) as the next layer. Do not assume a DOM.
 - **Platform chrome is signal; user content is not.** A post saying "账号异常怎么办" is content. A toast saying "账号异常" is a penalty.
-- **Probe returns facts, classifier returns state.** The browser probe collects `url`, `cards`, `notice`, `note_container`, captcha/login/publish booleans. The Python classifier decides.
-- **Ordered precedence.** Penalty and login checks run before content checks. Document the order and keep code and docs identical.
+- **Probe returns facts, classifier returns state.** The browser probe collects `url`, `cards`, `notice`, `note_container`, captcha/login/publish booleans. The Python classifier decides. A native observer collects window, AX, OCR/template facts; the same classifier decides.
+- **Ordered precedence.** Permission, penalty, login, and blocking-dialog checks run before content checks. Document the order and keep code and docs identical.
 - **Unknown means stop.** Do not guess a state to keep moving.
+- **Pixels are evidence, not a shortcut.** OCR confidence and template scores are not states; a fuzzy read is not success.
 
 ## Screenshot policy
 
-Default: snapshots classify, screenshots confirm. Reverse the order on visually dense pages: screenshot first to locate the page and the region that matters, then use the DOM or snapshot for exact refs, counts, and text.
+Default: snapshots classify, screenshots confirm. Reverse the order on visually dense pages: screenshot first to locate the page and the region that matters, then use the DOM or snapshot for exact refs, counts, and text. For a native app with no DOM or accessibility tree, the default reverses again: window pixels are the primary observation, and the accessibility tree is used only for exact labels when available.
 
 ### Choose the first artifact
 
@@ -60,6 +82,7 @@ Default: snapshots classify, screenshots confirm. Reverse the order on visually 
 |---|---|---|
 | Text, form, list, detail | snapshot + probe | screenshot before a write |
 | Image grid, gallery, dashboard, canvas, map, editor | viewport screenshot | probe/DOM only for the chosen target |
+| Native app, custom-drawn | window screenshot + OCR/template | AX probe for exact labels; screenshot before write |
 | Overlay or layout conflict | screenshot | DOM to find the close button or ref |
 | Counts, IDs, long text | snapshot/DOM | screenshot only if visually ambiguous |
 
@@ -78,25 +101,38 @@ A full-page snapshot of an image grid can be hundreds of lines and still hide th
 
 Rules:
 
-- Use `page.screenshot({ path: "<state_dir>/<state>_<timestamp>.png" })`, then `attach_image(path)` to actually see it. `state_dir` is a real temp directory (`tempfile.gettempdir()` or a session directory), not a hardcoded `/tmp`.
+- Use a real state directory (`tempfile.gettempdir()` or a session directory), not a hardcoded `/tmp`. Name screenshots by state; use fixed "last" names or timestamps with retention. Call `attach_image(path)` to actually see them.
+- Clean transient screenshots when the task ends, or keep the last N. Never let a per-tick capture accumulate.
 - Scroll the target into view before capturing; viewport is enough for overlays, buttons, and dialogs.
 - One screenshot per decision, not per action. Name it with the state.
 - A screenshot locates and confirms; it does not replace the classifier. Record what you saw in the session log; do not add ad-hoc visual rules to the code.
 - If a screenshot and the snapshot disagree, trust the screenshot for layout/overlay questions and the DOM for counts and text.
 - If `attach_image` is unavailable (text-only model), use the snapshot/probe and ask the user to look at it. Do not pretend you saw it.
+- Native or account screenshots can contain personal data. Redact them or use synthetic fixtures before committing.
+
+### Native windows
+
+- Capture the window, not the full screen; crop the shadow and normalize the Retina scale before comparing coordinates.
+- In the case study, window capture worked while another app was frontmost; coordinate clicks did not. Test both on each app; do not assume a read capability implies a write capability.
+- When there is no DOM or AX tree, screenshot + OCR/template is the primary observation, not a confirmation.
+- Store screenshots in a real state directory; use fixed "last" names or timestamped names with retention. Clean transient files when the task ends.
+- Redact or avoid real account data, balances, positions, and order IDs in committed fixtures.
 
 ## Portability
 
-A state-machine skill should survive a new site, browser tool, machine, project, and model.
+A state-machine skill should survive a new site, browser tool, native app, machine, project, and model.
 
 | Dimension | Keep it portable by | Check |
 |---|---|---|
 | Site | selectors only in `probe.js`; text/URL patterns only in `classify.py`'s `SITE CONFIG`; no regex in two places | a new site edits those two blocks, nothing else |
 | Browser tool | policy in `SKILL.md`, adapter calls in the probe/recipes; document the contract | swapping ego-browser for Playwright changes only the adapter |
+| Native app | OS adapter: AX/UIA/AT-SPI, window capture, OCR/template, permissions; policy stays in the classifier | a new app edits the adapter and signals, not the state policy |
 | Machine / OS | `Path`, `tempfile`, no absolute home paths, no POSIX-only shell in recipes | runs on macOS, Linux, Windows |
 | Project | relative references; the skill directory is movable; worked example is optional | copy the directory and reload works |
 | Model | explicit tables, deterministic classifier, no implicit vision | a text-only model still stops safely |
 | Language | markers and confirmation phrases in config, UTF-8 | a new locale edits config, not logic |
+
+For native desktop specifics, see `references/native-gui.md`. It is a thinking guide, not an adapter.
 
 Rules:
 
@@ -114,55 +150,54 @@ Details: `references/portability.md`.
 - One primary action per state. No "try three things" loops.
 - Every action has a **verify** step and an explicit unknown branch.
 - Read actions may retry once with new evidence. Write actions never retry while outcome is unknown.
-- Writes need a gate: preview, explicit confirmation, content fingerprint, and a cross-process receipt.
+- Web writes need a gate: preview, explicit confirmation, content fingerprint, and a cross-process receipt.
 - Use a session budget (time, searches, note opens, expands, writes/day). Stop on exhaustion.
 - Single-flight: one page, one action at a time (use `SingleFlight` or an equivalent lock file). Parallel tabs cause cross-page state.
+- Native writes need the foreground unless background clicking is proven; navigation is not a write.
+- Native gate: preview + exact confirmation + fingerprint; re-read the form by stable ID immediately before the click.
+- Select by stable ID (contract/order/record), not row index; re-read the target after selection and after the write.
+- Treat external refusal (server/broker) and time-window rejection as states, not retries.
 
 ## Contract
 
-Keep browser-free logic in a small Python module:
-
-```python
-classify(snapshot, url, *, dom=None, prior_state=None, notice_text="",
-         card_count=None, captcha_count=None) -> StateResult
-publish_ready(dom) -> (bool, missing)
-publish_confirmed(user_text, preview_shown, *, preview_ts, confirm_ts,
-                  shown_token, expected_token) -> bool
-check_publish_gate(dom, user_text, preview_shown, *, preview_ts, confirm_ts,
-                   shown_token, expected_token) -> None   # raises
-write_receipt(path, dom, user_text, preview_shown, *, preview_ts, confirm_ts,
-              shown_token, expected_token) -> dict
-verify_receipt(path, *, token, page_url, max_age=600) -> bool   # consumes
-Budget(path=...), CaptchaLog(...), SingleFlight(...), StateStore(...)
-```
-
-`StateResult` carries `.state`, `.confidence`, `.signals`, `.action`. `verify_receipt` returns `True` or raises; there is no `False` branch.
-
-Probe schema (JSON from `probe.js`):
+The contract is a thinking tool. A web or native adapter implements the same
+policy; the exact API is an implementation detail.
 
 ```text
-probe_version, url, page_url, cards, card_links, home, login_labels, write_form,
-note_container, captcha, image_ids, images, notice, upload_text,
-title, body, publish_enabled, publish_visible, button_text, errors
+observe() -> Observation      # URL/DOM, window/AX, OCR/template, notices, focus
+classify(observation) -> StateResult
+act(action) -> None
+verify(before, after) -> bool
+begin(page) / park()          # lifecycle, focus, cleanup
 ```
+
+`StateResult` carries `.state`, `.confidence`, `.signals`, and an allowed action
+suggestion. The classifier suggests; the model chooses one action from the
+allowed set.
 
 Rules:
 
-- No browser imports in the classifier.
+- Keep the classifier pure: observation in, state out; no browser/OS calls, no sleeps.
 - Precedence is code, not prose.
 - Every bug found gets a regression test.
-- Gate functions raise; they do not return "probably fine".
+- Gates raise; pure verifiers return bool. A gate must stop a write; a verifier
+  reports a read-back result.
+
+The web adapter's concrete signatures and probe schema live in
+`references/portability.md` §1-2. The native capability questions live in
+`references/native-gui.md`.
 
 ## Deliverables
 
-A generated site skill usually looks like this:
+A generated site or app skill usually looks like this:
 
 ```
 <site>-state-machine/
 ├── SKILL.md                 # routing, state table, hard rules
 ├── references/
-│   ├── states.md            # signals, order, edge cases
+│   ├── state-model.md       # signals, order, edge cases
 │   ├── operations.md        # tested recipes
+│   ├── native-gui.md        # native apps: thinking guide (optional)
 │   └── risk-control.md      # why the rules exist (optional)
 ├── scripts/
 │   ├── <name>_state.py      # classifier + gate + budgets
@@ -170,7 +205,9 @@ A generated site skill usually looks like this:
 └── fixtures/                # real snapshots (recommended)
 ```
 
-This template itself ships `references/state-model.md`, `references/recipes.md`, `references/review.md`, `references/portability.md`, and `assets/templates/` including a smoke test. A generated skill must add its own site tests.
+This template itself ships `references/state-model.md`, `references/recipes.md`, `references/review.md`, `references/portability.md`, `references/native-gui.md`, and `assets/templates/` including a smoke test. A generated skill must add its own site or app tests.
+
+For a native app, use the same tree with `references/native-gui.md` and a platform adapter. Do not ship a browser probe. The adapter is implementation; the state table and gates are the skill.
 
 ## Hard rules
 
@@ -179,7 +216,13 @@ This template itself ships `references/state-model.md`, `references/recipes.md`,
 - Do not scan note bodies, card titles, comments, or sidebars for rate-limit signals. Exception: a full-page ban with no note container and no feed cards may be read from the first lines.
 - Do not retry a write when the result is unknown.
 - Do not automate login, captcha, or account recovery; hand off and wait.
-- Do not add fixed "human-timing" sleeps. Randomize dwell; use fixed waits only for render conditions.
+- Do not assume a DOM or accessibility tree exists; probe the capability ladder first.
+- Do not click a write in the background unless you have proven it works; otherwise foreground + gate.
+- Do not select a row by index; select by stable ID and re-read.
+- Do not treat a closed dialog as success; read the target state.
+- Do not let screenshots accumulate; fixed names or retention, clean on park.
+- Do not commit real account screenshots; redact or use synthetic fixtures.
+- Do not add fixed "human-timing" sleeps on a site with risk control; randomize dwell. Use fixed waits only for render conditions.
 - Do not let a reviewer rewrite the whole skill. Each round verifies the previous findings.
 - Keep a corrections log when an API claim changes.
 
@@ -187,22 +230,28 @@ This template itself ships `references/state-model.md`, `references/recipes.md`,
 
 When delivering, report:
 
-1. State table with signals and allowed actions.
-2. Action recipes with verify steps.
-3. Invariants and budgets.
-4. Test list and last result.
-5. Known limitations and states intentionally not covered.
+1. Capability notes: API/AX/DOM/pixels/coordinates, and background vs foreground.
+2. State table with signals and allowed actions.
+3. Action recipes with verify steps.
+4. Invariants and budgets.
+5. Test list and last result.
+6. Known limitations and states intentionally not covered.
 
 ## Worked example
 
-The optional `xhs-session-state-machine` example (same skills root, if installed) is a full instance of this pattern: ordered page states, a visible-notice probe, `note_container` to separate content from a full-page ban, a cross-process publish receipt, and 11 regression tests. Read it as an example, not as a template to copy verbatim.
+The optional `xhs-session-state-machine` example (same skills root, if installed) is a full web instance of this pattern: ordered page states, a visible-notice probe, `note_container` to separate content from a full-page ban, a cross-process publish receipt, and regression tests. Read it as an example, not as a template to copy verbatim.
+
+The optional `ths-state-machine-intel-mac14` desktop example (same skills root, if installed) is a native case study: empty AX tree, window screenshots plus OCR/template, foreground writes with a preview/confirmation gate, stable order ID, and a begin/park lifecycle. Read it for the thinking, not as a recipe.
 
 ## References
 
 - `references/state-model.md` — state inventory, signal layers, precedence, contract
 - `references/recipes.md` — action recipe shape, read/write patterns, budgets, handoff
 - `references/review.md` — dual review protocol, checklists, exit criteria
-- `references/portability.md` — site, tool, machine, project, model, and language portability
+- `references/portability.md` — site, browser/native adapter, machine, project, model, and language portability
+- `references/native-gui.md` — native desktop thinking: capability ladder, signals, actions, lifecycle, permissions, safety
+- `assets/templates/capability-matrix.md` — capability questions before states
 - `assets/templates/state-table.md` — blank table
 - `assets/templates/classify.py` — classifier skeleton
+- `assets/templates/test_classify.py` — smoke test for the web template
 - `assets/templates/probe.js` — browser probe skeleton

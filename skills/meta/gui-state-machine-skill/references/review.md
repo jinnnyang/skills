@@ -7,16 +7,17 @@ Two independent reviewers, bounded scope, written findings, one fix batch per ro
 Checks:
 
 - Every documented state is reachable, or marked "not implemented".
-- State precedence in code matches `states.md`.
+- State precedence in code matches `state-model.md`.
 - No contradictory instructions between `SKILL.md` and references.
 - Every script path exists; every snippet uses real API signatures.
 - Assertions are not optional when they are described as gates.
-- Tests cover each state and each known bug. (This template ships a smoke test; every generated skill must add site-specific tests.)
+- Tests cover each state and each known bug. (This template ships a smoke test; every generated skill must add site/app-specific tests.)
 - Frontmatter, name, and directory are valid.
 - Screenshot timing is specified: mandatory before/after writes, on unknown/contradiction, and on handoff; not in routine loops.
 - The skill says which artifact comes first: screenshot for visually dense pages, snapshot/probe for text, forms, counts, and IDs.
 - Site facts have one owner per layer: selectors in `probe.js`, text/URL patterns in `classify.py`; no regex in both. References are relative; no absolute home paths; the browser adapter is documented separately from policy.
 - The no-vision fallback is stated: use snapshot/probe and ask the user to look.
+- Native: the capability ladder is recorded; the skill does not assume a DOM/AX tree; permissions, begin/park, and screenshot retention are documented.
 
 ## Reviewer B — domain and safety
 
@@ -29,6 +30,10 @@ Checks:
 - Is "unknown" fail-closed for writes?
 - Does the recovery table distinguish page/site/account levels?
 - Is evidence grading honest (first-hand vs second-hand vs AI summary)?
+- Native: are writes foreground-gated unless background clicking is proven?
+- Native: is selection by stable ID, with post-write read-back?
+- Native: are external refusal and time-window rejection states?
+- Native: are value/count/price/time limits and audit real, or only prose?
 
 ## Round protocol
 
@@ -71,6 +76,12 @@ At minimum:
 | Captcha | 1st, 2nd, 3rd in 24h |
 | Probe schema | missing required key, `errors` key missing, wrong key names |
 | Portability | moved directory, new site config, no absolute paths, no duplicate regex |
+| Native capability | API/AX/DOM/pixels/coordinates; background read vs background click |
+| Native permissions | accessibility denied, screen recording denied, helper rebuilt |
+| Native window | minimized, occluded, wrong page, multiple windows |
+| Native identity | duplicate rows, missing ID, row order changed, post-write list unchanged |
+| Native rejection | server/broker refusal, outside time window |
+| Native artifacts | screenshot retention, redaction, cleanup |
 
 ## Common findings
 
@@ -83,6 +94,11 @@ At minimum:
 - A Node script uses `window`, `document`, or `location` at top level; those do not exist outside `page.evaluate`.
 - The click script uses a stale receipt or does not verify the live form.
 - The recovery table omits page vs site vs account levels.
+- The skill assumes a DOM or accessibility tree exists.
+- A write is clicked in the background without proof.
+- A row is selected by index, not stable ID.
+- A closed dialog is treated as success.
+- Screenshots accumulate or contain unredacted account data.
 
 ## Deliverable review
 
@@ -91,5 +107,6 @@ Before delivery, read the skill as a new operator:
 - Can they tell where they are?
 - Can they tell what not to do?
 - Can they recover without guessing?
-- Can they verify a write?
+- Can they verify a write by stable ID?
+- Can they tell which capability layer they are on, and when the foreground is required?
 - Do they know which states are out of scope?

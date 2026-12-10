@@ -2,7 +2,7 @@
 
 ## 1. Inventory every state before writing actions
 
-Walk the site once and list what can appear. A useful default inventory:
+Walk the site or app once and list what can appear. A useful default inventory:
 
 | Group | States to look for |
 |---|---|
@@ -13,10 +13,20 @@ Walk the site once and list what can appear. A useful default inventory:
 | Navigation | modal over list, deep-link referer risk, unexpected redirect |
 | Unknown | anything not positively identified |
 
+Native apps add:
+
+| Group | States to look for |
+|---|---|
+| Process | not running, starting, no window, multiple windows |
+| Permission | accessibility denied, screen recording denied, helper not trusted |
+| Window | minimized, hidden, occluded, wrong page or tab |
+| Blocking | modal, system dialog, warning, confirmation |
+| External | closed, rate limited, server refusal |
+
 For each state record:
 
-- URL pattern.
-- DOM markers (container, button, tab, modal).
+- URL pattern, or window/page identity for a native app.
+- DOM markers, or accessibility roles / OCR fields / template names.
 - Page-level notice text or toast.
 - What must be true before leaving.
 - What is forbidden in this state.
@@ -35,6 +45,16 @@ Use the cheapest reliable layer first:
 6. **Timing** — only to distinguish loading from empty, never to infer intent.
 7. **Pixels** — a screenshot. On visually dense pages this is the cheapest first look for layout and region; it is not a source for exact counts, IDs, or long text.
 
+### Native signal layers
+
+1. **API/CLI result** — prefer it; the GUI is the fallback.
+2. **Accessibility tree** — roles, labels, values. Scope queries to the target process, not screen position.
+3. **Embedded DOM** — only if the app embeds a browser.
+4. **Window pixels** — OCR text with confidence, template scores. An empty AX tree makes this the primary layer.
+5. **Coordinates** — last resort; writes need a gate and the foreground.
+
+An empty accessibility tree is a fact, not a failure. Record it and fall back. A fuzzy OCR read is evidence, not a state; a missing template is unknown, not "button absent".
+
 ### Content is not chrome
 
 Never scan these for platform penalties:
@@ -47,7 +67,7 @@ Never scan these for platform penalties:
 
 A search for "账号异常" will put that phrase in card titles. A post can discuss captchas. These are content.
 
-Exception: a full-page ban may replace the page and leave only body text. Scan the first lines only when there is **no note container and no feed cards**, or when the URL is a note page. Probe `note_container` and count cards first.
+Exception: a full-page ban may replace the page and leave only body text. Scan the first lines only when there is **no note container and no feed cards**. Probe `note_container` and count cards first.
 
 ## 3. Precedence
 
@@ -68,15 +88,17 @@ Document one order and implement exactly that order. A safe default:
 
 Penalty and login checks come before content checks: if the page is blocked, its content is irrelevant.
 
+For native apps, put process and blocking dialogs first: app not running/no window → permission denied → login/locked → modal/warning → external refusal → content. A modal blocks the window behind it.
+
 ## 4. Confidence
 
 Use three levels:
 
 - **high** — structural marker or explicit platform notice.
 - **medium** — one text marker, or a count threshold.
-- **low** — URL only, or ambiguous copy.
+- **low** — URL only, ambiguous copy, or coordinates/template only.
 
-Low confidence means read-only at most; no writes, no deletion, no retry loops.
+Low confidence means read-only at most; no writes, no deletion, no retry loops. For native apps: a structural AX marker is high; one OCR field is medium; a template score or coordinate guess is low.
 
 ## 5. Transition table
 
@@ -96,21 +118,11 @@ Rules:
 
 ## 6. Contract
 
-The template owns the code; this file owns the concepts. See `assets/templates/classify.py` for `StateResult`, `classify()`, `publish_ready()`, `check_publish_gate()`, `write_receipt()`, `verify_receipt()`, `Budget`, and `CaptchaLog`.
+The web template owns the code; this file owns the concepts. For native, the adapter owns the mechanics; the state model is the same. See `assets/templates/classify.py` for the web example.
 
-`classify()` must be pure: snapshot text, URL, probe dict in; state out. No browser calls, no sleeps.
+`classify()` must be pure: snapshot text, URL, probe dict in; state out. No browser calls, no sleeps. A native adapter returns an `Observation` (window, AX, OCR/template, notices, focus) and the same classifier decides.
 
-Probe contract (raw facts; classification patterns live in `classify.py`):
-
-```js
-{
-  probe_version, url, page_url, cards, card_links, home, login_labels, write_form,
-  note_container, captcha, image_ids, images, notice, upload_text,
-  title, body, publish_enabled, publish_visible, button_text, errors
-}
-```
-
-`notice` is the raw visible toast/alert text. The probe must not decide whether it means an account penalty or a page limit; `classify.py` owns those regexes. The classifier may also accept `prior_state`, `notice_text`, `card_count`, `captcha_count`.
+The probe schema lives in `references/portability.md` §1. `notice` is the raw visible toast/alert text. The probe must not decide whether it means an account penalty or a page limit; `classify.py` owns those regexes. The classifier may also accept `prior_state`, `notice_text`, `card_count`, `captcha_count`.
 
 ## 7. Common modeling mistakes
 
@@ -121,3 +133,8 @@ Probe contract (raw facts; classification patterns live in `classify.py`):
 - **Unreachable states** — documented but never returned by code.
 - **No unknown branch** — the classifier forces a guess.
 - **Heuristic defaults that defeat the safety rule** — e.g. "long snapshot means real note", which lets a verbose ban page pass.
+- **Assuming a DOM or AX tree exists** — a native app may expose neither; record the fallback.
+- **OCR failure as a state** — a fuzzy read is evidence, not a page condition.
+- **Row index as identity** — rows move; select by stable ID.
+- **Closed dialog as success** — read the target list or result state.
+- **Screenshots that accumulate** — fixed names or retention, clean on park.

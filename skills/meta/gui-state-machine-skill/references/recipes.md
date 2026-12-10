@@ -61,6 +61,21 @@ Every recipe ends with one of: `ok`, `retry once with new evidence`, `stop`, `ha
 4. Confirm the irreversible dialog.
 5. Verify the counter returns to zero.
 
+## Native thinking
+
+This is a checklist, not a recipe. For a native app:
+
+- **Observation**: which layer is reliable? API, AX, embedded DOM, window pixels, coordinates. Record what can be read or clicked in the background.
+- **State**: add process, permission, window, blocking dialog, external refusal, unknown.
+- **Action**: reads may be background; writes need the foreground unless proven. Navigation is not a write.
+- **Verify**: read the target list by stable ID; a closed dialog is not success.
+- **Lifecycle**: `begin(page)` → task → `park()`; restore the previous app; hold a monitor lock.
+- **Permission**: check trust at start; rebuilding a signed helper invalidates the grant.
+- **Safety**: preview, confirmation, fingerprint, TTL, audit; external refusal and time window are states.
+- **Artifacts**: screenshots are evidence; fixed names or retention; redact account data.
+
+For the full question set, see `native-gui.md`.
+
 ## Invariants
 
 - **Single-flight**: one page, one action. Parallel tabs cross state.
@@ -68,10 +83,15 @@ Every recipe ends with one of: `ok`, `retry once with new evidence`, `stop`, `ha
 - **Unknown means no**: no retry, no delete, no publish.
 - **Budgets**: session minutes, searches, notes, expands, writes/day. Stop when exhausted.
 - **Handoff**: login, captcha, account recovery. Hand off, end the round, take over after the user confirms.
-- **Random dwell**: randomize scroll distance and pauses; fixed waits only for render conditions.
+- **Random dwell (web with risk control)**: randomize scroll distance and pauses; fixed waits only for render conditions.
+- **Native writes**: foreground unless background clicking is proven; stable ID, not row index.
+- **Artifact retention**: fixed names or last-N; clean transient screenshots on park.
 - **Corrections log**: when an API claim changes, keep the old claim and the correction.
 
 ## Recovery table
+
+Values below are examples from the web case; set per site. Native rows are
+separate and do not inherit the web cooldowns.
 
 | State | Action |
 |---|---|
@@ -83,17 +103,23 @@ Every recipe ends with one of: `ok`, `retry once with new evidence`, `stop`, `ha
 | Soft notice | wait 30–60s; one re-probe |
 | Empty result | change keyword or sort once |
 | Blank page, no empty marker | re-probe once; do not switch keyword |
-| Unknown | full-page snapshot, ask, or stop |
+| Permission denied | hand off; re-grant; re-check at task start |
+| App not running / no window | launch once, wait for a window, then classify |
+| Blocking modal or warning | classify the dialog first; read it; close only if safe |
+| External refusal | record it, close the dialog, stop; no retry |
+| Outside time window | stop; do not click a disabled-by-server action |
+| Unknown | full-page/window screenshot, ask, or stop |
 
 ## Screenshots
 
-Three artifacts, three jobs:
+Four artifacts, four jobs:
 
 | Artifact | Gives you | Use for |
 |---|---|---|
 | `page.snapshot({scope:"full_page"})` | structure and text | classification, card counts, comment text |
 | `page.screenshot({path})` + `attach_image(path)` | pixels | overlays, layout, images, previews, visual evidence |
 | `page.evaluate(probe)` | booleans and facts | captcha, containers, button state, notices |
+| window screenshot + OCR/template | pixels + text | native apps with no DOM/AX tree |
 
 ### Dense pages: screenshot first
 
@@ -132,13 +158,7 @@ If a screenshot and a snapshot disagree: pixels win for layout, overlays, and wh
 
 ## Browser probe
 
-Use `assets/templates/probe.js` as the single owner. It returns facts, not decisions:
-
-```text
-probe_version, url, page_url, cards, card_links, home, login_labels, write_form,
-note_container, captcha, image_ids, images, notice, upload_text,
-title, body, publish_enabled, publish_visible, button_text, errors
-```
+Use `assets/templates/probe.js` as the single owner. It returns facts, not decisions. The probe schema lives in `references/portability.md` §1; do not copy it here.
 
 Then `classify(snapshot, d.url, dom=d)`. Do not keep a second copy of the selectors in this file; edit the template instead.
 
