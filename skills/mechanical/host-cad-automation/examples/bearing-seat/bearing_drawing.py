@@ -100,7 +100,7 @@ def setup(app):
             R(lambda v=var, x=val: doc.SetVariable(v, x))
         except Exception as e:
             print(f"  [变量] {var}: {str(e)[:50]}")
-    # 图层（cad-designer 国标配色）
+    # 图层（gb-cad-standards 国标配色）
     cfg = {"WALL": (7, "Continuous", 50), "HID": (3, "HIDDEN", 13),
            "CEN": (2, "CENTER", 13), "HAT": (4, "Continuous", 13),
            "DIM": (1, "Continuous", 13), "TXT": (5, "Continuous", 13),
@@ -348,7 +348,7 @@ def draw_annotations(d):
     d.mtext("技术要求:\\P1. 铸件不得有砂眼、气孔、裂纹;\\P"
             "2. 未注圆角 R3~R5, 未注倒角 C2;\\P3. 非加工面涂防锈漆。",
             300, 258, 105, 3.5)
-    # 粗糙度块（0层建块, cad-designer 铁律）
+    # 粗糙度块（0层建块, gb-cad-standards 铁律）
     try:
         blk = d.doc.Blocks.Add(pt(0, 0), "Ra")
         l1 = blk.AddLine(pt(-3, -5.2), pt(0, 0))

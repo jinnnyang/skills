@@ -5,7 +5,7 @@
 **方式**：Python + pywin32 COM 自动化（pyautocad 备用未用）
 **耗时**：纯绘制+标注 5.5s，含 PDF/PNG 出图 11.7s
 
-> 本报告为 `cad-automation` 技能的实战沉淀记录：保留尺寸账本、已知简化与 L2/L3/L4 验证过程，供同类零件图自动化出图参照。
+> 本报告为 `host-cad-automation` 技能的实战沉淀记录：保留尺寸账本、已知简化与 L2/L3/L4 验证过程，供同类零件图自动化出图参照。
 
 ---
 
@@ -46,11 +46,11 @@
 ## 五、验证结果
 
 - **L2 实体数**：82（10 标注 / 4 圆 / 4 弧 / 2 填充 / 9 虚线 / 7 中心线 / 26 实线 / 9 文字 / 2 块参照 / 图框标题栏）
-- **L3 审计**：按 (ObjectName, Layer) 分类型清点全部符合预期；`PurgeAll()` 无残留；图层 WALL/HID/CEN/HAT/DIM/TXT/TB 颜色线型符合 `cad-designer` 国标配色
+- **L3 审计**：按 (ObjectName, Layer) 分类型清点全部符合预期；`PurgeAll()` 无残留；图层 WALL/HID/CEN/HAT/DIM/TXT/TB 颜色线型符合 `gb-cad-standards` 国标配色
 - **L4 视觉审查**（PNG 出图后）：发现并修复 3 处——A—A 视图名与 60 尺寸文字重叠、Ra6.3 符号压 120 尺寸线、填充对象误落 WALL 层；修复后复检通过
 - 投影关系：主俯长对正、主左高平齐 ✓
 
-## 六、自动化实战发现（已写入 cad-automation 第十八章）
+## 六、自动化实战发现（已写入 host-cad-automation 第十八章）
 
 1. COM 忙时抛 -2147418111，**属性访问也会被拒** → 重试必须包属性链（lambda）
 2. Documents 归零后 COM 集合方法解析失败 → 绝不让文档数归零

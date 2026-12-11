@@ -1,5 +1,5 @@
 ---
-name: cad-agentcad
+name: agentcad-3d-loop
 description: "CLI-driven 3D CAD feedback loop for AI agents: Inspect → Specify → Build → Validate → Deliver. Executes build123d Python scripts (CadQuery optional runtime) to produce versioned STEP files, PNG renders, mesh exports (STL/GLB/OBJ), geometric metrics, version diff and inspection reports. Use for new 3D parametric models and bounded edits of imported STEP/BREP. Requires Python 3.10-3.12 and the agentcad CLI installed via pip; OpenCascade bindings do not support 3.13+."
 license: Apache-2.0
 metadata:

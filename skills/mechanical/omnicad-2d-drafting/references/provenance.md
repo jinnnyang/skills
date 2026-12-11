@@ -4,8 +4,8 @@ The review used locally installed skills, server registration, dependency manife
 
 | Component checked | Strength and evidence | Limits and release decision |
 |---|---|---|
-| cad-designer 1.2.0 | Scope, unit, annotation and output conventions. Installed skill declares MIT | A drawing count does not resolve conflicting requirements. Capture each drawing and view independently |
-| cad-automation 1.3.0 | Installed MIT skill distinguishes source, model units and native CAD content | Workflow document is not a backend. Implemented an original local CLI |
+| gb-cad-standards 1.2.0 | Scope, unit, annotation and output conventions. Installed skill declares MIT | A drawing count does not resolve conflicting requirements. Capture each drawing and view independently |
+| host-cad-automation 1.3.0 | Installed MIT skill distinguishes source, model units and native CAD content | Workflow document is not a backend. Implemented an original local CLI |
 | cad-drawings 0.4.0 | Installed MIT skill supports inspection. Prior local acceptance verified COM and native DWG reopening | Requires CAD availability for native DWG operations. No copied parser or adapter |
 | daihua-cad MCP | Registered local stdio service. The bundle's MIT notice credits its CAD-MCP and CAD-Skills components. Prior sessions observed stale COM proxies | Drawing selection and raw command passthrough can mutate a live session. No MCP dependency or generic raw command passthrough |
 | Python/AutoCAD project scripts | Proven patterns for exact file selection, native save and pre/post checks | Collection iteration and measurement properties sometimes failed after mutation. No client scripts or templates copied |

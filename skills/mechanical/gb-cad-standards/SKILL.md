@@ -1,6 +1,6 @@
 ---
-name: cad-designer
-description: "CAD 设计规范与方法指导：国标制图规范（幅面/比例/图线/图层配色/标注/公差/形位公差/粗糙度/块设计/DWT 模板/出图策略）、参数化设计、性能优化、AI+CAD 工作流、行业模板与设计检查清单，以及 L1–L4 验证层级与设计-验证迭代环。与 cad-automation 配套：本技能负责判断怎么设计才对，automation 负责实现绘图。"
+name: gb-cad-standards
+description: "CAD 设计规范与方法指导：国标制图规范（幅面/比例/图线/图层配色/标注/公差/形位公差/粗糙度/块设计/DWT 模板/出图策略）、参数化设计、性能优化、AI+CAD 工作流、行业模板与设计检查清单，以及 L1–L4 验证层级与设计-验证迭代环。与 host-cad-automation 配套：本技能负责判断怎么设计才对，automation 负责实现绘图。"
 license: MIT
 metadata:
   repository: delancy827/cad-skills
@@ -11,13 +11,13 @@ metadata:
 
 本技能提供 CAD 设计的专业指导，涵盖制图规范(国标)、参数化设计、图层管理系统、标注标准、批量出图策略、性能优化、AI+CAD 趋势与设计检查清单。
 
-> **配合使用**: `cad-automation` 负责写代码自动化画图，本技能负责判断"怎么设计才对"。
+> **配合使用**: `host-cad-automation` 负责写代码自动化画图，本技能负责判断"怎么设计才对"。
 
 ---
 
 ## 0. 2026-06-11 设计决策总则
 
-本 skill 的职责是先给出“画什么才对”，再交给 `cad-automation` 生成图形。遇到机械、模具、夹具、钣金、装配图时，必须先完成以下判断：
+本 skill 的职责是先给出“画什么才对”，再交给 `host-cad-automation` 生成图形。遇到机械、模具、夹具、钣金、装配图时，必须先完成以下判断：
 
 1. 明确图纸类型：零件图、装配图、总布置图、工艺草图、校核图。
 2. 明确用途：报价、评审、加工、装配、维修、教学演示。用途不同，细节深度不同。
@@ -486,7 +486,7 @@ CAD学习知识库中的实战工具——用正则批量处理文本标注：
 
 ---
 
-**配合使用**: `cad-automation` skill — 本skill提供设计方法论，cad-automation提供代码实现。
+**配合使用**: `host-cad-automation` skill — 本skill提供设计方法论，host-cad-automation提供代码实现。
 
 ---
 

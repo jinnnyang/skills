@@ -6,9 +6,9 @@ OmniCAD-Skill is an MIT-licensed, Python-based CAD automation skill for Codex. I
 
 | Case | Input | Design constraints (mm) | Evidence |
 | --- | --- | --- | --- |
-| C-01 stepped transmission shaft / 阶梯传动轴 | [shaft-c.json](../examples/shaft-c.json) | Overall 240; five lands; keyway 55 × 14 × 5.5; specified thread, fillets and annotations | [Preview](../examples/previews/shaft-c.png), mechanical regressions（上游 `tests/`，本地未随附） |
-| B-01 boss flange / 带凸台法兰 | [flange-b.json](../examples/flange-b.json) | Outer diameter 160; bore 50; six diameter-12 holes on PCD 120; overall height 30 | [Preview](../examples/previews/flange-b.png), mechanical regressions（上游 `tests/`，本地未随附） |
-| OMNI-DEMO-01 symmetric plate / 对称底板 | [bracket.json](../examples/bracket.json) | 200 × 100 outline; two R10 holes; native width dimension; A1 sheet | [Native release checks](validation.md), smoke test（上游 `scripts/`，本地未随附） |
+| C-01 stepped transmission shaft / 阶梯传动轴 | [shaft-c.json](../examples/shaft-c.json) | Overall 240; five lands; keyway 55 × 14 × 5.5; specified thread, fillets and annotations | [Preview](../examples/previews/shaft-c.png), mechanical regressions → `../tests/test_v11.py`（未随附，见上游仓库） |
+| B-01 boss flange / 带凸台法兰 | [flange-b.json](../examples/flange-b.json) | Outer diameter 160; bore 50; six diameter-12 holes on PCD 120; overall height 30 | [Preview](../examples/previews/flange-b.png), mechanical regressions → `../tests/test_v11.py`（未随附，见上游仓库） |
+| OMNI-DEMO-01 symmetric plate / 对称底板 | [bracket.json](../examples/bracket.json) | 200 × 100 outline; two R10 holes; native width dimension; A1 sheet | [Native release checks](validation.md), smoke test → `../scripts/autocad_smoke.py`（未随附，见上游仓库） |
 
 These are synthetic design inputs, not customer drawings. The numbers are specified design values, not newly measured performance results. Manufacturing semantics and engineering completeness require separate review.
 
@@ -16,12 +16,12 @@ These are synthetic design inputs, not customer drawings. The numbers are specif
 
 | Failure scenario | Evidence mechanism | Source |
 | --- | --- | --- |
-| Dimension text hides a different measured value | Compare actual native dimension measurement, not just display text | 上游 `tests/`（V1.1 / V1.2，本地未随附） |
-| Directed process line is reversed | Ordered endpoint contract; hard failure even with favorable review evidence | 上游 `tests/`（V1.2，本地未随附） |
-| Unauthorized geometry changes | Same-lineage difference checks and explicit revision scope | 上游 `tests/`（V1.1，本地未随附） |
-| Evidence belongs to an earlier revision | Artifact digest checks; stale publication or visual review cannot stand for current evidence | 上游 `tests/`（V1.1 / V1.2，本地未随附） |
-| Native job times out or returns invalid artifacts | Checkpoint, bounded execution and circuit protection | 上游 `tests/`（V1.2，本地未随附） |
-| Independent replot differs on a later page | Page-by-page comparison; requires Poppler | 上游 `tests/`（V1.2，本地未随附） |
+| Dimension text hides a different measured value | Compare actual native dimension measurement, not just display text | V1.1 → `../tests/test_v11.py`（未随附，见上游仓库）, V1.2 → `../tests/test_v12.py`（未随附，见上游仓库） |
+| Directed process line is reversed | Ordered endpoint contract; hard failure even with favorable review evidence | V1.2 → `../tests/test_v12.py`（未随附，见上游仓库） |
+| Unauthorized geometry changes | Same-lineage difference checks and explicit revision scope | V1.1 → `../tests/test_v11.py`（未随附，见上游仓库） |
+| Evidence belongs to an earlier revision | Artifact digest checks; stale publication or visual review cannot stand for current evidence | V1.1 → `../tests/test_v11.py`（未随附，见上游仓库）, V1.2 → `../tests/test_v12.py`（未随附，见上游仓库） |
+| Native job times out or returns invalid artifacts | Checkpoint, bounded execution and circuit protection | V1.2 → `../tests/test_v12.py`（未随附，见上游仓库） |
+| Independent replot differs on a later page | Page-by-page comparison; requires Poppler | V1.2 → `../tests/test_v12.py`（未随附，见上游仓库） |
 
 ## Verification boundaries / 证据边界
 

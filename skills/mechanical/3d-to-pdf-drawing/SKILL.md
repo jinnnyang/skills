@@ -1,6 +1,6 @@
 ---
-name: cad-drawing
-description: Makes an engineering drawing of a part as a PDF, projected from its 3D geometry so the drawing follows the model, with dimensioned orthographic views, hole callouts, notes and a title block. Use when the person asks for a drawing, a dimensioned sheet, shop or manufacturing drawings, a blueprint, or "2D views of this part". Not for DXF cut layouts or flat patterns, which the cad-modeling skill makes.
+name: 3d-to-pdf-drawing
+description: Makes an engineering drawing of a part as a PDF, projected from its 3D geometry so the drawing follows the model, with dimensioned orthographic views, hole callouts, notes and a title block. Use when the person asks for a drawing, a dimensioned sheet, shop or manufacturing drawings, a blueprint, or "2D views of this part". Not for DXF cut layouts or flat patterns, which the build123d-3d-modeling skill makes.
 license: MIT
 metadata:
   repository: earthtojake/text-to-cad
@@ -15,7 +15,7 @@ result out on an ISO sheet with a frame and a title block. Change the model and 
 script, and the views, hidden lines and measured values follow.
 
 The output is one PDF, written by a Python script: there is no command and no DXF. A cut layout or a
-flat pattern is a toolpath, not a document: that is the cad-modeling skill's.
+flat pattern is a toolpath, not a document: that is the build123d-3d-modeling skill's.
 
 ## Start with the task
 

@@ -54,10 +54,10 @@
 
 ## Referenced by
 
-- `skills/mechanical/cad-modeling`
-- `skills/mechanical/cad-drawing`
-- `skills/mechanical/cad-sendcutsend`
-- `skills/mechanical/cad-print3d`
+- `skills/mechanical/build123d-3d-modeling`
+- `skills/mechanical/3d-to-pdf-drawing`
+- `skills/mechanical/sendcutsend-preflight`
+- `skills/mechanical/orca-slicer-3d-print`
 
 ## Scope notes
 

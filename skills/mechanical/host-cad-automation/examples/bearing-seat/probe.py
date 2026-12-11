@@ -24,7 +24,7 @@ if doc is None:
     doc = app.Documents.Add()
 print("活动文档:", doc.Name, "| 模型空间对象数:", doc.ModelSpace.Count)
 
-# 清理孤儿选择集（cad-automation 铁律0）
+# 清理孤儿选择集（host-cad-automation 铁律0）
 for ss in list(doc.SelectionSets):
     try:
         ss.Delete()

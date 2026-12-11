@@ -1,6 +1,6 @@
 ---
-name: cad-print3d
-description: Gets a part 3D printed - slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app. Use when the person wants a model sliced, printed or sent to their printer (Prusa, Bambu Lab, Creality, Voron and most FDM printers). Whether a part will print well is the cad-modeling skill's check.
+name: orca-slicer-3d-print
+description: Gets a part 3D printed - slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app. Use when the person wants a model sliced, printed or sent to their printer (Prusa, Bambu Lab, Creality, Voron and most FDM printers). Whether a part will print well is the build123d-3d-modeling skill's check.
 license: MIT
 metadata:
   repository: earthtojake/text-to-cad
@@ -11,7 +11,7 @@ metadata:
 
 Get a part printed: slice it for the person's printer and hand the result to the printer's own app.
 Designing the part, and checking whether it will print (walls, overhangs, supports, orientation), is
-the cad-modeling skill's.
+the build123d-3d-modeling skill's.
 
 ## Start with the task
 
@@ -20,7 +20,7 @@ the cad-modeling skill's.
 | Slice to G-code | OrcaSlicer's command line, with the person's presets | [Slice with OrcaSlicer](#slice-with-orcaslicer) |
 | Print on a Bambu Lab printer | The sliced `.gcode.3mf`, opened in Bambu Connect | [Bambu Lab printers](#bambu-lab-printers) |
 | Print on any other printer | The `.gcode`, given to the person | [Any other printer](#any-other-printer) |
-| Will this print? | The cad-modeling skill's printing check | Its manufacturing references |
+| Will this print? | The build123d-3d-modeling skill's printing check | Its manufacturing references |
 
 ## Setup
 

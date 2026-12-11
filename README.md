@@ -15,10 +15,14 @@ skills/
 │   ├── engineering/                 # 软件工程工作流（vendor 自 mattpocock/skills, MIT）：grilling/to-spec/to-tickets/code-review/diagnosing-bugs/retro 等
 │   │   └── codebase-inspection/     # pygount 代码量/语言占比统计（vendor 自 Hermes 内置技能, MIT）
 │   ├── mechanical/                  # 机械 CAD 设计与制造（vendor 自 earthtojake/text-to-cad v0.11.21, MIT）：参数化建模、PDF 工程图、SendCutSend 预检、3D 打印切片
-│   │   ├── cad-modeling/            # 3D 零件/装配体/机构/2D 轮廓（build123d + OCCT），DFM 可制造性检查
-│   │   ├── cad-drawing/             # 由 3D 几何投影带尺寸 PDF 工程图（三视图/孔标注/标题栏）
-│   │   ├── cad-sendcutsend/         # 下料下单前对照 SendCutSend 指南/目录/规格预检 DXF/STEP
-│   │   └── cad-print3d/             # OrcaSlicer 切片 G-code，Bambu Connect / 其他 FDM 打印机交付
+│   │   ├── build123d-3d-modeling/   # 3D 零件/装配体/机构/2D 轮廓（build123d + OCCT），DFM 可制造性检查
+│   │   ├── 3d-to-pdf-drawing/       # 由 3D 几何投影带尺寸 PDF 工程图（三视图/孔标注/标题栏）
+│   │   ├── agentcad-3d-loop/        # agentcad CLI：agent 3D 反馈闭环（Inspect→Build→Validate→Deliver，STEP/渲染/指标）
+│   │   ├── host-cad-automation/     # 驱动宿主 CAD（AutoCAD/中望/浩辰）自动化绘图（COM/AutoLISP）
+│   │   ├── gb-cad-standards/        # 国标制图规范与设计方法（判断怎么设计才对）
+│   │   ├── omnicad-2d-drafting/     # 2D DXF 制图与证据驱动 OQA 核验（vendor 自 Haruhi764/OmniCAD-Skill v1.3.0）
+│   │   ├── sendcutsend-preflight/   # 下料下单前对照 SendCutSend 指南/目录/规格预检 DXF/STEP
+│   │   └── orca-slicer-3d-print/    # OrcaSlicer 切片 G-code，Bambu Connect / 其他 FDM 打印机交付
 │   ├── github/
 │   │   ├── ...                      # GitHub 工作流（gh CLI / git）
 │   │   └── update-from-github/      # GitHub 子树镜像更新工具（自研：全量备份+覆盖+迁移提示）
@@ -88,7 +92,7 @@ skills/
 - `terminal/term-cli`：vendor 自 [EliasOenal/term-cli](https://github.com/EliasOenal/term-cli)（BSD-3-Clause-Clear），含 SKILL.md、term-cli/term-assist 脚本、LICENSE、install.sh，2026-11-30 补齐 tests/ 与 assets/；硬依赖 tmux，Windows 需 WSL/MSYS。见其 README.md。
 - `terminal/powershell-safe-invocation`：vendor 自 [Misaka-Mikoto-Tech/agent-skills](https://github.com/Misaka-Mikoto-Tech/agent-skills)（MIT），SKILL.md + reference.md 原样拷贝。
 - `engineering/*`（13 个）+ `subagents/handoff` + `meta/writing-for-agents`：vendor 自 [mattpocock/skills](https://github.com/mattpocock/skills) v1.3.1（MIT）。分类调整：原 productivity/engineering/in-progress 三桶按本仓库语义收进 engineering/（工作流）、subagents/（跨代理接力）、meta/（元技能）。每个技能剔除 `agents/openai.yaml`，LICENSE 随目录保留，详见各自 README.md。
-- `mechanical/*`（4 个）：vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，2026-11-30 收编）。`cad-modeling`（参数化建模/DFM）、`cad-drawing`（PDF 工程图）、`cad-sendcutsend`（下料预检）、`cad-print3d`（切片交付）。上游 `models/` 全量示例模型随技能带入（`cad-modeling/examples/`、`cad-drawing/examples/`，含简单件与展品模型）。`cad` 运行时（build123d + OCCT 内核）不随技能目录分发，按各技能 Setup 段用 `uv tool install --managed-python --python 3.14 cad` 按需安装；上游 fea、pcb、render、robot-simulation 四个技能本次未收编。
+- `mechanical/*`（4 个）：vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，2026-11-30 收编）。`build123d-3d-modeling`（参数化建模/DFM）、`3d-to-pdf-drawing`（PDF 工程图）、`sendcutsend-preflight`（下料预检）、`orca-slicer-3d-print`（切片交付）；另有同日收编的 `agentcad-3d-loop`、`host-cad-automation`、`gb-cad-standards` 与 vendor 自 Haruhi764/OmniCAD-Skill v1.3.0 的 `omnicad-2d-drafting`（2D DXF 制图与证据驱动核验）。上游 `models/` 全量示例模型随技能带入（`build123d-3d-modeling/examples/`、`3d-to-pdf-drawing/examples/`，含简单件与展品模型）。`cad` 运行时（build123d + OCCT 内核）不随技能目录分发，按各技能 Setup 段用 `uv tool install --managed-python --python 3.14 cad` 按需安装；上游 fea、pcb、render、robot-simulation 四个技能本次未收编。
 - 未收编（对委派工作流价值低）：implement、implement-spec、tdd、ask-matt、teach、wizard、wait-what、writing-beats/fragments/shape、pr、research、improve-codebase-architecture、setup-matt-pocock-skills。
 - docx/pdf/xlsx 的 anthropic 原版技能为 source-available、不可再分发，存于本地参考目录（仓库外），后续按需自研替代。
 

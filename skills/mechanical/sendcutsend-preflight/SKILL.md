@@ -1,6 +1,6 @@
 ---
-name: cad-sendcutsend
-description: Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order. Use when the person names SendCutSend or is preparing an order there, to say whether a file will upload, whether the chosen material, thickness and services are offered, and what laser cutting, CNC routing, bending, tapping, hardware or finishing require. Not for designing the part or its flat pattern, which the cad-modeling skill does.
+name: sendcutsend-preflight
+description: Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order. Use when the person names SendCutSend or is preparing an order there, to say whether a file will upload, whether the chosen material, thickness and services are offered, and what laser cutting, CNC routing, bending, tapping, hardware or finishing require. Not for designing the part or its flat pattern, which the build123d-3d-modeling skill does.
 license: MIT
 metadata:
   repository: earthtojake/text-to-cad
@@ -86,8 +86,8 @@ What to measure depends on the service:
   walls, islands and pockets, each compared only where the specs give a rule.
 
 A bend in a STEP is a pair of cylindrical faces whose radii differ by the stock thickness; the smaller
-is the inside radius. The general design rules for bends, reliefs, flanges and cut files are the cad-modeling
-skill's sheet-metal reference (`../cad-modeling/references/manufacturing-sheet-metal.md`): check them too.
+is the inside radius. The general design rules for bends, reliefs, flanges and cut files are the build123d-3d-modeling
+skill's sheet-metal reference (`../build123d-3d-modeling/references/manufacturing-sheet-metal.md`): check them too.
 
 ## Compare and report
 

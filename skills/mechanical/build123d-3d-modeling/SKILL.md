@@ -1,5 +1,5 @@
 ---
-name: cad-modeling
+name: build123d-3d-modeling
 description: Designs and edits 3D CAD - parametric parts, assemblies, mechanisms and 2D cut profiles, written as build123d Python and shown live in the local cad viewer. Use for any request to model, change, measure, inspect, animate, export or convert a part or a CAD file (STEP, STL, 3MF, GLB, DXF, xbf), for references and Quick Edit prompts copied from the viewer, and to check whether a part can be machined, cut and bent, molded or printed. Stress studies (FEA) and robot descriptions are not part of this bundle.
 license: MIT
 metadata:
@@ -219,8 +219,8 @@ A named process is part of the design, not a review at the end:
 
 A STEP or mesh file is checked by its own type (`cad step dfm part.step --process ...`); a mesh, for
 printing only. For a review, a shop's own limits or the result in full, read
-[manufacturing review](references/manufacturing-review.md). A SendCutSend order is the cad-sendcutsend
-skill's; slicing a print, the cad-print3d skill's.
+[manufacturing review](references/manufacturing-review.md). A SendCutSend order is the sendcutsend-preflight
+skill's; slicing a print, the orca-slicer-3d-print skill's.
 
 ## Show the model
 

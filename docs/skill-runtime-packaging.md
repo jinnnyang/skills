@@ -110,9 +110,9 @@ runtime/
 | `documents/pdf`、`documents/sheet`、`documents/pptx`、`design/*`、`documents/docx` | B | `scripts/` 内 Python 片段 | 轻依赖，随技能演进 |
 | `browser/playwright-cli`、`gitnexus/*` | A | 仅文档；CLI 外部已装 | playwright-cli 依赖外部 Playwright；gitnexus 为全局 npm 包 |
 | `mechanical/cad-*`（text-to-cad） | A + D1 + D2 | 技能文档内联；`cad` 发行物源码（Python 内核 + 查看器前端）统一归档 `runtime/cad/`；OCP/OCCT 内核与重型 extras 外部 `uv tool install` 按需安装 | 源码为存档对照用，运行用外部 `cad` 包；原生内核不入库 |
-| `mechanical/cad-omnicad` | A + D1 | 技能文档 + references/examples 内联；`omnicad` CLI 源码归档 `runtime/omnicad/`；ezdxf 必需依赖与 intake/autocad extras 外部独立 venv 安装 | 纯 Python 无原生内核；源码存档对照用，运行用外部 `omnicad-skill` 包；原生 AutoCAD 发布为 E 档宿主前提 |
-| `mechanical/cad-automation`、`mechanical/cad-designer` | A（宿主 E） | 纯文档；automation 随附轴承座案例脚本（B 档样例）；宿主 CAD（AutoCAD/中望/浩辰）与 `pyautocad`/`pywin32` 外部外置 | 第三条路线：宿主软件 COM 驱动；无宿主 CAD 时走 ezdxf 离线 DXF fallback |
-| `mechanical/cad-agentcad` | A + D2 | 技能清单文档内联；`agentcad` CLI 本体与原生 OCP 绑定（build123d 0.10 + cadquery-ocp 7.8 + ocp_gordon <0.3）经 PyPI 外部安装，源码不入 `runtime/`；Python 3.10–3.12 | 3D 参数化建模 + Inspect→Deliver 反馈闭环；CadQuery 为可选 extras；上游 Alpha 阶段 |
+| `mechanical/omnicad-2d-drafting` | A + D1 | 技能文档 + references/examples 内联；`omnicad` CLI 源码归档 `runtime/omnicad/`；ezdxf 必需依赖与 intake/autocad extras 外部独立 venv 安装 | 纯 Python 无原生内核；源码存档对照用，运行用外部 `omnicad-skill` 包；原生 AutoCAD 发布为 E 档宿主前提 |
+| `mechanical/host-cad-automation`、`mechanical/gb-cad-standards` | A（宿主 E） | 纯文档；automation 随附轴承座案例脚本（B 档样例）；宿主 CAD（AutoCAD/中望/浩辰）与 `pyautocad`/`pywin32` 外部外置 | 第三条路线：宿主软件 COM 驱动；无宿主 CAD 时走 ezdxf 离线 DXF fallback |
+| `mechanical/agentcad-3d-loop` | A + D2 | 技能清单文档内联；`agentcad` CLI 本体与原生 OCP 绑定（build123d 0.10 + cadquery-ocp 7.8 + ocp_gordon <0.3）经 PyPI 外部安装，源码不入 `runtime/`；Python 3.10–3.12 | 3D 参数化建模 + Inspect→Deliver 反馈闭环；CadQuery 为可选 extras；上游 Alpha 阶段 |
 | `github/github-read-repo` | B + 可再生产物 | `scripts/`（tsx）；`data/`、`node_modules/` 已 gitignore | 缓存与依赖不入库 |
 
 ### runtime/ 归档清单（2026-11-30）
@@ -128,4 +128,4 @@ runtime/
 
 - **OmniCAD 的 `omnicad`**：纯 Python wheel + ezdxf、无原生内核，按体量够得上 C 档；但它是独立 CLI、自带测试与发版记录，按"独立发版"判据更适合 D1（入 `runtime/`）或 D2（pip 装 wheel），技能目录只留调用契约。
 - **term-cli**：纯脚本可内联，上游另有独立安装器与发版；现状为脚本本体 vendor 进技能目录、`install.sh` 保留。更新以用户拍板为准，不自动追上游。
-- **agentcad CLI**：build123d 0.10 + OCP 7.8 原生绑定，D2 外置、源码不归档；技能薄壳入 `mechanical/cad-agentcad/`，本体经 PyPI `pip install agentcad` 安装。
+- **agentcad CLI**：build123d 0.10 + OCP 7.8 原生绑定，D2 外置、源码不归档；技能薄壳入 `mechanical/agentcad-3d-loop/`，本体经 PyPI `pip install agentcad` 安装。

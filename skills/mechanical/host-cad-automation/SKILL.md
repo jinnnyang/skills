@@ -1,5 +1,5 @@
 ---
-name: cad-automation
+name: host-cad-automation
 description: "宿主 CAD 软件自动化绘图：经 Python（pyautocad/win32com）、AutoLISP 或 SendCommand 驱动 AutoCAD/中望/浩辰完成图元绘制、编辑、图层、标注、块与属性、三维建模、批量处理与出图；含 COM 忙等重试、选择集纪律、审计验证与国产 CAD 兼容。无宿主 CAD 时可走 ezdxf 离线生成 DXF 作为 fallback。"
 license: MIT
 metadata:
