@@ -1,12 +1,12 @@
 # omnicad — OmniCAD 2D 图纸 CLI 源码存档（D1）
 
 - **Origin**: https://github.com/Haruhi764/OmniCAD-Skill
-- **Version**: 上游 `v1.2.0`，基线 commit `0dabd4021a6f272784b6dac548a4ca0ac4b92f2b`（2026-11-29）；2026-11-30 归档
+- **Version**: 上游 `v1.3.0`，基线 commit `f717b5b64c79ae8d09d4aa793aac70e9698e6696`（2026-12-02）；2026-11-30 首次归档 v1.2.0，2026-12-11 更新至 v1.3.0
 - **License**: MIT（`LICENSE` 随目录保留）
 - **Entry**:
   - 命令行：`omnicad`（入口 `omnicad.cli:main`，见 `pyproject.toml` `[project.scripts]`）
   - 模块方式：`python -m omnicad`
-  - 源码包：`src/omnicad/`（20 个 Python 文件，137.4 KB）
+  - 源码包：`src/omnicad/`（28 个 Python 文件，250.0 KB）
 
 ## Install / Setup
 
@@ -31,7 +31,7 @@
 
 ## Referenced by
 
-- `skills/mechanical/cad-omnicad`
+- `skills/mechanical/omnicad-2d-drafting`
 
 ## Scope notes
 
