@@ -4,10 +4,10 @@
 
 | Field | Value |
 |---|---|
-| Origin | Vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，上游技能 `sendcutsend`） |
+| Origin | Vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，上游技能 `sendcutsend`）；2026-12-11 更新至 v0.11.25（tag 1166020） |
 | Ingested | 2026-11-30 |
 | Runtime source | `cad` 发行物源码存档 `runtime/cad/`：Python 内核（`packages/cad/`）与查看器前端（`packages/core`、`packages/ui`、`apps/web`、`apps/mcp`）；运行时按 SKILL.md 外部 `uv tool install cad` 安装，源码仅供审计对照 |
-| Local modifications | 技能改名 `sendcutsend` → `cad-sendcutsend`；Setup 段改为外部 uv 工具按需安装说明；剔除 `agents/openai.yaml`；钣金规则引用改为 `../build123d-3d-modeling/references/manufacturing-sheet-metal.md` 2026-12-11 按功能侧重二次改名 `cad-sendcutsend` → `sendcutsend-preflight`；|
+| Local modifications | 技能改名 `sendcutsend` → `cad-sendcutsend`；Setup 段改为外部 uv 工具按需安装说明；剔除 `agents/openai.yaml`；钣金规则引用改为 `../build123d-3d-modeling/references/manufacturing-sheet-metal.md` 2026-12-11 按功能侧重二次改名 `cad-sendcutsend` → `sendcutsend-preflight`； 2026-12-11 同步上游 v0.11.25：SKILL.md 更新（Setup 简化）、钣金参考路径保持本地相对路径、跨技能引用保持本地名；|
 
 ## 触发条件
 

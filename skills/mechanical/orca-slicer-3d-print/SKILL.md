@@ -24,15 +24,11 @@ the build123d-3d-modeling skill's.
 
 ## Setup
 
-Written for `cad==0.11.21`. The `cad` command is an external uv tool, not vendored in this skill:
+Written for `cad==0.11.25`. Before first use in a chat, run `cad --version`. If it fails, or `cad` is missing or older
+than 0.11.12, run `uv tool install --force cad`. If it is older than the release this skill was written for, run
+`cad update`.
 
-1. Install [uv](https://docs.astral.sh/uv/) (≥ 0.9.0) if missing.
-2. Install the runtime once: `uv tool install --managed-python --python 3.14 cad`.
-3. Before first use in a chat, run `cad --version`. If it fails, or `cad` is missing or older than 0.11.12,
-   reinstall with `uv tool install --force --managed-python --python 3.14 cad`; if it is older than the release
-   this skill was written for, run `cad update`.
-
-If cad is a major or minor version newer than this skill, update the upstream text-to-cad plugin:
+If cad is a major or minor version newer than this skill, tell the person to update the text-to-cad plugin:
 https://github.com/earthtojake/text-to-cad
 A project written for an earlier version may need changes; the migration guides say what:
 https://github.com/earthtojake/text-to-cad/tree/main/docs/migrations
@@ -127,6 +123,14 @@ agent nothing of the printer, so do not report a print as started.
 
 The person prints the `.gcode` from their printer's app, its web interface (PrusaLink, OctoPrint,
 Mainsail, Fluidd) or an SD card.
+
+OrcaSlicer's command line writes no thumbnail, so the printer's file list shows a blank preview. Write
+one from a snapshot of the model, at the sizes and formats the printer profile names in the G-code:
+
+```bash
+cad stl snapshot part.stl part.png --camera iso
+cad orcaslicer thumbnails out/plate_1.gcode --image part.png
+```
 
 ## Check each change
 

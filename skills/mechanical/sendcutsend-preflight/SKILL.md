@@ -25,15 +25,11 @@ sources. Where either is missing or uncertain, the row says so instead of passin
 
 ## Setup
 
-Written for `cad==0.11.21`. The `cad` command is an external uv tool, not vendored in this skill:
+Written for `cad==0.11.25`. Before first use in a chat, run `cad --version`. If it fails, or `cad` is missing or older
+than 0.11.12, run `uv tool install --force cad`. If it is older than the release this skill was written for, run
+`cad update`.
 
-1. Install [uv](https://docs.astral.sh/uv/) (≥ 0.9.0) if missing.
-2. Install the runtime once: `uv tool install --managed-python --python 3.14 cad`.
-3. Before first use in a chat, run `cad --version`. If it fails, or `cad` is missing or older than 0.11.12,
-   reinstall with `uv tool install --force --managed-python --python 3.14 cad`; if it is older than the release
-   this skill was written for, run `cad update`.
-
-If cad is a major or minor version newer than this skill, update the upstream text-to-cad plugin:
+If cad is a major or minor version newer than this skill, tell the person to update the text-to-cad plugin:
 https://github.com/earthtojake/text-to-cad
 A project written for an earlier version may need changes; the migration guides say what:
 https://github.com/earthtojake/text-to-cad/tree/main/docs/migrations

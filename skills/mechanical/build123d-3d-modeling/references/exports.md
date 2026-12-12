@@ -228,10 +228,10 @@ What the model contributes:
   `<collision>` is the same mesh).
 
 Neither file holds a chosen collision shape, contact friction, joint dynamics or an actuator.
-Those are a simulation's choices, made in a MuJoCo function on the exported robot; composing a
-MuJoCo scene around it, checking and tuning it, and descriptions no model can write (an SRDF, a
-hand-written MJCF) belong to the robot-simulation workflow, which is not part of this bundle.
-Never edit the written file: change the model and export again.
+Those are a simulation's choices, made in a MuJoCo function on the exported robot; that,
+composing a MuJoCo scene around it, checking and tuning it, and the descriptions no model can
+write (an SRDF, a hand-written MJCF) are the `robot-simulation` skill's. Never edit the written
+file: change the model and export again.
 
 - After each file's `wrote` line the export says what it holds, on stderr: its links and how its
   base stands, its joints by kind and its mass, then its couplings, loops, frames, keys and zero,

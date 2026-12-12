@@ -4,10 +4,10 @@
 
 | Field | Value |
 |---|---|
-| Origin | Vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，上游技能 `print3d`） |
+| Origin | Vendor 自 [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) v0.11.21（MIT，上游技能 `print3d`）；2026-12-11 更新至 v0.11.25（tag 1166020） |
 | Ingested | 2026-11-30 |
 | Runtime source | `cad` 发行物源码存档 `runtime/cad/`：Python 内核（`packages/cad/`）与查看器前端（`packages/core`、`packages/ui`、`apps/web`、`apps/mcp`）；运行时按 SKILL.md 外部 `uv tool install cad` 安装，源码仅供审计对照 |
-| Local modifications | 技能改名 `print3d` → `cad-print3d`；Setup 段改为外部 uv 工具按需安装说明；剔除 `agents/openai.yaml`；可打印性检查的引用改为 build123d-3d-modeling 技能 2026-12-11 按功能侧重二次改名 `cad-print3d` → `orca-slicer-3d-print`；|
+| Local modifications | 技能改名 `print3d` → `cad-print3d`；Setup 段改为外部 uv 工具按需安装说明；剔除 `agents/openai.yaml`；可打印性检查的引用改为 build123d-3d-modeling 技能 2026-12-11 按功能侧重二次改名 `cad-print3d` → `orca-slicer-3d-print`； 2026-12-11 同步上游 v0.11.25：SKILL.md 更新（Setup 简化、新增 orcaslicer thumbnails 打印机屏缩略图流程）、跨技能引用保持本地名；|
 
 ## 触发条件
 
