@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Administrative CLI for the local LLM Wiki service.
 
-This is the executable behind the llm-wiki-admin skill. It reuses the
-read-only client in ../llm-wiki/llm_wiki.py for HTTP/auth/project logic,
-and adds the operations that mutate state: ingest queue inspection and
-retry, source rescan, Review resolution, page embedding/writing, and
-container maintenance.
+This is the executable behind the llm-wiki-admin skill. It bundles
+scripts/llm_wiki.py for HTTP/auth/project logic, and adds operations that
+mutate state: ingest queue inspection and retry, source rescan, Review
+resolution, page embedding/writing, container maintenance, plus read/search/
+chat helpers.
 
 Safety defaults: mutations require --yes; bulk queue edits print a
 dry-run unless executed; page writes are restricted to wiki/.
@@ -28,27 +28,40 @@ from pathlib import Path
 from typing import Any
 
 HOME = Path.home()
-SKILLS = HOME / ".prime" / "agent" / "skills"
-CORE_PATH = SKILLS / "llm-wiki" / "llm_wiki.py"
-WIKI_ROOT = HOME / "Docker" / "llm-wiki"
-PROJECT_ROOT = WIKI_ROOT / "data" / "wiki" / "math-reference"
-STATE_DIR = PROJECT_ROOT / ".llm-wiki"
-QUEUE_PATH = STATE_DIR / "ingest-queue.json"
-REVIEW_PATH = STATE_DIR / "review.json"
-APP_STATE = WIKI_ROOT / "data" / "app" / "app-state.json"
-COMPOSE_DIR = WIKI_ROOT
-BACKUP_DIR = HOME / "Backups"
+CORE_PATH = Path(__file__).with_name("llm_wiki.py")
+WIKI_ROOT = Path(os.environ.get("LLM_WIKI_ROOT", HOME / "Docker" / "llm-wiki")).expanduser()
+PROJECT_NAME = os.environ.get("LLM_WIKI_PROJECT", "math-reference")
+PROJECT_ROOT = Path(
+    os.environ.get("LLM_WIKI_PROJECT_ROOT", WIKI_ROOT / "data" / "wiki" / PROJECT_NAME)
+).expanduser()
+STATE_DIR = Path(os.environ.get("LLM_WIKI_STATE_DIR", PROJECT_ROOT / ".llm-wiki")).expanduser()
+QUEUE_PATH = Path(os.environ.get("LLM_WIKI_QUEUE", STATE_DIR / "ingest-queue.json")).expanduser()
+REVIEW_PATH = Path(os.environ.get("LLM_WIKI_REVIEW", STATE_DIR / "review.json")).expanduser()
+APP_STATE = Path(
+    os.environ.get("LLM_WIKI_APP_STATE", WIKI_ROOT / "data" / "app" / "app-state.json")
+).expanduser()
+COMPOSE_DIR = Path(os.environ.get("LLM_WIKI_COMPOSE_DIR", WIKI_ROOT)).expanduser()
+CONTAINER = os.environ.get("LLM_WIKI_CONTAINER", "llm-wiki")
+BACKUP_DIR = Path(os.environ.get("LLM_WIKI_BACKUP_DIR", HOME / "Backups")).expanduser()
 
 
 def load_core():
     if not CORE_PATH.is_file():
-        raise RuntimeError(f"Core client not found: {CORE_PATH}")
+        raise RuntimeError(f"Bundled client not found: {CORE_PATH}")
     sys.path.insert(0, str(CORE_PATH.parent))
     import llm_wiki  # type: ignore
     return llm_wiki
 
 
 core = load_core()
+
+
+def _require_local(path: Path, label: str) -> None:
+    if not path.exists():
+        raise RuntimeError(
+            f"{label} not found: {path}. This command needs the local Docker instance; "
+            "use an API command (rescan/reviews/page/status/search) for remote access."
+        )
 
 
 def _read_json(path: Path) -> Any:
@@ -74,6 +87,7 @@ def _backup(path: Path, label: str) -> Path | None:
 
 
 def _run_compose(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    _require_local(COMPOSE_DIR, "compose directory")
     proc = subprocess.run(
         ["docker", "compose", *args],
         cwd=str(COMPOSE_DIR),
@@ -87,6 +101,7 @@ def _run_compose(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 
 def _queue() -> list[dict[str, Any]]:
+    _require_local(QUEUE_PATH, "ingest queue")
     return _read_json(QUEUE_PATH)
 
 
@@ -103,7 +118,7 @@ def _queue_stats(queue: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _container_running() -> bool:
-    proc = _run_compose("ps", "-q", "llm-wiki", check=False)
+    proc = _run_compose("ps", "-q", CONTAINER, check=False)
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip()
         raise RuntimeError(f"cannot determine whether llm-wiki is running: {detail}")
@@ -173,7 +188,7 @@ def cmd_retry(args: argparse.Namespace) -> int:
     try:
         if args.restart:
             print("stopping llm-wiki before editing the queue...")
-            _run_compose("stop", "llm-wiki")
+            _run_compose("stop", CONTAINER)
             stopped = True
         # Re-read AFTER the app has stopped; the earlier snapshot may be stale.
         queue = _queue()
@@ -194,7 +209,7 @@ def cmd_retry(args: argparse.Namespace) -> int:
         print(f"marked {len(selected)} task(s) pending.")
         if args.restart:
             print("starting llm-wiki...")
-            _run_compose("up", "-d", "llm-wiki")
+            _run_compose("up", "-d", CONTAINER)
             stopped = False
             print("restarted.")
         else:
@@ -202,7 +217,7 @@ def cmd_retry(args: argparse.Namespace) -> int:
         return 0
     finally:
         if stopped:
-            _run_compose("up", "-d", "llm-wiki", check=False)
+            _run_compose("up", "-d", CONTAINER, check=False)
 
 
 def cmd_rescan(args: argparse.Namespace) -> int:
@@ -297,7 +312,7 @@ def cmd_ops_health(args: argparse.Namespace) -> int:
 
 
 def cmd_ops_logs(args: argparse.Namespace) -> int:
-    proc = _run_compose("logs", "--tail", str(args.tail), "llm-wiki", check=False)
+    proc = _run_compose("logs", "--tail", str(args.tail), CONTAINER, check=False)
     sys.stdout.write(proc.stdout)
     sys.stderr.write(proc.stderr)
     return proc.returncode
@@ -307,12 +322,13 @@ def cmd_ops_restart(args: argparse.Namespace) -> int:
     if not args.yes:
         print("dry run: pass --yes to restart the llm-wiki container.")
         return 0
-    proc = _run_compose("restart", "llm-wiki", check=False)
+    proc = _run_compose("restart", CONTAINER, check=False)
     print(proc.stdout.strip() or proc.stderr.strip())
     return proc.returncode
 
 
 def cmd_ops_backup(args: argparse.Namespace) -> int:
+    _require_local(WIKI_ROOT, "llm-wiki root")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = BACKUP_DIR / f"llm-wiki-admin-{stamp}"
     dest.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -354,13 +370,120 @@ def cmd_slug_audit(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_status(args: argparse.Namespace) -> int:
+    print(json.dumps(core.status(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_projects(args: argparse.Namespace) -> int:
+    print(json.dumps(core.projects(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_profiles(args: argparse.Namespace) -> int:
+    data = core.list_profiles()
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+    else:
+        print(f"default: {data['default']} | active: {data['active']}")
+        for name, row in data["profiles"].items():
+            print(f"- {name}: {row['base_url']} | project={row['project']} | token={row['token_source']}")
+    return 0
+
+
+def cmd_files(args: argparse.Namespace) -> int:
+    result = core.files(
+        root=args.root,
+        recursive=not args.no_recursive,
+        project=args.project,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_read(args: argparse.Namespace) -> int:
+    print(core.read(args.path, project=args.project))
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    result = core.search(
+        args.query,
+        top_k=args.top_k,
+        include_content=args.include_content,
+        project=args.project,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_chat(args: argparse.Namespace) -> int:
+    result = core.chat(
+        args.message,
+        mode=args.mode,
+        session_id=args.session_id,
+        top_k=args.top_k,
+        web=args.web,
+        project=args.project,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_graph(args: argparse.Namespace) -> int:
+    result = core.graph(
+        q=args.q,
+        node_type=args.node_type,
+        limit=args.limit,
+        project=args.project,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="llm-wiki-admin", description="Administer the local LLM Wiki.")
+    parser = argparse.ArgumentParser(prog="llm-wiki-admin", description="Administer or query an LLM Wiki. API commands work remotely; local queue/ops need Docker.")
     parser.add_argument("--project", help="project UUID/path/name/current (default from profile)")
     parser.add_argument("--profile", help="connection profile (for API commands; queue/ops stay local)")
     parser.add_argument("--config", help="config file path (default ~/.config/llm-wiki/config.json)")
-    parser.add_argument("--allow-public-write", action="store_true", help="allow mutating commands against a public profile")
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_status = sub.add_parser("status", help="API health and project status")
+    p_status.set_defaults(func=cmd_status)
+    p_projects = sub.add_parser("projects", help="list projects")
+    p_projects.set_defaults(func=cmd_projects)
+    p_profiles = sub.add_parser("profiles", help="show connection profiles and token sources")
+    p_profiles.add_argument("--json", action="store_true")
+    p_profiles.set_defaults(func=cmd_profiles)
+
+    p_files = sub.add_parser("files", help="list project files")
+    p_files.add_argument("--root", default="wiki", choices=["wiki", "sources", "all"])
+    p_files.add_argument("--no-recursive", action="store_true")
+    p_files.set_defaults(func=cmd_files)
+
+    p_read = sub.add_parser("read", help="read one wiki page")
+    p_read.add_argument("path")
+    p_read.set_defaults(func=cmd_read)
+
+    p_search = sub.add_parser("search", help="hybrid wiki search")
+    p_search.add_argument("query")
+    p_search.add_argument("--top-k", type=int, default=8)
+    p_search.add_argument("--include-content", action="store_true")
+    p_search.set_defaults(func=cmd_search)
+
+    p_chat = sub.add_parser("chat", help="ask the wiki agent")
+    p_chat.add_argument("message")
+    p_chat.add_argument("--mode", default="standard")
+    p_chat.add_argument("--session-id")
+    p_chat.add_argument("--top-k", type=int, default=8)
+    p_chat.add_argument("--web", action="store_true")
+    p_chat.set_defaults(func=cmd_chat)
+
+    p_graph = sub.add_parser("graph", help="read the wiki graph")
+    p_graph.add_argument("--q")
+    p_graph.add_argument("--node-type")
+    p_graph.add_argument("--limit", type=int, default=100)
+    p_graph.set_defaults(func=cmd_graph)
 
     p_queue = sub.add_parser("queue", help="show ingest queue stats and failures")
     p_queue.add_argument("--json", action="store_true")
@@ -428,16 +551,6 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _mutating_command(args: argparse.Namespace) -> bool:
-    if args.cmd == "rescan":
-        return True
-    if args.cmd == "reviews" and getattr(args, "reviews_cmd", None) == "resolve":
-        return True
-    if args.cmd == "page" and getattr(args, "page_cmd", None) in ("write", "embed"):
-        return True
-    return False
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -445,11 +558,6 @@ def main(argv: list[str] | None = None) -> int:
         core.set_config_path(args.config)
     if args.profile:
         core.use_profile(args.profile)
-    if _mutating_command(args) and core.is_public_profile() and not args.allow_public_write:
-        raise RuntimeError(
-            "public profile is read-only for admin commands; add --allow-public-write only if you "
-            "really intend to mutate a public wiki."
-        )
     return args.func(args)
 
 

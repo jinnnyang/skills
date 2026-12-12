@@ -1,11 +1,11 @@
 ---
 name: llm-wiki-admin
-description: "Manage the local LLM Wiki service and its math-reference project: inspect the ingest queue, retry failed or stuck tasks, rescan sources, resolve Review items, embed or write wiki pages, audit source slugs, and run container health/log/restart/backup operations. Use only when the user explicitly asks to import, rescan, retry, curate, repair, or operate the wiki — not for ordinary wiki search, reading, or Q&A (use the llm-wiki skill for that)."
+description: "Manage and query the LLM Wiki service and its math-reference project: inspect the ingest queue, retry failed or stuck tasks, rescan sources, resolve Review items, embed or write wiki pages, audit source slugs, run container health/log/restart/backup operations, and read/search/chat with the wiki. Self-contained; use when the user asks to import, rescan, retry, curate, repair, operate, or query the wiki."
 ---
 
 # LLM Wiki Admin
 
-Administrative operations for the local LLM Wiki service on this machine. This skill is for **explicit maintenance requests**; ordinary search/read/chat belongs to the `llm-wiki` skill.
+Administrative operations for the LLM Wiki service, plus read/search/chat helpers. This skill is self-contained: it does not require the separate `llm-wiki` skill.
 
 ## Setup
 
@@ -14,9 +14,28 @@ Administrative operations for the local LLM Wiki service on this machine. This s
 - Data: `~/Docker/llm-wiki/data/wiki/math-reference`.
 - Queue: `.llm-wiki/ingest-queue.json`; Review state: `.llm-wiki/review.json`.
 - Token: `LLM_WIKI_API_TOKEN` in `~/Docker/llm-wiki/.env` (0600). Never print or commit it.
-- CLI: `~/.local/bin/llm-wiki-admin` (this skill); read-only CLI: `~/.local/bin/llm-wiki`.
-- Dependency: the `llm-wiki` skill's `llm_wiki.py` supplies the shared HTTP/auth/project client. Keep both skills installed side by side (`<skills root>/llm-wiki/llm_wiki.py`).
+- CLI: `~/.local/bin/llm-wiki-admin` (this skill); the script can also be run directly with `python3`.
+- Self-contained: `scripts/llm_wiki.py` is a bundled copy of the HTTP/auth/project client. No sibling `llm-wiki` skill is required.
 - Connection config: `~/.config/llm-wiki/config.json` (0600), profiles `local`, `tailnet`, `nginx`, `remote`; run `llm-wiki profiles` to see the effective base URL and token source before switching. Use `llm-wiki-admin --profile remote ...` for API commands; `queue`, `retry-failed`, and `ops` always operate on the local Docker instance.
+- Config example: `config.example.json` in this skill directory; copy to `~/.config/llm-wiki/config.json`, `chmod 600`, and fill the token source. The `nginx` profile uses `http://llm-wiki.jinyangmac-mini.hs.local`.
+
+
+## Other platforms and agents
+
+- The CLI is plain Python and does not import prime-agent. Any agent that can read this skill and run a shell command can use it.
+- Copy the whole skill directory; run `python3 scripts/llm_wiki_admin.py ...`. The POSIX `~/.local/bin/llm-wiki-admin` wrapper is optional. On Windows use `scripts\llm-wiki-admin.cmd` (it prefers prime-agent's `kernel-venv` Python, then `python`); set `LLM_WIKI_PYTHON` to override the interpreter.
+- API commands work on macOS, Linux, and Windows. On Windows, set `PYTHONUTF8=1` if the console mangles Chinese output; the JSON is UTF-8.
+- If the other agent only supports MCP, this CLI is not an MCP server. Call the HTTP API directly, or wrap the CLI in a small MCP tool.
+- Local-only commands still need Docker/Compose and the Mac mini's data paths.
+
+## Portability
+
+- **Self-contained:** `scripts/llm_wiki.py` is bundled; no sibling skill is needed. The client uses only the Python standard library (Python 3.9+).
+- **API commands** work from any machine that can reach the API and has a config/token: `status`, `projects`, `profiles`, `files`, `read`, `search`, `chat`, `graph`, `rescan`, `reviews`, `page`, `ops health`.
+- **Local-only commands** need the Mac mini's Docker instance and data: `queue`, `retry-failed`, `ops logs`, `ops restart`, `ops backup`, `slug audit`.
+- Local paths can be overridden with environment variables:
+  `LLM_WIKI_ROOT`, `LLM_WIKI_PROJECT`, `LLM_WIKI_PROJECT_ROOT`, `LLM_WIKI_STATE_DIR`, `LLM_WIKI_QUEUE`, `LLM_WIKI_REVIEW`, `LLM_WIKI_APP_STATE`, `LLM_WIKI_COMPOSE_DIR`, `LLM_WIKI_CONTAINER`, `LLM_WIKI_BACKUP_DIR`.
+- On another host, run `python3 <skill>/scripts/llm_wiki_admin.py ...` or create a small wrapper; Docker is only needed for local-only commands.
 
 ## When to use
 
@@ -29,7 +48,7 @@ Use when the user says things like:
 - “看一下日志 / 重启 wiki / 备份一下”
 - “source 文件名太乱，审计一下 slug”
 
-Do **not** use for ordinary questions (“wiki 里费马小定理怎么说”), searches, reading pages, or chat. Use `llm-wiki` for those.
+Read/search/chat are available here too (`status`, `search`, `read`, `chat`, `files`, `graph`), so this skill can be the only wiki skill installed.
 
 ## Safety invariants
 
@@ -40,7 +59,7 @@ Do **not** use for ordinary questions (“wiki 里费马小定理怎么说”), 
 5. **Review resolve is mark-only.** The API marks an item resolved; it does **not** create a concept page. Page creation still happens in the desktop UI.
 6. **Page writes stay under `wiki/`.** The CLI rejects other paths; `--allow-overwrite` must be explicit.
 7. **One project at a time.** These admin commands target `math-reference` unless `--project` is given; queue paths are only for `math-reference`.
-8. **Public profiles are read-only.** With `--profile remote` (a non-private endpoint), `rescan`, `reviews resolve`, `page write`, and `page embed` are refused unless `--allow-public-write` is passed before the subcommand. Do not pass it for ordinary work.
+8. **Permissions are server-side.** The CLI does not enforce a read-only public profile and has no `--allow-public-write` switch. The API token and server-side policy must limit what a remote client can do; `--yes` is only a confirmation guard.
 
 ## Decision flow
 
@@ -56,7 +75,15 @@ Do **not** use for ordinary questions (“wiki 里费马小定理怎么说”), 
 
 ## Common commands
 
+On this Windows host the launcher is `C:\Users\jinnn\.prime\agent\skills\llm-wiki-admin\scripts\llm-wiki-admin.cmd`; the config already defaults to the `nginx` profile.
+
 ```bash
+# read / search / chat
+llm-wiki-admin status
+llm-wiki-admin search "费马小定理" --top-k 5
+llm-wiki-admin read wiki/sources/fermat-little-theorem.md
+llm-wiki-admin chat "费马小定理和欧拉定理是什么关系？"
+
 # queue health
 llm-wiki-admin queue
 llm-wiki-admin queue --json

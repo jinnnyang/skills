@@ -4,7 +4,7 @@
 
 - Local API: `http://127.0.0.1:19828/api/v1` — works.
 - Tailnet API: `http://100.96.2.49:19828/api/v1` — works from the tailnet; token required.
-- Nginx entry: `http://jinyangmac-mini.hs.local/llm-wiki/api/v1` — nginx-proxy on the Mac mini (port 80) proxies to `host.docker.internal:19828`; tested health and search. This is a tailnet/LAN entry, not a public internet entry.
+- Nginx entry: `http://llm-wiki.jinyangmac-mini.hs.local/api/v1` — nginx-proxy on the Mac mini (port 80) proxies to `host.docker.internal:19828`; tested health and search. MagicDNS does not resolve this subdomain, so clients need a hosts entry. This is a tailnet/LAN entry, not a public internet entry.
 - LAN API: `192.168.236.26:19828` — blocked (`000`); keep it that way.
 - noVNC: `tailscale serve --http=8080 6080`, tailnet only.
 - Tailscale Funnel: **not available yet** — `tailscale funnel --bg --https=443 19828` returns
@@ -31,7 +31,7 @@ The `local`, `tailnet`, and `nginx` profiles use plain HTTP because the traffic 
       "token_env": "LLM_WIKI_API_TOKEN"
     },
     "nginx": {
-      "base_url": "http://jinyangmac-mini.hs.local/llm-wiki",
+      "base_url": "http://llm-wiki.jinyangmac-mini.hs.local",
       "project": "math-reference",
       "token_env": "LLM_WIKI_API_TOKEN"
     },
@@ -46,27 +46,40 @@ The `local`, `tailnet`, and `nginx` profiles use plain HTTP because the traffic 
 }
 ```
 
-The `remote.token` file must be mode 0600. A profile may also use an inline `"token"` field, but `token_file` is preferred; the config itself must stay 0600. `LLM_WIKI_API_BASE_URL` overrides the base URL; `LLM_WIKI_PROFILE` selects a profile. A global `LLM_WIKI_API_TOKEN` is only a local-profile convenience and is not sent to a remote profile.
+The `nginx` profile resolves `llm-wiki.jinyangmac-mini.hs.local` through the client's hosts file:
+
+```text
+100.96.2.49 llm-wiki.jinyangmac-mini.hs.local llm-wiki.jinyangmac-mini
+```
+
+On the Mac mini itself use `127.0.0.1` instead. MagicDNS only resolves the node name, so this entry is required on every client (same pattern as `fireflyiii.*` and `anytype.*`).
+
+The `remote.token` file must be mode 0600. A complete example is at `~/.prime/agent/skills/llm-wiki-admin/config.example.json`; copy it to `~/.config/llm-wiki/config.json`, `chmod 600`, and fill the token source. A profile may also use an inline `"token"` field, but `token_file` is preferred; the config itself must stay 0600. `LLM_WIKI_API_BASE_URL` overrides the base URL; `LLM_WIKI_PROFILE` selects a profile. A global `LLM_WIKI_API_TOKEN` is only a local-profile convenience and is not sent to a remote profile.
 
 
 ### Nginx on a VPS (true public)
 
-If nginx runs on a public VPS and reaches the Mac mini over Tailscale, keep the same prefix on the VPS and proxy to the tailnet IP:
+If nginx runs on a public VPS and reaches the Mac mini over Tailscale, give it a real public subdomain and proxy the whole path to the tailnet IP:
 
 ```nginx
-location /llm-wiki/ {
-    proxy_pass http://100.96.2.49:19828/;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header Connection "";
-    proxy_buffering off;
-    proxy_read_timeout 3600s;
+server {
+    listen 443 ssl;
+    server_name llm-wiki.example.com;
+
+    location / {
+        proxy_pass http://100.96.2.49:19828;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+    }
 }
 ```
 
-Terminate TLS on the VPS and use the `remote` profile (`https://your.domain/llm-wiki`) with a 0600 token file. Restrict admin routes at the proxy if the endpoint is public.
+Terminate TLS on the VPS and use the `remote` profile (`https://llm-wiki.example.com`) with a 0600 token file. Restrict admin routes at the proxy if the endpoint is public. A path-prefix (`https://example.com/llm-wiki`) also works if you prefer one certificate for several services; then keep the `/llm-wiki/` prefix in both nginx and `base_url`.
 
 ## Option A — Tailscale Funnel (recommended, no third party)
 
@@ -112,4 +125,4 @@ Add rate limiting and a path/method allowlist.
    truly public, consider blocking `/chat` or putting Cloudflare Access in front.
 4. **Rate limit and log** the public endpoint; rotate the token if it leaks.
 5. **Never expose noVNC publicly.** It is a full remote desktop.
-6. **Keep a tailnet-only profile** for trusted agents; use the public profile only for read-only clients.
+6. **Permissions are server-side.** The CLI no longer enforces read-only public profiles. If a public endpoint should be read-only, enforce that with a scoped token or a reverse-proxy allowlist; do not rely on the client.

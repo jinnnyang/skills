@@ -53,33 +53,49 @@ It does not copy the full `wiki/` tree. For a full backup, snapshot `~/Docker/ll
 
 ## Nginx entry
 
-The Mac mini `nginx-proxy` container is the single port-80 entry. `~/Docker/nginx/conf.d/default.conf` now contains:
+The Mac mini `nginx-proxy` container is the single port-80 entry. Each app has its own vhost file; llm-wiki uses `~/Docker/nginx/conf.d/llm-wiki.conf`:
 
 ```nginx
-server_name _ jinyangmac-mini.hs.local jinyangmac-mini;
+server {
+    listen 80;
+    server_name llm-wiki.jinyangmac-mini.hs.local
+                llm-wiki.jinyangmac-mini;
 
-location /llm-wiki/ {
-    proxy_pass http://host.docker.internal:19828/;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-Prefix /llm-wiki;
-    proxy_set_header Connection "";
-    proxy_buffering off;
-    proxy_cache off;
-    proxy_read_timeout 3600s;
-    proxy_send_timeout 3600s;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $llm_wiki_upstream http://host.docker.internal:19828;
+
+    client_max_body_size 32m;
+
+    location / {
+        proxy_pass $llm_wiki_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
 }
 ```
 
-The trailing slash on `proxy_pass` strips `/llm-wiki/`, so the API sees `/api/v1/...`. Test and reload:
+MagicDNS only resolves the node name, so clients need a hosts entry:
+
+```text
+100.96.2.49 llm-wiki.jinyangmac-mini.hs.local llm-wiki.jinyangmac-mini
+```
+
+On the Mac mini itself use `127.0.0.1` instead of `100.96.2.49`. The same pattern is used by `fireflyiii.*` and `anytype.*`.
+
+Test and reload:
 
 ```bash
 docker exec nginx-proxy nginx -t
 docker exec nginx-proxy nginx -s reload
-curl -s http://jinyangmac-mini.hs.local/llm-wiki/health
+curl -s -H 'Host: llm-wiki.jinyangmac-mini.hs.local' http://127.0.0.1/health
 ```
 
 The matching skill profile is `nginx`:

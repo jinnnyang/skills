@@ -1,0 +1,27 @@
+{
+  "default_profile": "local",
+  "profiles": {
+    "local": {
+      "base_url": "http://127.0.0.1:19828",
+      "project": "math-reference",
+      "token_env": "LLM_WIKI_API_TOKEN"
+    },
+    "tailnet": {
+      "base_url": "http://100.96.2.49:19828",
+      "project": "math-reference",
+      "token_env": "LLM_WIKI_API_TOKEN"
+    },
+    "nginx": {
+      "base_url": "http://llm-wiki.jinyangmac-mini.hs.local",
+      "project": "math-reference",
+      "token_env": "LLM_WIKI_API_TOKEN"
+    },
+    "remote": {
+      "base_url": "https://wiki.example.com",
+      "project": "math-reference",
+      "token_file": "~/.config/llm-wiki/remote.token",
+      "verify_tls": true,
+      "timeout": 120
+    }
+  }
+}
