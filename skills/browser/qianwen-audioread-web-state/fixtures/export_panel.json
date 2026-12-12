@@ -1,0 +1,83 @@
+{
+ "probe_version": 1,
+ "url": "https://www.qianwen.com/efficiency/doc/transcripts/kvjony8yjlgeqlx3?source=2",
+ "page_url": "https://www.qianwen.com/efficiency/doc/transcripts/kvjony8yjlgeqlx3?source=2",
+ "page": "detail",
+ "title": "AI 音视频速读-快速提取重点内容",
+ "workspace": false,
+ "login": {
+  "frame": false,
+  "dialog": false
+ },
+ "rows": [],
+ "file": {
+  "selected": 0,
+  "count_text": "",
+  "confirm_text": "确 认",
+  "confirm_enabled": false
+ },
+ "export_panel": {
+  "visible": true,
+  "items": [
+   {
+    "title": "原文",
+    "checked": true,
+    "format": ".docx"
+   },
+   {
+    "title": "导读",
+    "checked": false,
+    "format": ".docx"
+   },
+   {
+    "title": "音视频",
+    "checked": false,
+    "format": ""
+   },
+   {
+    "title": "脑图",
+    "checked": false,
+    "format": ".xmind"
+   },
+   {
+    "title": "笔记",
+    "checked": false,
+    "format": ".docx"
+   }
+  ]
+ },
+ "row_menu_items": [],
+ "rename_input": {
+  "visible": false,
+  "value": ""
+ },
+ "delete_modal": {
+  "visible": false,
+  "text": ""
+ },
+ "detail": {
+  "present": true,
+  "active_tab": "导读",
+  "notes_active": false,
+  "mindmap_active": false,
+  "edit_mode": false,
+  "search_open": false,
+  "save_enabled": false,
+  "paragraphs": [
+   {
+    "speaker": "发言人 1",
+    "time": "00:00",
+    "text": "申报情况，因为时间也比较紧，目前只有两家企业提交的项目表。"
+   },
+   {
+    "speaker": "发言人 2",
+    "time": "01:04",
+    "text": "两页是总投资和资金需求都没明确。"
+   }
+  ],
+  "guide_text": "关键词 项目 总投资 资金需求\n全文概要 当前，国家政策项目申报情况正受到广泛关注。\n章节速览 00:00 企业项目申报进展与后续计划",
+  "notes_text": ""
+ },
+ "toasts": [],
+ "errors": []
+}

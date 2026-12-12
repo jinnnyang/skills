@@ -1,0 +1,252 @@
+[p1 "发现更多精彩视频 - 抖音搜索" | space "explore douyin"(4): 1 managed, 0 untracked — p1* "发现更多精彩视频 - 抖音搜索"]
+root
+  button [ref=74, loc=role:button[name="开启读屏标签"]]
+    text "开启读屏标签"
+  text "读屏标签已关闭"
+  container
+    container
+      anchor [ref=75, url=https://www.douyin.com/jingxuan]
+      container [ref=76]
+        container
+          container
+            anchor [ref=77, loc=href:/jingxuan?from_nav=1, url=https://www.douyin.com/jingxuan?from_nav=1]
+              text "精选"
+            anchor [ref=78, loc=href:/?recommend=1&from_nav=1, url=https://www.douyin.com/?recommend=1&from_nav=1]
+              text "推荐"
+            anchor [ref=79, loc=href:/aisearch?from_nav=1, url=https://www.douyin.com/aisearch?from_nav=1]
+              svg_root
+              text "AI抖音"
+            anchor [ref=80, loc=href:/follow?from_nav=1, url=https://www.douyin.com/follow?from_nav=1]
+              text "关注"
+              text "32"
+            anchor [ref=81, loc=href:/friend?from_nav=1, url=https://www.douyin.com/friend?from_nav=1]
+              text "朋友"
+              text "2"
+            anchor [ref=82, loc=href:/user/self?from_nav=1, url=https://www.douyin.com/user/self?from_nav=1]
+              text "我的"
+            anchor [ref=83, loc=href:https://live.douyin.com/?from_nav=1, url=https://live.douyin.com/?from_nav=1]
+              text "直播"
+            anchor [ref=84, loc=href:/vs?from_nav=1, url=https://www.douyin.com/vs?from_nav=1]
+              text "放映厅"
+            anchor [ref=85, loc=href:/series?from_nav=1, url=https://www.douyin.com/series?from_nav=1]
+              text "短剧"
+          container
+            image
+            container
+              image
+              text "下载抖音精选"
+          container
+            container
+              text "2026 © 抖音"
+              anchor [ref=86, loc=href:https://beian.miit.gov.cn/, url=https://beian.miit.gov.cn/]
+                text "京ICP备16016397号-3"
+            container
+              svg_root
+              svg_root
+              svg_root
+    container
+      container
+        container
+          textbox [ref=87, loc=css:input[placeholder="搜索你感兴趣的内容"]]
+            text "编程"
+          button [ref=88, loc=role:button[name="搜索"]]
+            svg_root
+            text "搜索"
+        container
+          container
+            image
+              svg_root
+            paragraph
+              text "充值"
+          container [ref=89]
+            anchor [ref=90, loc=href:/search/%E7%BC%96%E7%A8%8B, url=https://www.douyin.com/search/%E7%BC%96%E7%A8%8B]
+              image
+                svg_root
+              paragraph
+                text "客户端"
+          container
+            image
+              svg_root
+            paragraph
+              text "壁纸"
+          unordered_list
+            image
+              svg_root
+            paragraph
+              text "通知"
+          unordered_list
+            paragraph
+              text "消息"
+          container
+            image
+              svg_root
+            paragraph
+              text "投稿"
+          anchor [ref=91, loc=href:/user/self, url=https://www.douyin.com/user/self]
+            listitem
+              image
+      container
+        container
+          container
+            text "综合"
+            text "视频"
+            text "用户"
+            text "直播"
+            container
+              svg_root
+              text "多列"
+            container
+              svg_root
+              text "单列"
+            container [ref=92]
+              text "筛选"
+              svg_root
+          container
+            text "全部"
+            text "python"
+            text "游戏"
+            text "scratch"
+            text "软件"
+            text "培训机构"
+            text "教学"
+            text "网站"
+            text "小游戏"
+            text "游戏制作教程"
+            text "机器人"
+            text "视频"
+            text "课程"
+            text "语言"
+            text "入门"
+        container
+          container
+            container
+              image
+              container
+                text "05:16"
+                container
+                  svg_root
+                  text "3.2万"
+            container
+              text "一个视频帮你省1万不要再给孩子报编程了 #少儿编程 #家长必读 #家长必看 #ai #儿童教育"
+              container
+                container
+                  text "@"
+                  text "图图爸爸带娃"
+                text "· 2025年10月1日"
+          container
+            container
+              image
+              container
+                text "00:42"
+                container
+                  svg_root
+                  text "2.6万"
+            container
+              text "套路都一样，按照这四步走，熟练运用任何一门编程语言 #科技科普 #计算机 #编程入门 #数据结构和算法 #算法竞赛"
+              container
+                container
+                  text "@"
+                  text "英雄哪里出来"
+                text "· 2025年7月3日"
+          container
+            container
+              image
+              container
+                text "00:50"
+                container
+                  svg_root
+                  text "6.6万"
+            container
+              text "C、C++、Python三个语言的学习顺序是什么？ #科技科普#计算机 #编程入门 #数据结构和算法 #学习路线"
+              container
+                container
+                  text "@"
+                  text "英雄哪里出来"
+                text "· 2025年7月6日"
+          container
+            container
+              image
+              container
+                text "00:43"
+                container
+                  svg_root
+                  text "1.7万"
+            container
+              text "零基础C嘎嘎要多久？如何才算熟练掌握？怎么样才能做到独立完成 #科技科普 #计算机 #编程入门 #数据结构和算法 #编程学习路线"
+              container
+                container
+                  text "@"
+                  text "英雄哪里出来"
+                text "· 2025年7月24日"
+          container
+            container
+              image
+              container
+                text "07:25"
+                container
+                  svg_root
+                  text "2.1万"
+            container
+              text "普通人，自学编程，5个必备步骤。 #自学编程 #学习pytho编程 #程序员"
+              container
+                container
+                  text "@"
+                  text "银角大王-武沛齐"
+                text "· 2022年1月28日"
+          image
+          container
+            container
+              image
+              container
+                text "11:38"
+                container
+                  svg_root
+                  text "15.0万"
+            container
+              text "十分钟学会编程的本质【收藏级】 #编程 #编程入门 #程序员 #编程语言"
+              container
+                container
+                  text "@"
+                  text "康文昌"
+                text "· 2022年5月8日"
+          container
+            paragraph
+              text "相关搜索"
+            container
+              container
+                svg_root
+                paragraph
+                  text "编程超燃剪辑"
+              container
+                svg_root
+                paragraph
+                  text "编程python"
+              container
+                svg_root
+                paragraph
+                  text "python编程 最新"
+              container
+                svg_root
+                paragraph
+                  text "phyton编程入门"
+              container
+                svg_root
+                paragraph
+                  text "编程软件"
+          image
+          container
+            container
+              image
+              container
+                text "07:00"
+                container
+                  svg_root
+                  text "3841"
+            container
+              text "项目越写越乱？先改目录结构 | 整洁架构 项目代码越写越乱？先别急着换框架，把目录结构改对就够了。 本期讲透：分层架构、六边形架构、包结构怎么拆，让你的代码库一眼看懂、越改越稳。 #编程 #架构设计 #代码重构 #后端开发 #整洁架构"
+              container
+                container
+                  text "@"
+                  text "Hucci写代码"
+                text "· 11月13日"
+[more content below the viewport: scrollY=0, viewport 930 / page 1184 px; scroll or use snapshot({ scope: "full_page" })]

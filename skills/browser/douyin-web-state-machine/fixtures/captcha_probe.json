@@ -1,0 +1,32 @@
+{
+  "probe_version": 1,
+  "url": "https://www.douyin.com/search/%E8%A3%85%E4%BF%AE",
+  "title": "抖音搜索",
+  "body_text": "综合\n视频\n用户\n直播",
+  "has_user_login": true,
+  "buttons": [],
+  "notice_text": "",
+  "captcha": {
+    "container": true,
+    "dialog_text": "请完成下列验证后继续"
+  },
+  "video": {
+    "count": 0,
+    "ready_state": 0,
+    "detail": false,
+    "player": false,
+    "unavailable": false
+  },
+  "modal": false,
+  "comments": {
+    "open": false,
+    "items": 0
+  },
+  "search_tabs": [],
+  "feed_id_count": 0,
+  "favorites": {
+    "video_links": 0,
+    "note_links": 0,
+    "folder_cards": 0
+  }
+}

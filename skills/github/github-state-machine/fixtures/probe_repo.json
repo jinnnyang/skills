@@ -1,0 +1,38 @@
+{
+  "auth": {
+    "ok": true,
+    "account": "mistfolio",
+    "scopes": [
+      "gist",
+      "read:org",
+      "repo"
+    ]
+  },
+  "http": {
+    "status": 200,
+    "error": null,
+    "scope_hint": null,
+    "retry_after": null
+  },
+  "rate": {
+    "core_remaining": 4872,
+    "search_remaining": 30,
+    "reset": 1796958375
+  },
+  "page": {
+    "url": "https://github.com/jinnnyang/prime-agent",
+    "title": null,
+    "text": null,
+    "form_ready": false,
+    "empty": false
+  },
+  "repo": {
+    "permissions": {
+      "admin": false,
+      "maintain": false,
+      "push": true,
+      "triage": true,
+      "pull": true
+    }
+  }
+}

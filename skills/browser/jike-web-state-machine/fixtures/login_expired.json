@@ -1,0 +1,8 @@
+{
+ "url": "https://web.okjike.com/login",
+ "has_qr_canvas": true,
+ "qr_expired": true,
+ "notices": [
+  "二维码已过期"
+ ]
+}

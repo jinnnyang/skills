@@ -1,0 +1,221 @@
+[p1 "抖音精选电脑版 - 抖音旗下优质视频平台" | space "explore douyin"(4): 1 managed, 0 untracked — p1* "抖音精选电脑版 - 抖音旗下优质视频平台"]
+root
+  button [ref=1, loc=role:button[name="开启读屏标签"]]
+    text "开启读屏标签"
+  text "读屏标签已关闭"
+  container
+    container
+      anchor [ref=2, url=https://www.douyin.com/jingxuan]
+      container [ref=3]
+        container
+          container
+            anchor [ref=4, loc=href:/jingxuan?from_nav=1, url=https://www.douyin.com/jingxuan?from_nav=1]
+              text "精选"
+            anchor [ref=5, loc=href:/?recommend=1&from_nav=1, url=https://www.douyin.com/?recommend=1&from_nav=1]
+              text "推荐"
+            anchor [ref=6, loc=href:/aisearch?from_nav=1, url=https://www.douyin.com/aisearch?from_nav=1]
+              svg_root
+              text "AI抖音"
+            anchor [ref=7, loc=href:/follow?from_nav=1, url=https://www.douyin.com/follow?from_nav=1]
+              text "关注"
+              image
+            anchor [ref=8, loc=href:/friend?from_nav=1, url=https://www.douyin.com/friend?from_nav=1]
+              text "朋友"
+            anchor [ref=9, loc=href:/user/self?from_nav=1, url=https://www.douyin.com/user/self?from_nav=1]
+              text "我的"
+            anchor [ref=10, loc=href:https://live.douyin.com/?from_nav=1, url=https://live.douyin.com/?from_nav=1]
+              text "直播"
+            anchor [ref=11, loc=href:/vs?from_nav=1, url=https://www.douyin.com/vs?from_nav=1]
+              text "放映厅"
+            anchor [ref=12, loc=href:/series?from_nav=1, url=https://www.douyin.com/series?from_nav=1]
+              text "短剧"
+          container
+            image
+            container
+              image
+              svg_root
+            text "手机随时看更方便"
+            text "下载 APP"
+          container
+            container
+              text "2026 © 抖音"
+              anchor [ref=13, loc=href:https://beian.miit.gov.cn/, url=https://beian.miit.gov.cn/]
+                text "京ICP备16016397号-3"
+            container
+              svg_root
+              svg_root
+              svg_root
+              image
+                svg_root
+    container
+      container
+        container
+          textbox [ref=14, loc=css:input[placeholder="搜索你感兴趣的内容"]]
+            text "搜索你感兴趣的内容"
+          button [ref=15, loc=role:button[name="搜索"]]
+            svg_root
+            text "搜索"
+        container
+          container
+            image
+              svg_root
+            paragraph
+              text "充钻石"
+          container [ref=16]
+            anchor [ref=17, loc=role:link[name="客户端"], url=https://www.douyin.com/download/pc/obj/douyin-pc-web/douyin-pc-client/7044145585217083655/releases/540056698/8.8.0/darwin-universal/douyin-v8.8.0-darwin-universal.dmg]
+              image
+                svg_root
+              paragraph
+                text "客户端"
+          container [ref=39]
+            image
+              svg_root
+            text "壁纸"
+          unordered_list
+            list_item
+              image
+                svg_root
+              paragraph
+                text "通知"
+          unordered_list
+            list_item
+              paragraph
+                text "消息"
+              text "69"
+          container
+            image
+              svg_root
+            paragraph
+              text "投稿"
+          anchor [ref=18, loc=href:/user/self, url=https://www.douyin.com/user/self]
+            listitem
+              image
+      container
+        tablist
+          tab [ref=19, loc=role:tab[name="全部"]]
+            text "全部"
+          tab [ref=20, loc=role:tab[name="公开课"]]
+            text "公开课"
+          tab [ref=21, loc=role:tab[name="游戏"]]
+            text "游戏"
+          tab [ref=22, loc=role:tab[name="二次元"]]
+            text "二次元"
+          tab [ref=23, loc=role:tab[name="音乐"]]
+            text "音乐"
+          tab [ref=24, loc=role:tab[name="影视"]]
+            text "影视"
+          tab [ref=25, loc=role:tab[name="美食"]]
+            text "美食"
+          tab [ref=26, loc=role:tab[name="知识"]]
+            text "知识"
+          tab [ref=27, loc=role:tab[name="小剧场"]]
+            text "小剧场"
+          tab [ref=28, loc=role:tab[name="生活vlog"]]
+            text "生活vlog"
+          tab [ref=29, loc=role:tab[name="体育"]]
+            text "体育"
+          tab [ref=30, loc=role:tab[name="旅行"]]
+            text "旅行"
+          tab [ref=31, loc=role:tab[name="亲子"]]
+            text "亲子"
+          tab [ref=32, loc=role:tab[name="动物"]]
+            text "动物"
+          tab [ref=33, loc=role:tab[name="三农"]]
+            text "三农"
+          tab [ref=34, loc=role:tab[name="汽车"]]
+            text "汽车"
+          tab [ref=35, loc=role:tab[name="美妆穿搭"]]
+            text "美妆穿搭"
+        tabpanel "全部" [ref=36]
+          container [ref=37]
+            container
+              container
+                image
+                container
+                  video
+                  container
+                    container
+                      container
+                        text "@"
+                        text "布墨迹_"
+                      container
+                        text "·"
+                        text "21小时前"
+                    text "【第608集】所以啊，你根本没能力让人长生 #原创动画 #搞笑动画 #穿越大明"
+              container
+                container
+                  image
+                    svg_root
+                  text "00:24"
+                  text "/"
+                  text "06:50"
+                container
+                  svg_root
+                  image
+                    svg_root
+                  image
+                    svg_root
+            container
+              container
+                image
+                container
+                  text "38:12"
+                  container
+                    image
+                      svg_root
+                    text "6.5万"
+              container
+                text "明朝十六帝，从夯到拉排序。 明朝自1368年朱元璋建立，至1644年崇祯帝朱由检殉国，历时276年，先后有十六位皇帝。这十六位皇帝中，有人开创帝业，有人缔造盛世，有人力挽狂澜，也有人因错误决策使国家陷入危机。我将从历史功绩、百姓得失、政治能力、历史过失等方面出发，进行综合评价并为其排序。注：不以成败论英雄：亡国之君不一定最昏庸，守成之君也不一定最无能；不以勤政论贤明：勤奋不等于有能力，善于驾驭权力也不等于善于治理国家；不以功绩掩盖罪过：开疆拓土、建设制度与战争消耗、政治迫害，都必须纳入考量。以下排名是我的综合历史判断，而非史学界公认的定论。#明朝十六帝 #明朝历史 #明史 #中国历史 #青年创作者成长计划"
+                container
+                  container
+                    text "@"
+                    text "铭海阅读"
+                  container
+                    text " · "
+                    text "11月9日"
+            container
+              anchor [ref=38, loc=role:link[name="直播中 2543"]]
+                svg_root
+                image
+                text "直播中"
+                container
+                  svg_root
+                  text "2543"
+              container
+                text "开播第一天直播间可以突破10个人吗"
+                container
+                  container
+                    text "@"
+                    text "肉龙小小道"
+                  svg_root
+            container
+              image
+              container
+                text "09:34"
+                container
+                  image
+                    svg_root
+                  text "1952"
+            container
+              image
+              container
+                text "38:01"
+                container
+                  image
+                    svg_root
+                  text "15.2万"
+            container
+              image
+              container
+                text "广告"
+                svg_root
+            container
+              image
+              container
+                text "04:19"
+                container
+                  image
+                    svg_root
+                  text "2974"
+  container [ref=40]
+    svg_root

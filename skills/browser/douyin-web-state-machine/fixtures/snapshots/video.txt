@@ -1,0 +1,128 @@
+[p1 "douyin.com/video/7717260705946160411" | space "explore douyin"(4): 1 managed, 0 untracked — p1* "douyin.com/video/7717260705946160411"]
+root
+  button [ref=41, loc=role:button[name="开启读屏标签"]]
+    text "开启读屏标签"
+  text "读屏标签已关闭"
+  container
+    container
+      anchor [ref=42, url=https://www.douyin.com/jingxuan]
+      container [ref=43]
+        container
+          container
+            anchor [ref=44, loc=href:/jingxuan?from_nav=1, url=https://www.douyin.com/jingxuan?from_nav=1]
+              text "精选"
+            anchor [ref=45, loc=href:/?recommend=1&from_nav=1, url=https://www.douyin.com/?recommend=1&from_nav=1]
+              text "推荐"
+            anchor [ref=46, loc=href:/aisearch?from_nav=1, url=https://www.douyin.com/aisearch?from_nav=1]
+              svg_root
+              text "AI抖音"
+            anchor [ref=47, loc=href:/follow?from_nav=1, url=https://www.douyin.com/follow?from_nav=1]
+              text "关注"
+              text "32"
+            anchor [ref=48, loc=href:/friend?from_nav=1, url=https://www.douyin.com/friend?from_nav=1]
+              text "朋友"
+              text "2"
+            anchor [ref=49, loc=href:/user/self?from_nav=1, url=https://www.douyin.com/user/self?from_nav=1]
+              text "我的"
+            anchor [ref=50, loc=href:https://live.douyin.com/?from_nav=1, url=https://live.douyin.com/?from_nav=1]
+              text "直播"
+            anchor [ref=51, loc=href:/vs?from_nav=1, url=https://www.douyin.com/vs?from_nav=1]
+              text "放映厅"
+            anchor [ref=52, loc=href:/series?from_nav=1, url=https://www.douyin.com/series?from_nav=1]
+              text "短剧"
+          container
+            image
+            container
+              image
+              text "下载抖音精选"
+          container
+            container
+              text "2026 © 抖音"
+              anchor [ref=53, url=https://beian.miit.gov.cn/]
+                text "京ICP备16016397号-3"
+            container
+              svg_root
+              svg_root
+              svg_root
+    container
+      container
+        container
+          textbox [ref=54, loc=css:input[placeholder="搜索你感兴趣的内容"]]
+            text "搜索你感兴趣的内容"
+          button [ref=55, loc=role:button[name="搜索"]]
+            svg_root
+            text "搜索"
+        container
+          container
+            image
+              svg_root
+            paragraph
+              text "充钻石"
+          container [ref=56]
+            anchor [ref=57, loc=href:/video/7717260705946160411, url=https://www.douyin.com/video/7717260705946160411]
+              image
+                svg_root
+              paragraph
+                text "客户端"
+          container
+            image
+              svg_root
+            paragraph
+              text "壁纸"
+          unordered_list
+            image
+              svg_root
+            paragraph
+              text "通知"
+          unordered_list
+            paragraph
+              text "消息"
+          container
+            image
+              svg_root
+            paragraph
+              text "投稿"
+          anchor [ref=58, loc=href:/user/self, url=https://www.douyin.com/user/self]
+            listitem
+              image
+      container [ref=59]
+        text "视频数据加载中"
+        container
+          container
+            anchor [ref=60, url=https://www.oceanengine.com/resource/douyin]
+              text "广告投放"
+            anchor [ref=61, url=https://www.douyin.com/agreements/?id=6773906068725565448]
+              text "用户服务协议"
+            anchor [ref=62, url=https://www.douyin.com/agreements/?id=6773901168964798477]
+              text "隐私政策"
+            anchor [ref=63, url=https://www.douyin.com/recovery_account/]
+              text "账号找回"
+            anchor [ref=64, url=https://www.douyin.com/aboutus/]
+              text "联系我们"
+            anchor [ref=65, url=https://www.douyin.com/aboutus/]
+              text "加入我们"
+            anchor [ref=66, url=https://www.douyin.com/friend_links]
+              text "友情链接"
+            anchor [ref=67, url=https://www.douyin.com/htmlmap/hotauthor_0_1]
+              text "站点地图"
+            anchor [ref=68, url=https://www.douyin.com/downloadpage/pc]
+              text "下载抖音"
+            anchor [ref=69, url=https://mix.jinritemai.com/falcon/mix_page/index.html]
+              text "抖音电商"
+          container
+            anchor [ref=70, loc=role:link[name="网络谣言曝光台 ｜"], url=https://www.piyao.org.cn/yybgt/index.htm]
+              text "网络谣言曝光台 ｜"
+            anchor [ref=71, url=https://www.12377.cn/]
+              text "网上有害信息举报"
+            text "｜ 违法和不良信息举报：400-140-2108 feedback@douyin.com ｜ 算法推荐专项举报：sfjubao@bytedance.com | 体育饭圈专项举报：tyfq@bytedance.com"
+          container
+            anchor [ref=72, url=https://beian.miit.gov.cn/]
+              text "京ICP备16016397号-3"
+            text "｜ 信息网络传播视听节目许可证 0126733"
+            text "｜ 广播电视节目制作经营许可证 （京）字第11313号"
+            text "｜ 增值电信业务经营许可证 京B2-20170846"
+            text "｜ 网络文化经营许可证 京网文〔2025〕0181-061号 ｜"
+            container
+              image
+              anchor [ref=73, loc=role:link[name="京公网安备11010802050006号"], url=https://beian.mps.gov.cn/]
+                text "京公网安备11010802050006号"

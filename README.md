@@ -25,6 +25,7 @@ skills/
 │   │   └── orca-slicer-3d-print/    # OrcaSlicer 切片 G-code，Bambu Connect / 其他 FDM 打印机交付
 │   ├── github/
 │   │   ├── ...                      # GitHub 工作流（gh CLI / git）
+│   │   ├── github-state-machine/    # GitHub 三态状态机（自研：session/page/result）
 │   │   └── update-from-github/      # GitHub 子树镜像更新工具（自研：全量备份+覆盖+迁移提示）
 │   ├── knowledge/
 │   │   └── karpathy-llm-wiki/       # Karpathy 式个人 LLM 知识库（vendor 自 Astro-Han, MIT）
@@ -38,7 +39,11 @@ skills/
 │   │   ├── chrome-cdp/              # 本地 Chrome 会话检查与操作（vendor 自 pasky/chrome-cdp-skill, MIT）
 │   │   ├── playwright-cli/          # 浏览器自动化 / Playwright 测试（vendor 自 microsoft/playwright-cli, Apache-2.0）
 │   │   ├── xhs-session-state-machine/       # 小红书网页状态机（自研，ego-browser）
-│   │   └── opencode-console-web-state-machine/ # OpenCode Console 状态机（自研，ego-browser）
+│   │   ├── opencode-console-web-state-machine/ # OpenCode Console 状态机（自研，ego-browser）
+│   │   ├── douyin-web-state-machine/        # 抖音网页状态机（自研，只读采集/视频与图文归档）
+│   │   ├── jike-web-state-machine/          # 即刻网页状态机（自研，ego-browser）
+│   │   ├── qianwen-audioread-web-state/     # 千问音视频速读状态机（自研，转写/导出/删除门禁）
+│   │   └── qr-login-relay/                  # 扫码登录转发为文本二维码 + 后台看守（自研）
 │   ├── desktop/
 │   │   └── ths-state-machine-intel-mac14/   # 同花顺 macOS 桌面状态机（自研，Intel Mac/macOS 14）
 │   ├── gitnexus/
@@ -47,6 +52,8 @@ skills/
 │   │   ├── fireflyiii-account/      # 记账判断层（自研）：会计知识路由 + 借贷平衡核验
 │   │   ├── fireflyiii-admin/        # Firefly III 操作（自研）：账户/交易/预算/报表/导入导出
 │   │   ├── omniroute-admin/         # OmniRoute 网关管理 API（自研，地址与密钥首跑配置，无内置默认）
+│   │   ├── llm-wiki/                # 本机 LLM Wiki 查询（自研：search/read/chat/graph，只读）
+│   │   ├── llm-wiki-admin/          # LLM Wiki 维护（自研：队列/重试/Review/页面/运维）
 │   │   ├── wechat-ilink/            # 微信 iLink Bot 网关控制面（自研）
 │   │   └── pc-optimizer/            # 电脑清理与性能优化（vendor 自 Doubao，仅个人内部使用）
 │   ├── creative/
@@ -82,6 +89,9 @@ skills/
 
 - `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库）。2026-11-30 补齐首收编时漏带的 examples/tests/assets/.gitignore，`tests/` 52 项本地通过。
 - `browser/xhs-session-state-machine`、`browser/opencode-console-web-state-machine`、`meta/gui-state-machine-skill`、`desktop/ths-state-machine-intel-mac14`：2026-12-08 从本机安装目录/本地项目收编的自研技能；`ths` 的 `bin/ocr`、`bin/ThsClick.app` 为平台编译产物，不入库，构建方式见 README。
+- `browser/douyin-web-state-machine`、`browser/jike-web-state-machine`、`browser/qianwen-audioread-web-state`、`browser/qr-login-relay`：2026-12-10~12 从 `~/.prime/agent/skills` 收编的自研状态机技能（ego-browser）。`douyin` 的 `data/`（媒体归档）与 `qianwen` 的 `exports/`（转写结果）已 gitignore；`qr-login-relay` 依赖 `qrcode[pil]`，`qianwen` 的目录合并依赖 `imageio-ffmpeg`，见各自 `requirements.txt`。
+- `github/github-state-machine`：2026-12-11 收编的自研 GitHub 状态机；API/`gh` 优先、浏览器回退，fixtures 为探针与分类样本。
+- `personal/llm-wiki`、`personal/llm-wiki-admin`：2026-12-12 收编的自研本机 wiki 查询/维护技能；`llm-wiki` 只读并复用 `llm_wiki.py`，`llm-wiki-admin` 负责队列、Review、页面与运维；token 不入库。
 - `personal/*`：fireflyiii 系、wechat-ilink、anytype-wiki 为自研（前两者 2026-11-28、anytype-wiki 2026-12-08 从 `~/.prime/agent/skills` 收编；安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。

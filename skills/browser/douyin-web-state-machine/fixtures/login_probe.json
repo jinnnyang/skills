@@ -1,0 +1,35 @@
+{
+  "probe_version": 1,
+  "url": "https://www.douyin.com/",
+  "title": "抖音",
+  "body_text": "登录\n注册",
+  "has_user_login": false,
+  "buttons": [
+    "登录",
+    "注册"
+  ],
+  "notice_text": "",
+  "captcha": {
+    "container": false,
+    "dialog_text": ""
+  },
+  "video": {
+    "count": 0,
+    "ready_state": 0,
+    "detail": false,
+    "player": false,
+    "unavailable": false
+  },
+  "modal": false,
+  "comments": {
+    "open": false,
+    "items": 0
+  },
+  "search_tabs": [],
+  "feed_id_count": 0,
+  "favorites": {
+    "video_links": 0,
+    "note_links": 0,
+    "folder_cards": 0
+  }
+}

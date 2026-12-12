@@ -1,0 +1,32 @@
+{
+  "probe_version": 1,
+  "url": "https://www.douyin.com/video/7717260705946160411",
+  "title": "",
+  "body_text": "开启读屏标签\n视频数据加载中\n2026 © 抖音",
+  "has_user_login": true,
+  "buttons": [],
+  "notice_text": "",
+  "captcha": {
+    "container": false,
+    "dialog_text": ""
+  },
+  "video": {
+    "count": 0,
+    "ready_state": 0,
+    "detail": false,
+    "player": false,
+    "unavailable": false
+  },
+  "modal": false,
+  "comments": {
+    "open": false,
+    "items": 0
+  },
+  "search_tabs": [],
+  "feed_id_count": 0,
+  "favorites": {
+    "video_links": 0,
+    "note_links": 0,
+    "folder_cards": 0
+  }
+}

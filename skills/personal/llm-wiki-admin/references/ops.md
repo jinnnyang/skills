@@ -1,0 +1,98 @@
+# Operations
+
+## Container
+
+```bash
+cd ~/Docker/llm-wiki
+docker compose ps
+docker compose logs --tail 100 llm-wiki
+docker compose restart llm-wiki
+```
+
+The container also runs `llm-wiki-proxy` (OpenCode Go proxy) and publishes:
+
+- `19828` — LLM Wiki HTTP API
+- `19827` — clip server
+- `127.0.0.1:6080` — noVNC (host loopback)
+
+## Health
+
+```bash
+llm-wiki-admin ops health
+llm-wiki status
+```
+
+`/health` is unauthenticated. Other endpoints require `X-LLM-Wiki-Token` or `Authorization: Bearer`.
+
+## Backup
+
+```bash
+llm-wiki-admin ops backup
+```
+
+Copies to `~/Backups/llm-wiki-admin-<timestamp>/`:
+
+- `app-state.json`
+- `ingest-queue.json`
+- `review.json`
+- `purpose.md`, `schema.md`
+
+It does not copy the full `wiki/` tree. For a full backup, snapshot `~/Docker/llm-wiki/data/wiki/math-reference` separately.
+
+`app-state.json` contains provider API keys. The source file should be mode 0600; the backup directory is 0700 and files are 0600. Treat backups as secrets.
+
+## Token and MCP
+
+- Token: `LLM_WIKI_API_TOKEN` in `~/Docker/llm-wiki/.env` (0600).
+- MCP is enabled in Settings → API + MCP (`apiConfig.mcpEnabled=true`).
+- MCP wrapper: `~/.local/bin/llm-wiki-mcp`; pins `math-reference`, reads the token from `.env`, and exits if the token is missing.
+  It does **not** force MCP on. If MCP tools report “MCP access is disabled” after a container restart, re-enable Settings → API + MCP → Enable MCP access.
+  `LLM_WIKI_MCP_FORCE=1` exists as an explicit opt-in for local debugging only; it bypasses the app toggle and exposes the write tools.
+- Do not put the token in MCP client JSON or shell history.
+
+
+## Nginx entry
+
+The Mac mini `nginx-proxy` container is the single port-80 entry. `~/Docker/nginx/conf.d/default.conf` now contains:
+
+```nginx
+server_name _ jinyangmac-mini.hs.local jinyangmac-mini;
+
+location /llm-wiki/ {
+    proxy_pass http://host.docker.internal:19828/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Prefix /llm-wiki;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+}
+```
+
+The trailing slash on `proxy_pass` strips `/llm-wiki/`, so the API sees `/api/v1/...`. Test and reload:
+
+```bash
+docker exec nginx-proxy nginx -t
+docker exec nginx-proxy nginx -s reload
+curl -s http://jinyangmac-mini.hs.local/llm-wiki/health
+```
+
+The matching skill profile is `nginx`:
+
+```bash
+llm-wiki --profile nginx status
+llm-wiki --profile nginx search "费马小定理"
+```
+
+This is a tailnet/LAN entry, not a public internet entry. For true public access, put nginx on a public VPS or use Tailscale Funnel/Cloudflare Tunnel, and keep the token/path allowlist rules.
+
+## Remote access
+
+- Tailnet API: `http://100.96.2.49:19828/api/v1` (token required).
+- The app setting `allowLanAccess` is `true`, but the host firewall/LAN test currently returns `000` for `192.168.236.26:19828`; do not rely on LAN exposure. Keep the API tailnet-only.
+- noVNC: `http://jinyangmac-mini.hs.local:8080/vnc.html?autoconnect=1&resize=scale`.

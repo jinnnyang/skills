@@ -1,0 +1,32 @@
+{
+  "probe_version": 1,
+  "url": "https://example.com/",
+  "title": "Example",
+  "body_text": "Example Domain",
+  "has_user_login": null,
+  "buttons": [],
+  "notice_text": "",
+  "captcha": {
+    "container": false,
+    "dialog_text": ""
+  },
+  "video": {
+    "count": 0,
+    "ready_state": 0,
+    "detail": false,
+    "player": false,
+    "unavailable": false
+  },
+  "modal": false,
+  "comments": {
+    "open": false,
+    "items": 0
+  },
+  "search_tabs": [],
+  "feed_id_count": 0,
+  "favorites": {
+    "video_links": 0,
+    "note_links": 0,
+    "folder_cards": 0
+  }
+}

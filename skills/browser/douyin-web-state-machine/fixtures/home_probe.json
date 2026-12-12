@@ -1,0 +1,44 @@
+{
+  "probe_version": 1,
+  "url": "https://www.douyin.com/jingxuan",
+  "title": "抖音精选电脑版 - 抖音旗下优质视频平台",
+  "body_text": "精选\n推荐\nAI抖音\n关注\n朋友\n我的\n直播\n放映厅\n短剧\n全部\n公开课\n游戏\n二次元\n音乐\n影视\n美食\n知识",
+  "has_user_login": true,
+  "buttons": [
+    "搜索",
+    "通知",
+    "消息",
+    "投稿"
+  ],
+  "notice_text": "",
+  "captcha": {
+    "container": false,
+    "dialog_text": ""
+  },
+  "video": {
+    "count": 2,
+    "ready_state": 4,
+    "detail": false,
+    "player": false,
+    "unavailable": false
+  },
+  "modal": false,
+  "comments": {
+    "open": false,
+    "items": 0
+  },
+  "search_tabs": [
+    "全部",
+    "公开课",
+    "游戏",
+    "二次元",
+    "音乐",
+    "影视"
+  ],
+  "feed_id_count": 20,
+  "favorites": {
+    "video_links": 0,
+    "note_links": 0,
+    "folder_cards": 0
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "probe_version": 1,
+  "url": "https://www.douyin.com/user/self?showSubTab=favorite_folder&showTab=favorite_collection",
+  "title": "忧济元元的抖音 - 抖音",
+  "body_text": "收藏夹\n视频\n音乐\n合集\n短剧\n添加视频\n返回\n怎么装修\n267\n暂时没有更多了",
+  "has_user_login": true,
+  "buttons": [],
+  "notice_text": "",
+  "captcha": {
+    "container": false,
+    "dialog_text": ""
+  },
+  "video": {
+    "count": 0,
+    "ready_state": 0,
+    "detail": false,
+    "player": false,
+    "unavailable": false
+  },
+  "modal": false,
+  "comments": {
+    "open": false,
+    "items": 0
+  },
+  "search_tabs": [],
+  "feed_id_count": 0,
+  "favorites": {
+    "video_links": 172,
+    "note_links": 90,
+    "folder_cards": 12
+  }
+}

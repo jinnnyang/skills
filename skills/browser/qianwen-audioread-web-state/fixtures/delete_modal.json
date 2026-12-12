@@ -1,0 +1,84 @@
+{
+ "probe_version": 1,
+ "url": "https://www.qianwen.com/discover/audioread?ch=tongyi_redirect",
+ "page_url": "https://www.qianwen.com/discover/audioread?ch=tongyi_redirect",
+ "page": "audioread",
+ "title": "AI 音视频速读-快速提取重点内容",
+ "workspace": false,
+ "login": {
+  "frame": false,
+  "dialog": false
+ },
+ "rows": [
+  {
+   "title": "qv_test3",
+   "status": "",
+   "keywords": [
+    "音频",
+    "事件监听",
+    "记录网络"
+   ],
+   "duration": "00:11",
+   "size": "517.0 K",
+   "time": "12/10 18:19"
+  },
+  {
+   "title": "11月26日 企业申报项目与资金需求汇总",
+   "status": "",
+   "keywords": [
+    "项目",
+    "总投资",
+    "资金需求",
+    "企业"
+   ],
+   "duration": "30:29",
+   "size": "32.6 M",
+   "time": "11/26 16:06"
+  },
+  {
+   "title": "湖州发改委PPT封面设计讨论",
+   "status": "",
+   "keywords": [
+    "PPT",
+    "图片",
+    "标题"
+   ],
+   "duration": "32:42",
+   "size": "30.5 M",
+   "time": "07/24 14:33"
+  }
+ ],
+ "file": {
+  "selected": 0,
+  "count_text": "",
+  "confirm_text": "确 认",
+  "confirm_enabled": false
+ },
+ "export_panel": {
+  "visible": false,
+  "items": []
+ },
+ "row_menu_items": [],
+ "rename_input": {
+  "visible": false,
+  "value": ""
+ },
+ "delete_modal": {
+  "visible": true,
+  "text": "确定删除本记录吗？\n删除后将无法恢复\n再考虑下\n确定删除"
+ },
+ "detail": {
+  "present": false,
+  "active_tab": "",
+  "notes_active": false,
+  "mindmap_active": false,
+  "edit_mode": false,
+  "search_open": false,
+  "save_enabled": false,
+  "paragraphs": [],
+  "guide_text": "",
+  "notes_text": ""
+ },
+ "toasts": [],
+ "errors": []
+}

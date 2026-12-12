@@ -1,0 +1,1392 @@
+[
+  {
+    "name": "auth_ok_repo",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_REPO",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "no_auth",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": false,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_NO_AUTH",
+      "page": "P_REPO",
+      "handoff": true
+    }
+  },
+  {
+    "name": "sudo",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/sessions/sudo",
+        "title": "",
+        "text": "Confirm access",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_SUDO_REQUIRED",
+      "page": "P_SUDO",
+      "handoff": true
+    }
+  },
+  {
+    "name": "captcha",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "captcha": true,
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_CAPTCHA",
+      "page": "P_REPO",
+      "handoff": true
+    }
+  },
+  {
+    "name": "scope_missing",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 404,
+        "error": null,
+        "scope_hint": "user",
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_SCOPE_MISSING",
+      "page": "P_REPO"
+    }
+  },
+  {
+    "name": "permission_denied",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 403,
+        "error": "Must have admin rights to Repository.",
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_PERMISSION_DENIED",
+      "page": "P_REPO",
+      "handoff": true
+    }
+  },
+  {
+    "name": "rate_limited",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 429,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": 60
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_RATE_LIMITED",
+      "page": "P_REPO"
+    }
+  },
+  {
+    "name": "network_error",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": null,
+        "error": "dial tcp: operation timed out",
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_NETWORK_ERROR",
+      "page": "P_REPO"
+    }
+  },
+  {
+    "name": "issue_form",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/issues/new",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": true,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_ISSUE_FORM",
+      "result": "R_READY"
+    }
+  },
+  {
+    "name": "issue_form_inputs",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/issues/new",
+        "title": "",
+        "text": "",
+        "inputs": [
+          {
+            "aria": "Add a title"
+          },
+          {
+            "aria": "Markdown value"
+          }
+        ],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_ISSUE_FORM",
+      "result": "R_READY"
+    }
+  },
+  {
+    "name": "pull",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/pull/12",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_PULL",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "wiki_404",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 404,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/wiki",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_WIKI",
+      "result": "R_NOT_FOUND"
+    }
+  },
+  {
+    "name": "discussions_404",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 404,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/discussions",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_DISCUSSIONS",
+      "result": "R_NOT_FOUND"
+    }
+  },
+  {
+    "name": "settings_write",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/settings",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_SETTINGS",
+      "result": "R_SUCCESS",
+      "handoff": true
+    }
+  },
+  {
+    "name": "notifications",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/notifications",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_NOTIFICATIONS",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "search",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/search?q=x",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_SEARCH",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "new_repo",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/new",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_NEW_REPO",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "profile",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/someone",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_PROFILE",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "account_settings",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/settings/profile",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_ACCOUNT_SETTINGS",
+      "result": "R_SUCCESS",
+      "handoff": true
+    }
+  },
+  {
+    "name": "device_flow",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/login/device",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_DEVICE_FLOW",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "dashboard",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/dashboard",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_DASHBOARD",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "empty",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/issues",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": true
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_ISSUE_LIST",
+      "result": "R_EMPTY"
+    }
+  },
+  {
+    "name": "validation",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 422,
+        "error": "Validation Failed",
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_REPO",
+      "result": "R_VALIDATION_ERROR"
+    }
+  },
+  {
+    "name": "conflict",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 409,
+        "error": "Conflict",
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_REPO",
+      "result": "R_CONFLICT"
+    }
+  },
+  {
+    "name": "disabled",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 403,
+        "error": "Dependabot alerts are disabled for this repository.",
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_REPO",
+      "result": "R_DISABLED"
+    }
+  },
+  {
+    "name": "unknown",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/a/b/c",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_UNKNOWN",
+      "result": "R_UNKNOWN"
+    }
+  },
+  {
+    "name": "browser_network_error",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "chrome-error://chromewebdata/",
+        "title": "github.com",
+        "text": "\u65e0\u6cd5\u8bbf\u95ee\u6b64\u7f51\u7ad9 github.com \u7684\u54cd\u5e94\u65f6\u95f4\u8fc7\u957f\u3002ERR_CONNECTION_TIMED_OUT",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_NETWORK_ERROR",
+      "page": "P_UNKNOWN",
+      "result": "R_UNKNOWN"
+    }
+  },
+  {
+    "name": "content_is_not_chrome",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/issues/1",
+        "title": "",
+        "text": "How to handle Confirm access and captcha?",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_ISSUE",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "promo_blankslate_is_not_empty",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/pull/1",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false,
+        "blankslate": true,
+        "blankslate_text": "Try the Overview page"
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_PULL",
+      "result": "R_SUCCESS"
+    }
+  },
+  {
+    "name": "empty_blankslate",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/issues",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false,
+        "blankslate": true,
+        "blankslate_text": "No results matched your search"
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_ISSUE_LIST",
+      "result": "R_EMPTY"
+    }
+  },
+  {
+    "name": "load_error_blankslate",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/o/r/releases",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false,
+        "blankslate": true,
+        "blankslate_text": "Uh oh! There was an error while loading. Please reload this page."
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_RELEASES",
+      "result": "R_ERROR"
+    }
+  },
+  {
+    "name": "zero_search_results",
+    "probe": {
+      "probe_version": 1,
+      "auth": {
+        "ok": true,
+        "account": "bot",
+        "scopes": [
+          "repo"
+        ]
+      },
+      "http": {
+        "status": 200,
+        "error": null,
+        "scope_hint": null,
+        "retry_after": null
+      },
+      "rate": {
+        "core_remaining": 4999,
+        "search_remaining": 30
+      },
+      "page": {
+        "url": "https://github.com/search?q=zzzzz&type=issues",
+        "title": "",
+        "text": "",
+        "inputs": [],
+        "form_ready": false,
+        "empty": false,
+        "results_count": "0 results"
+      },
+      "repo": {
+        "permissions": {
+          "admin": false,
+          "push": true,
+          "pull": true
+        }
+      }
+    },
+    "expect": {
+      "session": "A_OK",
+      "page": "P_SEARCH",
+      "result": "R_EMPTY"
+    }
+  }
+]
