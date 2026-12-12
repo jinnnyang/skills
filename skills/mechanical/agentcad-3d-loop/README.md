@@ -4,10 +4,10 @@
 
 | Field | Value |
 |---|---|
-| Origin | Vendor 自 [jdilla1277/agentcad-skill](https://github.com/jdilla1277/agentcad-skill)（Apache-2.0，作者 James Dillard）；skill 清单基线 commit `f54e98a`（2026-11-27），release.json 标 CLI v0.8.2；CLI 源码仓库 [jdilla1277/agentcad](https://github.com/jdilla1277/agentcad) HEAD `2741783`（pyproject v0.8.3，Alpha） |
+| Origin | Vendor 自 [jdilla1277/agentcad-skill](https://github.com/jdilla1277/agentcad-skill)（Apache-2.0，作者 James Dillard）；skill 清单基线 commit `2b44ac5`（2026-12-06，2026-12-11 自 f54e98a 更新），release.json 标 CLI v0.8.5；CLI 源码仓库 [jdilla1277/agentcad](https://github.com/jdilla1277/agentcad) HEAD `90aa99d`（pyproject v0.8.5，Alpha，2026-12-11 自 2741783 更新） |
 | Ingested | 2026-11-30 |
 | Runtime source | D2 外置：`agentcad` CLI 本体经 PyPI `pip install agentcad` 外部安装，源码不入库、不入 `runtime/`。硬依赖含原生 OpenCascade 绑定（`build123d` 0.10.x + `cadquery-ocp` 7.8 + `ocp_gordon` <0.3）；Python 要求 >=3.10,<3.13（OCP 绑定不支持 3.13+）。可选 extras：`cadquery`（CasADi 原生栈）、`cloud`、`mcp`。技能目录仅 A 档清单文档 |
-| Local modifications | 技能改名 `agentcad` → `cad-agentcad`；frontmatter 剔除规范外字段 `compatibility`、`allowed-tools`、`version` 与 `metadata.openclaw`（OpenClaw 平台安装清单），补 `license` 与 `metadata.repository`/`upstream_skill`/`cli_repository`；SKILL.md 英文操作契约原样保留；未带入上游市场宣传 README 与 `release.json`（版本/摘要信息并入本 README 与规范现状表） 2026-12-11 按功能侧重二次改名 `cad-agentcad` → `agentcad-3d-loop`；|
+| Local modifications | 技能改名 `agentcad` → `cad-agentcad`；frontmatter 剔除规范外字段 `compatibility`、`allowed-tools`、`version` 与 `metadata.openclaw`（OpenClaw 平台安装清单），补 `license` 与 `metadata.repository`/`upstream_skill`/`cli_repository`；SKILL.md 英文操作契约原样保留；未带入上游市场宣传 README 与 `release.json`（版本/摘要信息并入本 README 与规范现状表） 2026-12-11 按功能侧重二次改名 `cad-agentcad` → `agentcad-3d-loop`； 2026-12-11 同步上游 2b44ac5：SKILL.md 正文按上游 v0.8.5 契约更新（--experimental-changes 受控修订流、丢失响应恢复语义、MCP Apps viewer 与 sketch regions），frontmatter upstream_version 同步 0.8.5；|
 
 ## 触发条件
 
