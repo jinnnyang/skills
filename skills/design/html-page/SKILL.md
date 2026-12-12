@@ -41,6 +41,7 @@ description: 专门设计、生成和修改可直接在浏览器中打开的 HTM
   - **原生 JS**：不用 React / Vue / JSX / Babel / 任何构建工具，不用 `type="module"`。状态管理用普通对象 + 重渲染函数。
   - **顶部导航栏吸顶**：页面顶部导航栏（`nav` / `header`）**不使用 `position: fixed` 布局**；需要吸顶时用 `position: sticky; top: 0`。
   - **容器内文字包裹**：`flex` / `grid` / `table` 类容器里的文字必须用 `<span>` 标签包起来。
+  - **禁止 Base64 内嵌**：图片、音视频等素材不得转成 Base64 内嵌进 HTML——体积翻倍且让单文件不可维护；统一放 `assets/` 用相对路径引用。
   - **静态资源引用**：
     - 图片、音视频等**由元素 `src` 或 CSS `url()` 加载**的素材，先下载到 `assets/`；生图搜图返回的 URL 会过期，不能直接写进 html，下载后按运行环境选引用方式：
       - **本地电脑**：用相对路径，如 `<img src="assets/hero.png">`，不写绝对路径。省掉上传这一步，交付更快。

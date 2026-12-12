@@ -136,6 +136,15 @@ substitutes have different widths — so preview overflow can lie both ways.
 - Vary layouts across slides; don't style one slide and leave the rest
   plain; check contrast for text AND icons.
 
+## Style guides (for content-heavy decks)
+
+When the deck's genre calls for a specific register, read the matching style
+guide before writing content: `references/style/government-and-party.md`
+(党政机关/国企汇报 — structure, red-header conventions, 数字规范) or
+`references/style/business-deck.md` (narrative arc, exec summary, data
+storytelling). Vendored from Doubao's ppt skill; genre-independent of the
+tooling below.
+
 ## QA — required before delivering
 
 Your first render usually has real issues. Find, fix, re-render only the
