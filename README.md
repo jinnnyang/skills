@@ -57,6 +57,8 @@ skills/
 │   │   ├── llm-wiki-admin/          # LLM Wiki 维护与查询（自研：自包含；队列/重试/Review/页面/运维 + status/search/read/chat；Windows launcher）
 │   │   ├── wechat-ilink/            # 微信 iLink Bot 网关控制面（自研）
 │   │   └── pc-optimizer/            # 电脑清理与性能优化（vendor 自 Doubao，仅个人内部使用）
+│   ├── communication/
+│   │   └── agentmail/               # agent 自有托管邮箱（vendor 自 Hermes 可选技能, MIT）：收发/线程/OTP/webhook
 │   ├── creative/
 │   │   └── human-signal/            # 去 AI 味写作（vendor 自 Doubao 桌面端技能，仅个人内部使用）
 │   ├── design/

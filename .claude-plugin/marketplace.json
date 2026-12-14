@@ -25,6 +25,7 @@
         "skills/browser/qianwen-audioread-web-state",
         "skills/browser/qr-login-relay",
         "skills/browser/xhs-session-state-machine",
+        "skills/communication/agentmail",
         "skills/creative/human-signal",
         "skills/design/html-page",
         "skills/design/visualization",
