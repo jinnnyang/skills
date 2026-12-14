@@ -63,15 +63,26 @@ export async function downloadMissing(page, { root, ids, limit = 0, seedId = "" 
   if (!requested.length) return result;
 
   const seed = seedId || requested[0];
-  try {
-    await page.goto(`https://www.douyin.com/video/${seed}`, {
-      waitUntil: "domcontentloaded",
-      timeout: 60000,
-    });
-    await page.waitForSelector('[data-e2e="video-detail"]', { timeout: 25000 });
-  } catch (error) {
+  let seedError = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await page.goto(`https://www.douyin.com/video/${seed}`, {
+        waitUntil: "commit",
+        timeout: 90000,
+      });
+      await page.waitForSelector('[data-e2e="video-detail"]', { timeout: 45000 });
+      seedError = null;
+      break;
+    } catch (error) {
+      seedError = error;
+      if (attempt === 1) {
+        await sleep(2000);
+      }
+    }
+  }
+  if (seedError) {
     result.ok = false;
-    result.error = `seed video page failed: ${String(error)}`;
+    result.error = `seed video page failed after 2 attempts: ${String(seedError)}`;
     return result;
   }
 

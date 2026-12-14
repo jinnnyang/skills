@@ -301,6 +301,8 @@ await page.waitForFunction(() => document.body.innerText.includes("导出成功"
   undefined, { timeout: 60000, polling: 500 });
 ```
 
+> 实测 2026-12-14：同一浮层勾选 `原文 + 导读 + 脑图` 后点一次导出，实际只落盘 `原文.md` 和 `导读.md`；`脑图` 需要重新打开浮层、只勾 `脑图`、再导出一次。下载文件在点击后 5–15 秒才出现，先等再判断失败。
+
 导出完成后，把三个 md 移进技能目录，作为自包含结果缓存：
 
 ```python

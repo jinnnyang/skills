@@ -344,6 +344,12 @@ def batched_ids(root: Path) -> set[str]:
     return ids
 
 
+def transcript_match(row: dict, position: int, out_dir: Path) -> Path | None:
+    index = int(row.get("index") or position)
+    matches = sorted(out_dir.glob(f"{index:03d}_*.md"))
+    return matches[0] if matches else None
+
+
 def cmd_transcribe(args) -> int:
     root = Path(args.root).expanduser()
     if args.action == "prepare":
@@ -417,10 +423,10 @@ def cmd_transcribe(args) -> int:
             aweme_id = row.get("aweme_id")
             if not aweme_id:
                 continue
-            # split_transcript names files NNN_<stem>.md, in mapping order.
-            matches = sorted(out_dir.glob(f"{i:03d}_*.md"))
-            if matches:
-                by_id[aweme_id] = matches[0]
+            # split_transcript names files by mapping index: NNN_<stem>.md.
+            match = transcript_match(row, i, out_dir)
+            if match:
+                by_id[aweme_id] = match
         manifest = load_json(root / "manifest.json") or {"items": {}}
         for aweme_id, path in by_id.items():
             if aweme_id in manifest["items"]:
@@ -483,6 +489,8 @@ def cmd_wiki(args) -> int:
                 continue
             if row["phase"] not in ("MEDIA", "TEXT", "RAW", "QUEUED"):
                 continue
+            if getattr(args, "transcribed_only", False) and row["phase"] != "TEXT" and not row.get("transcript"):
+                continue
             target = raw_dir / f"video-{row['id']}.md"
             if not target.exists():
                 elsewhere = sorted(sources_root.rglob(f"video-{row['id']}.md"))
@@ -491,6 +499,10 @@ def cmd_wiki(args) -> int:
                     row["wiki_project"] = args.project
                     continue
             desc = (row.get("desc") or "").strip()
+            transcript = ""
+            transcript_path = row.get("transcript")
+            if transcript_path and Path(transcript_path).is_file():
+                transcript = Path(transcript_path).read_text(encoding="utf-8").strip()
             body = (
                 f"# {desc or row['id']}\n\n"
                 f"- 类型：视频\n"
@@ -499,6 +511,8 @@ def cmd_wiki(args) -> int:
                 f"- 来源：{source.get('kind','')} / {source.get('name','')}\n\n"
                 f"## 简介\n\n{desc}\n"
             )
+            if transcript:
+                body += f"\n## 转写\n\n{transcript}\n"
             if target.exists():
                 if target.read_text(encoding="utf-8") == body:
                     skipped += 1
@@ -578,6 +592,7 @@ def main() -> int:
     p.add_argument("--root", required=True)
     p.add_argument("--project", default="")
     p.add_argument("--subdir", default="", help="directory under raw/sources, e.g. 钟灏论道")
+    p.add_argument("--transcribed-only", action="store_true", help="import only items with a transcript")
     p.set_defaults(func=cmd_wiki)
 
     args = parser.parse_args()

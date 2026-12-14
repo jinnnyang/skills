@@ -83,19 +83,28 @@ def test_wiki_import_skips_identical_and_updates_changed():
         (proj / "raw" / "sources" / "sub").mkdir(parents=True)
         root = Path(d) / "root"
         root.mkdir()
+        transcript = Path(d) / "tr.md"
+        transcript.write_text("转写正文\n")
         (root / "manifest.json").write_text(json.dumps({
-            "items": {"1": {"id": "1", "type": "video", "url": "u", "desc": "d", "phase": "MEDIA"}}
+            "items": {
+                "1": {"id": "1", "type": "video", "url": "u", "desc": "d", "phase": "MEDIA",
+                      "transcript": str(transcript)},
+                "2": {"id": "2", "type": "video", "url": "u2", "desc": "d2", "phase": "MEDIA"},
+            }
         }))
         (root / "source.json").write_text(json.dumps({"name": "n", "kind": "creator"}))
         old_root, old_run = w.WIKI_ROOT, w.run
         w.WIKI_ROOT = wiki
         w.run = lambda *a, **k: subprocess.CompletedProcess(a, 0, "", "")
         try:
-            ns = types.SimpleNamespace(action="import", root=str(root), project="p", subdir="sub")
+            ns = types.SimpleNamespace(action="import", root=str(root), project="p", subdir="sub",
+                                       transcribed_only=True)
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 w.cmd_wiki(ns)
             assert json.loads(buf.getvalue())["written"] == 1
+            assert "## 转写" in (proj / "raw" / "sources" / "sub" / "video-1.md").read_text()
+            assert not (proj / "raw" / "sources" / "sub" / "video-2.md").exists()
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 w.cmd_wiki(ns)
@@ -177,6 +186,14 @@ def test_manifest_sees_existing_wiki_raw():
             assert m2["items"]["1"]["phase"] == "QUEUED"
         finally:
             w.WIKI_ROOT = old_root
+
+
+def test_transcript_match_uses_mapping_index():
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d)
+        (out / "018_761145.md").write_text("x")
+        assert w.transcript_match({"index": 18, "aweme_id": "761145"}, 1, out).name == "018_761145.md"
+        assert w.transcript_match({"aweme_id": "761145"}, 2, out) is None
 
 
 if __name__ == "__main__":

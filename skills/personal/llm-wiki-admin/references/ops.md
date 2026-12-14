@@ -15,6 +15,15 @@ The container also runs `llm-wiki-proxy` (OpenCode Go proxy) and publishes:
 - `19827` — clip server
 - `127.0.0.1:6080` — noVNC (host loopback)
 
+## Outbound LLM connectivity
+
+If ingest fails with `LLM request failed after 3 retries: error sending request for url (https://aptapi.dev/...)`, the container cannot reach the LLM endpoint. The container does not inherit the host system proxy.
+
+- Check from inside: `docker compose exec llm-wiki curl -sS -o /dev/null -w '%{http_code}' https://aptapi.dev/v1/models`; `000` means no route, `401` means reachable.
+- Fix: inject `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` into the `llm-wiki` service, and enable the same address in `app-state.json` `proxyConfig`.
+- Use an IP, not a single-label hostname (e.g. `http://100.96.1.198:7897`), then `docker compose up -d`.
+- The current project is `WIKI_PROJECT` in `.env`; the entrypoint rewrites `lastProject` on every start. Edit `.env` and restart to switch projects.
+
 ## Health
 
 ```bash
