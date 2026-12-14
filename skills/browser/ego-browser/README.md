@@ -3,7 +3,7 @@
 ## 来源
 
 - 上游：https://github.com/citrolabs/ego-lite（MIT）
-- 版本：SKILL.md metadata v2.2.1；vendor 于 2026-12-04，取自本机 ego lite 应用管理的 `~/.local/share/ego/ego-skills`
+- 版本：SKILL.md metadata v2.3.0；vendor 于 2026-12-04，取自本机 ego lite 应用管理的 `~/.local/share/ego/ego-skills`；2026-12-14 追到上游 `citrolabs/ego-lite` @ `aa6659c`
 - 这是实体副本；升级步骤见上级目录 [DESCRIPTION.md](../DESCRIPTION.md) 与 [VENDORED.md](VENDORED.md)
 
 ## 触发

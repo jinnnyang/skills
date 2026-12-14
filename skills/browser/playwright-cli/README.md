@@ -4,9 +4,9 @@ Automate browser interactions, test web pages and work with Playwright tests.
 
 | Field | Value |
 |---|---|
-| Origin | Vendored from [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（`skills/browser/playwright-cli`，`main` @ `fe74b7f`） |
+| Origin | Vendored from [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（`skills/browser/playwright-cli`，`main` @ `9d4d8e9`，v0.1.26，2026-12-10） |
 | Author / License | Microsoft / Apache-2.0（上游仓库许可） |
-| Installed copy | `~/.agents/skills/browser/playwright-cli`（skills CLI 锁文件记录，2026-09-07 更新） |
+| Installed copy | `~/.agents/skills/browser/playwright-cli`（skills CLI 锁文件记录；2026-12-14 追到 upstream main） |
 | Local modifications | 无 |
 
 ## 触发条件
