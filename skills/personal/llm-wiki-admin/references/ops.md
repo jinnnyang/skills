@@ -24,6 +24,29 @@ If ingest fails with `LLM request failed after 3 retries: error sending request 
 - Use an IP, not a single-label hostname (e.g. `http://100.96.1.198:7897`), then `docker compose up -d`.
 - The current project is `WIKI_PROJECT` in `.env`; the entrypoint rewrites `lastProject` on every start. Edit `.env` and restart to switch projects.
 
+## Stalled ingest: resume checkpoint never confirms
+
+Symptom: one queue task keeps failing with `Generation resume returned no complete wiki file and did not confirm completion.` even after `retryCount` 3–5; other tasks finish, and `wiki/sources` already contains the page.
+
+Cause: the app wrote `.llm-wiki/ingest-generation/<slug>-<fingerprint>.json` with `completedPaths`, but on resume the model did not return exactly `---RESUME COMPLETE---`. The generated files exist; the task cannot clear.
+
+Check before repairing:
+
+- Open the checkpoint and confirm every `completedPaths` entry exists under the project root.
+- Confirm `sha256(raw source)` equals the hash you would write to `ingest-cache.json`.
+
+Repair only when all checkpoint paths exist:
+
+1. `docker compose stop llm-wiki`
+2. Back up `.llm-wiki/ingest-queue.json`, `ingest-cache.json`, and the checkpoint.
+3. Remove the failed task from `ingest-queue.json`.
+4. Add an `ingest-cache.json` entry keyed by the source path: `{hash: sha256(raw), timestamp: <ms>, filesWritten: <checkpoint paths + wiki/index.md + wiki/overview.md>}`.
+5. Delete the checkpoint.
+6. `docker compose start llm-wiki`
+7. Run `wiki verify`; embed the source page if its vectors are missing.
+
+Do not retry blindly: each retry re-enters the same resume branch and fails the same way.
+
 ## Health
 
 ```bash
