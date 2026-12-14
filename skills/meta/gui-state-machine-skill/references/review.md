@@ -11,7 +11,7 @@ Checks:
 - No contradictory instructions between `SKILL.md` and references.
 - Every script path exists; every snippet uses real API signatures.
 - Assertions are not optional when they are described as gates.
-- Tests cover each state and each known bug. (This template ships a smoke test; every generated skill must add site/app-specific tests.)
+- Tests cover each state and each known bug. The generated skill must add site/app-specific tests; this skill ships no runnable test.
 - Frontmatter, name, and directory are valid.
 - Screenshot timing is specified: mandatory before/after writes, on unknown/contradiction, and on handoff; not in routine loops.
 - The skill says which artifact comes first: screenshot for visually dense pages, snapshot/probe for text, forms, counts, and IDs.

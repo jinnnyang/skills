@@ -126,7 +126,7 @@ A state-machine skill should survive a new site, browser tool, native app, machi
 
 | Dimension | Keep it portable by | Check |
 |---|---|---|
-| Site | selectors only in `probe.js`; text/URL patterns only in `classify.py`'s `SITE CONFIG`; no regex in two places | a new site edits those two blocks, nothing else |
+| Site | selectors only in the generated skill's probe; text/URL patterns only in its classifier config; no regex in two places | a new site edits those two blocks, nothing else |
 | Browser tool | policy in `SKILL.md`, adapter calls in the probe/recipes; document the contract | swapping ego-browser for Playwright changes only the adapter |
 | Native app | OS adapter: AX/UIA/AT-SPI, window capture, OCR/template, permissions; policy stays in the classifier | a new app edits the adapter and signals, not the state policy |
 | Machine / OS | `Path`, `tempfile`, no absolute home paths, no POSIX-only shell in recipes | runs on macOS, Linux, Windows |
@@ -217,7 +217,7 @@ A skill that stores items ships `data/schema.md` and a snapshot diff; without th
 
 Seed `references/known-issues.md` with four headings even if empty: interface limits (caps, truncation markers), transport (hangs, network changes), environment (OS/tool-specific behavior), and corrections to earlier claims.
 
-This template itself ships `references/state-model.md`, `references/recipes.md`, `references/review.md`, `references/portability.md`, `references/native-gui.md`, and `assets/templates/` including a smoke test. A generated skill must add its own site or app tests.
+This template itself ships `references/state-model.md`, `references/recipes.md`, `references/review.md`, `references/portability.md`, `references/native-gui.md`, and optional files under `assets/templates/`. A generated skill must add its own site or app tests.
 
 For a native app, use the same tree with `references/native-gui.md` and a platform adapter. Do not ship a browser probe. The adapter is implementation; the state table and gates are the skill.
 
@@ -241,6 +241,17 @@ For a native app, use the same tree with `references/native-gui.md` and a platfo
 - Do not let a reviewer rewrite the whole skill. Each round verifies the previous findings.
 - Keep a corrections log when an API claim changes.
 
+## Boundary with production skills
+
+This skill defines how to build a state machine; it is not a runtime, a parent module, or a source of production code. The production skills are the truth about a specific site or app.
+
+1. **One-way dependency.** This skill may read production skills as examples. A production skill must not import, source, symlink, or subprocess-call anything under this skill's `assets/` or `references/`.
+2. **The output is documentation.** This skill produces `SKILL.md`, references, and empty templates. The generated skill owns its `scripts/` and adapter code; that code is written for the target, not copied from a template.
+3. **Templates are non-normative.** Every file under `assets/templates/` is an optional example. When a generated skill differs, the generated skill wins and records why in its own known-issues; do not edit the template to match.
+4. **No version coupling.** Do not pin production file names, function signatures, or state names here. Describe patterns ("the probe returns facts"), not `some_skill.py:42`.
+5. **Truth ownership.** Behavior truth lives in the production skill (it ran). Checklist truth lives here (`references/review.md`). If they conflict, fix the production skill first, then adjust the checklist; never weaken a check to fit one implementation.
+6. **Load independence.** Delete `assets/templates/` entirely and `SKILL.md` plus `references/` must still make sense. Use this as an acceptance check.
+
 ## Output format
 
 When delivering, report:
@@ -256,9 +267,7 @@ When delivering, report:
 
 ## Worked example
 
-The optional `xhs-session-state-machine` example (same skills root, if installed) is a full web instance of this pattern: ordered page states, a visible-notice probe, `note_container` to separate content from a full-page ban, a cross-process publish receipt, and regression tests. Read it as an example, not as a template to copy verbatim.
-
-The optional `ths-state-machine-intel-mac14` desktop example (same skills root, if installed) is a native case study: empty AX tree, window screenshots plus OCR/template, foreground writes with a preview/confirmation gate, stable order ID, and a begin/park lifecycle. Read it for the thinking, not as a recipe.
+See `references/implementations.md` for three production examples and what each demonstrates. Keep the example index there; do not duplicate it here.
 
 ## References
 
@@ -267,11 +276,11 @@ The optional `ths-state-machine-intel-mac14` desktop example (same skills root, 
 - `references/review.md` — dual review protocol, checklists, exit criteria
 - `references/portability.md` — site, browser/native adapter, machine, project, model, and language portability
 - `references/native-gui.md` — native desktop thinking: capability ladder, signals, actions, lifecycle, permissions, safety
+- `references/implementations.md` — production examples: what each demonstrates, what not to copy
 - `assets/templates/capability-matrix.md` — capability questions before states, including data fidelity
 - `assets/templates/state-table.md` — blank state table, with transport rows
 - `assets/templates/schema.md` — record fields, provenance, completeness, diff key
 - `assets/templates/input-template.md` — accepted inputs, resolver, failure states
 - `assets/templates/known-issues.md` — seeded issue log (interface limits, transport, environment, corrections)
-- `assets/templates/classify.py` — classifier skeleton
-- `assets/templates/test_classify.py` — smoke test for the web template
-- `assets/templates/probe.js` — browser probe skeleton
+- `assets/templates/classify.py` — optional classifier shape (not runnable)
+- `assets/templates/probe.js` — optional probe shape (not runnable)

@@ -1,87 +1,56 @@
-// Copy into an ego nodejs script. Requires Node >= 18 with top-level await.
-// `page` is the ego page handle. The callback runs in the page.
-// This adapter collects raw facts only. Text/URL classification lives in classify.py.
-// On a failed navigation, the adapter sets `window.__navError` (browser error code)
-// before re-evaluating, so the classifier can return S_TRANSPORT instead of S_LOAD_ERROR.
-const d = await page.evaluate(() => {
-  // ===== SITE CONFIG: selectors only. No text or URL patterns here. =====
-  const SITE = {
-    cardLinks: 'a[href*="/detail/"], a[href*="/item/"], a[href*="/note/"]',
-    home: '[class*="feed"], [class*="home"]',
-    loginButtons: 'button, a',
-    writeForm: '[contenteditable="true"], input[type=file]',
-    detail: '#detailContainer, .detail-content, [class*="detail-content"]',
-    captcha: '#captcha, iframe[src*="captcha"]',
-    image: 'form img, [class*="upload"] img, [class*="image"] img',
-    uploadRegion: '[class*="upload"]',
-    titleInput: 'input[placeholder*="标题"]',
-    bodyEditor: '[contenteditable="true"]',
-    errorNodes: '[class*="error"], [class*="warn"]'
-  };
-  // =====================================================================
+// Optional example, not runnable as-is. NOT normative.
+// Copy the shape: a probe returns facts, never decisions. Replace YOUR_*
+// selectors and define the schema in the generated skill.
+//
+// Requires an adapter that provides `page.evaluate(fn)` and top-level await.
+// Set `window.__navError` before re-evaluating a failed navigation so the
+// classifier can distinguish transport failure from an empty page.
 
+const facts = await page.evaluate(() => {
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  const notices = [...document.querySelectorAll('[role="alert"],[class*="toast"],[class*="notice"]')]
+  const text = (sel) => {
+    const el = document.querySelector(sel);
+    return el ? (el.innerText || "").trim() : "";
+  };
+  const texts = (sel) => [...document.querySelectorAll(sel)]
     .filter(visible)
-    .map(e => (e.innerText || '').trim())
-    .filter(Boolean)
-    .join(' | ');
-
-  const cardLinks = [...document.querySelectorAll(SITE.cardLinks)]
-    .map(a => a.href)
+    .map((el) => (el.innerText || "").trim())
     .filter(Boolean);
-
-  const loginLabels = [...document.querySelectorAll(SITE.loginButtons)]
-    .filter(visible)
-    .map(e => (e.innerText || '').trim())
-    .filter(t => t && t.length <= 20);
-
-  const imageIds = [...document.querySelectorAll(SITE.image)]
-    .filter(visible)
-    .map(img => img.src || img.getAttribute('data-src'))
-    .filter(Boolean);
-
-  const titleEl = document.querySelector(SITE.titleInput);
-  const editors = [...document.querySelectorAll(SITE.bodyEditor)]
-    .filter(e => !e.closest('input') && (e.innerText || '').trim());
-  const body = editors.length ? editors[editors.length - 1].innerText.trim() : '';
-  const buttons = [...document.querySelectorAll('button')]
-    .filter(b => visible(b));
-  const btn = buttons[buttons.length - 1];
-  const rect = btn ? btn.getBoundingClientRect() : null;
-  const uploadEl = document.querySelector(SITE.uploadRegion);
 
   return {
     probe_version: 1,
     url: location.href,
-    online: navigator.onLine,
-    load_error: window.__navError || '',
     page_url: location.href,
-    cards: new Set(cardLinks).size,
-    card_links: cardLinks,
-    home: !!document.querySelector(SITE.home),
-    login_labels: [...new Set(loginLabels)],
-    write_form: !!document.querySelector(SITE.writeForm),
-    note_container: !!document.querySelector(SITE.detail),
-    captcha: [...document.querySelectorAll(SITE.captcha)].some(visible),
-    image_ids: imageIds,
-    images: imageIds.length,
-    notice: notices,
-    upload_text: uploadEl ? (uploadEl.innerText || '').trim() : '',
-    title: titleEl ? titleEl.value.trim() : '',
-    body,
-    publish_enabled: !!btn
-      && !btn.disabled
-      && btn.getAttribute('aria-disabled') !== 'true'
-      && !/disabled/.test(btn.className || '')
-      && getComputedStyle(btn).pointerEvents !== 'none',
-    publish_visible: !!rect && rect.width > 0 && rect.height > 0,
-    button_text: btn ? btn.textContent.trim() : '',
-    errors: [...document.querySelectorAll(SITE.errorNodes)]
-      .map(e => (e.innerText || '').trim()).filter(Boolean)
+    online: navigator.onLine,
+    load_error: window.__navError || "",
+
+    // Replace each YOUR_* selector with the target's own.
+    cards: document.querySelectorAll("YOUR_CARD_SELECTOR").length,
+    card_links: [...document.querySelectorAll("YOUR_CARD_LINK_SELECTOR")]
+      .map((a) => a.href).filter(Boolean),
+    home: Boolean(document.querySelector("YOUR_HOME_SELECTOR")),
+    login_labels: texts("YOUR_LOGIN_SELECTOR"),
+    write_form: Boolean(document.querySelector("YOUR_WRITE_FORM_SELECTOR")),
+    note_container: Boolean(document.querySelector("YOUR_DETAIL_SELECTOR")),
+    captcha: Boolean(document.querySelector("YOUR_CAPTCHA_SELECTOR")),
+
+    // Publish facts: literal values, not inferred booleans.
+    title: text("YOUR_TITLE_SELECTOR"),
+    body: text("YOUR_BODY_SELECTOR"),
+    image_ids: [...document.querySelectorAll("YOUR_IMAGE_SELECTOR")]
+      .map((img) => img.src || img.getAttribute("data-src")).filter(Boolean),
+    images: document.querySelectorAll("YOUR_IMAGE_SELECTOR").length,
+    upload_text: text("YOUR_UPLOAD_SELECTOR"),
+    publish_enabled: false,   // replace with a real button-state read
+    publish_visible: false,   // replace with a real visibility read
+    button_text: "",          // replace with the button's exact label
+
+    notice: texts("YOUR_NOTICE_SELECTOR").join(" | "),
+    errors: texts("YOUR_ERROR_SELECTOR"),
   };
 });
-console.log(JSON.stringify(d));
+
+console.log(JSON.stringify(facts));

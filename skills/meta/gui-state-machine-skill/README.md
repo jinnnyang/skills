@@ -4,7 +4,7 @@
 
 ## 来源
 
-本机自研（2026-12-08），从 `xhs-session-state-machine`、`opencode-console-web-state-machine` 等站点状态机的实践中提炼；无上游仓库。原目录：`~/.prime/agent/skills/gui-state-machine-skill`。
+本机自研（2026-12-08），从 `douyin-web-state-machine`、`qianwen-audioread-web-state`、`ths-state-machine-intel-mac14` 等在产状态机技能中提炼；早期版本也参考过 `xhs-session-state-machine`、`opencode-console-web-state-machine`。无上游仓库。原目录：`~/.prime/agent/skills/gui-state-machine-skill`。
 
 ## 触发
 
@@ -19,7 +19,8 @@ references/recipes.md
 references/review.md
 references/portability.md
 references/native-gui.md # 原生桌面：能力阶梯、信号、动作、生命周期、权限、安全
-assets/templates/       # 技能骨架模板（状态表、能力矩阵、输入模板、known-issues）
+references/implementations.md # 在产实例索引：示范什么、别学什么
+assets/templates/       # 可选形状示例（状态表、能力矩阵、输入模板、known-issues、classify/probe 骨架）
 ```
 
 ## 适用

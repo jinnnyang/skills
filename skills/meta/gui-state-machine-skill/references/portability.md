@@ -17,7 +17,7 @@ State names describe a condition, not a site: `S_DETAIL`, `S_WRITE_READY`, `S_PA
 
 ## Probe schema
 
-`probe.js` prints one JSON object. Base keys (always required):
+The probe prints one JSON object. This is an example shape, not a required 23-key interface: define the schema in your generated skill, in one place. A practical minimum:
 
 ```text
 probe_version, url, page_url, online, load_error,
@@ -29,7 +29,7 @@ button_text, errors
 
 Publish keys (required when `write_form` is true): `page_url`, `title`, `body`, `image_ids`, `images`, `upload_text`, `publish_enabled`, `publish_visible`, `button_text`, `errors`.
 
-`online` is `navigator.onLine`; `load_error` is the browser-reported navigation error code (`ERR_NETWORK_CHANGED`, `ERR_NAME_NOT_RESOLVED`, ...), set by the adapter. Both feed the transport branch. `validate_probe(dom, require_publish=...)` checks the sets. `classify()` calls it when `probe_version == 1`; `publish_ready()` calls it with `require_publish=True`. A missing key is a fail-closed error, not a default.
+`online` is `navigator.onLine`; `load_error` is the browser-reported navigation error code (`ERR_NETWORK_CHANGED`, `ERR_NAME_NOT_RESOLVED`, ...), set by the adapter. Both feed the transport branch. The generated skill validates its own schema; a missing key is a fail-closed error, not a default.
 
 ## 2. Browser tool
 
@@ -53,7 +53,9 @@ Recipes use `page.*` as shorthand for this adapter. If the tool changes, reimple
 
 Snapshot format is part of the contract: refs, line semantics, and whether hidden nodes appear. If the format changes, either normalize it in the adapter or mark the affected regexes as tool-specific.
 
-### Web contract example
+### Example signatures (optional)
+
+Use these only as a shape. The generated skill owns its own names and signatures.
 
 ```python
 classify(snapshot, url, *, dom=None, prior_state=None, notice_text="",
@@ -139,7 +141,7 @@ The capability ladder decides which rows exist. The policy (states, precedence, 
 4. Replace the `probe.js` selectors and the `classify.py` text/URL patterns.
 5. Grep for the old site's domains, selectors, confirmation words, and notice text.
 6. Compare probe keys with `publish_ready()` and `validate_probe()`; no missing or extra required keys.
-7. Run `python3 assets/templates/test_classify.py` for the template, then the generated skill's tests; add fixtures for the new states.
+7. Run the generated skill's tests; add fixtures for the new states. Do not treat a template as a test target.
 8. Re-run one read-only path and one handoff path before any write.
 9. Delete `__pycache__` and any machine-specific artifacts.
 10. Record Python/Node versions and the date each selector/API was verified.

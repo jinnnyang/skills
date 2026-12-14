@@ -205,9 +205,9 @@ If a screenshot and a snapshot disagree: pixels win for layout, overlays, and wh
 
 ## Browser probe
 
-Use `assets/templates/probe.js` as the single owner. It returns facts, not decisions. The probe schema lives in `references/portability.md` §1; do not copy it here.
+In the generated skill, create one probe as the single owner of selectors. It returns facts, not decisions. The probe schema belongs in that skill; `assets/templates/probe.js` is only an optional shape example.
 
-Then `classify(snapshot, d.url, dom=d)`. Do not keep a second copy of the selectors in this file; edit the template instead.
+Then `classify(snapshot, d.url, dom=d)`. Do not keep a second copy of the selectors in recipes; edit the generated skill's probe instead.
 
 ## API verification
 
