@@ -48,7 +48,7 @@ skills/
 │   ├── desktop/
 │   │   └── ths-state-machine-intel-mac14/   # 同花顺 macOS 桌面状态机（自研，Intel Mac/macOS 14）
 │   ├── gitnexus/
-│   │   └── ...                      # GitNexus 代码知识图谱 7 件套（bundled 自 npm gitnexus 1.6.6, 仅供个人内部使用）
+│   │   └── ...                      # GitNexus 代码知识图谱 12 件套（bundled 自 npm gitnexus 1.6.12, 仅供个人内部使用）
 │   ├── personal/
 │   │   ├── fireflyiii-account/      # 记账判断层（自研）：会计知识路由 + 借贷平衡核验
 │   │   ├── fireflyiii-admin/        # Firefly III 操作（自研）：账户/交易/预算/报表/导入导出
@@ -97,6 +97,7 @@ skills/
 - `personal/*`：fireflyiii 系、wechat-ilink、anytype-wiki 为自研（前两者 2026-11-28、anytype-wiki 2026-12-08 从 `~/.prime/agent/skills` 收编；安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。
+- `gitnexus/*`：2026-12-14 从 npm `gitnexus` 1.6.6 追到 1.6.12。原有 6 个技能更新，`gitnexus-pr-review` 上游移除，新增 `gitnexus-lfg`、`gitnexus-plan`、`gitnexus-work`、`gitnexus-review`、`gitnexus-pdg-query`、`gitnexus-taint-analysis`；子目录 references/ci-personas/scripts 一并带入。
 - `browser/*`、`gitnexus/*`、`subagents/codexhost-delegation`、`github/github-issue-to-pr`、`engineering/` 新增 5 个 mattpocock misc：2026-11-28 从本机 agent 安装目录（`~/.agents/skills`）收编，来源见各自 README。
 - `meta/skills-ecosystem`：自研。用 `npx skills` CLI（vercel-labs/skills, MIT）管理开放技能生态：发现（skills.sh + `find`）、安装（`add`、范围/symlink/锁文件）、`check`/`update`/`remove`/`use`，以及 `npx skills add jinnnyang/skills` 从本仓库直装（已实测）。
 - `meta/skill-creator`：源自 anthropics/skills（Apache-2.0），含 agents/、scripts/、eval-viewer/ 全管线。
