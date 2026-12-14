@@ -26,7 +26,7 @@ Agent 持续整理一个知识库：资料只读，Wiki 由 Agent 独占写入�
 - 本文用 `<SKILL DIR>` 表示**包含 SKILL.md 的目录**。`references/...`、`raw/`、`anytype_wiki.json` 都相对它解析；agent 自己解析这个占位符，不要把本机绝对路径写进技能。
 - Anytype Desktop **≥ 0.57.3** 在运行。旧版没有 `/v2/*` 端点，只会返回 404。
 - 本地 API 请求强制绕过系统代理（`trust_env=False`）；Clash 等代理开着也不会把 `127.0.0.1` 请求带偏。
-- 开工前先跑 `anytype-wiki doctor`。`desktop_reachable=false` 时：agent 可以尝试启动一次（macOS `open -a Anytype`；Windows `Start-Process Anytype`；Linux `anytype`），等 3–5 秒重跑 `doctor`；仍不可达就请用户启动，**不要循环重试**。直接调 API 时也会收到同样的「连不上 Anytype Desktop」提示。
+- 开工前先跑 `anytype-wiki doctor`。`desktop_reachable=false` 时：agent 可以尝试启动一次（macOS `open -a Anytype`；Windows `explorer.exe (Get-Command Anytype).Path`（不要用 `Start-Process`：从 agent 的 bash 里启动的进程会随命令结束被 Job Object 连带杀死）；Linux `anytype`），等 3–5 秒重跑 `doctor`；仍不可达就请用户启动，**不要循环重试**。直接调 API 时也会收到同样的「连不上 Anytype Desktop」提示。
 - 配置文件 `<SKILL DIR>/anytype_wiki.json`，含 `api_key`、`base_url`、`default_space_id`；可选 `raw_dir`（本地原文目录，默认 `<SKILL DIR>/raw`）。文件内容一律 ASCII。**含 API key，不要提交到版本库或分享技能目录。** 需要放别处时用环境变量 `ANYTYPE_WIKI_CONFIG` 指向。
 - 没有配置文件时，走配对流程：
   1. `Client.pair(app_name)` 返回 challenge。

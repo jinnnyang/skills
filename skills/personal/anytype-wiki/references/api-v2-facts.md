@@ -100,6 +100,13 @@ POST /v2/auth/api_keys    {"challenge_id","code"}    → 201 {api_key, grant}
 icon 必须 `{format:"emoji", emoji:"🧪"}`（只给 emoji 字段会 400）。
 
 
+## Mermaid 与代码块（2026-12-09 实测）
+
+- ` ```mermaid ` 围栏经 `markdown` 解析落成 **code 块**（`language:"mermaid"`），它只是代码，不渲染图。
+- 可预览的 Mermaid 块形状是 `{"type":"embed","processor":"mermaid","text":"<源码>"}`；文档 schema 的 embed/equation 分支列出 `processor ∈ latex|mermaid|chart|graphviz|...`。
+- 代码围栏（python/ts/bash…）会落成 code 块并保留 `language`；表格落成原生 `table` 块；`$$…$$` 行内公式不解析。
+- 本地 SVG 上传后是 `image` 对象，`{type:"image",object_id,style:"embed"}` 可内嵌。
+
 ## 迁移实战补充（2026-12-05 Notebooks 989 页迁移实测）
 
 - **markdown 解析器不认 `$$..$$`**：display math 落成纯文本段落。公式块正确形状：

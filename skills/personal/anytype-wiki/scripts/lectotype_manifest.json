@@ -1,0 +1,312 @@
+{
+ "01-Agent框架与协议\\a2a-protocol-调研笔记.md": {
+  "id": "bafyreifoedwxnwcd7paciwkow2cayppbrmyhtqs7pxnn2qwur7knnbidaa",
+  "title": "A2A（Agent2Agent Protocol）调研笔记",
+  "type": "research"
+ },
+ "02-Hermes生态\\Hermes-Desktop-UI-设计调研笔记.md": {
+  "id": "bafyreicutrl7lffcpetqtzrolpxzwb5zvue5c3ayy5fndwygacb2f5tmmq",
+  "title": "Hermes Agent Desktop 用户界面设计调研笔记",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-设计v2.1.md": {
+  "id": "bafyreigw6npsxn45zlkqxtdfkuwoqonx2sn4yf4fiqfgjug2lx2if5dtmy",
+  "title": "prime-agent memory 设计 v2.1 — 修订后的 refine / dream 语义",
+  "type": "research"
+ },
+ "06-办公与知识工具\\AI照片管理-调研笔记.md": {
+  "id": "bafyreif247mwrhvhbbkg6pk2ybhnycop52k6zmpunye7o4jochgct3hygu",
+  "title": "大模型辅助照片管理 · 调研笔记",
+  "type": "research"
+ },
+ "10-方法论与手册\\GitNexus-WSL-升级配置手册.md": {
+  "id": "bafyreih7leioapfdv7t7ggrsbiedrxunexrendlcni2jnrxyxpvm4eai7u",
+  "title": "GitNexus + WSL 升级配置手册",
+  "type": "manual"
+ },
+ "01-Agent框架与协议\\deepseek-harness-架构调研笔记.md": {
+  "id": "bafyreihptihcigbch62crv2nl2qzhnkhlsxn3ah2mvb7gg46qbektypesq",
+  "title": "deepseek-ai/deepseek-harness 架构调研笔记",
+  "type": "research"
+ },
+ "01-Agent框架与协议\\harness-anything-调研笔记.md": {
+  "id": "bafyreihiynsawjnvqxaazybffhuzyk6dty4fdwhbrc2pxq667bmu7ady5y",
+  "title": "yb2460/harness-anything 调研笔记",
+  "type": "research"
+ },
+ "01-Agent框架与协议\\pi-harness-与-codex-host-对比调研笔记.md": {
+  "id": "bafyreihl7ta4zuj6o7thbdxcttfwbfms5gx7atii24unkwj3xdaudsq53u",
+  "title": "pi-harness 与 codex-host 对比调研笔记",
+  "type": "research"
+ },
+ "01-Agent框架与协议\\prime-agent-调研笔记.md": {
+  "id": "bafyreicqbqhnvjdxmokxv67fjsefoyyzica2n5q4s2fptolxgtot5gaqvu",
+  "title": "PrimeIntellect-ai/prime-agent 调研笔记",
+  "type": "research"
+ },
+ "02-Hermes生态\\hermes-agent-与-oh-my-hermes-设计调研笔记.md": {
+  "id": "bafyreifkmj3dymijueoanzf7azdajsu2utqd65jvgjjw4rhjt77qctohle",
+  "title": "hermes-agent 与 oh-my-hermes 设计调研笔记",
+  "type": "research"
+ },
+ "02-Hermes生态\\hermes-agent-数据导出方案-20261004.md": {
+  "id": "bafyreib4padbbjem4zi3kalenhzk3qr6zsbuxxt2lbmizsittv5t7khonq",
+  "title": "Hermes Agent 有价值数据导出方案",
+  "type": "research"
+ },
+ "02-Hermes生态\\hermes-agent-知识传承方案-20261006.md": {
+  "id": "bafyreiadzmk4s2ehnlmvmuudkppe43wh4nhhqoxk6yl7j5ikogl66pcdy4",
+  "title": "Hermes Agent（Athena）知识传承方案",
+  "type": "research"
+ },
+ "02-Hermes生态\\hermes-agent-自动更新机制-调研笔记-20261008.md": {
+  "id": "bafyreibrmdgmy6ag5tn5j65s3mcunosb4ajz37nyjihhsybonso6ckjhji",
+  "title": "Hermes Agent 自动更新机制调研笔记（检查机制与 Desktop 分派）",
+  "type": "research"
+ },
+ "02-Hermes生态\\hermes-agent-自动更新机制-调研笔记.md": {
+  "id": "bafyreicy7wnzdh7jaj77wnv2tsmourktrjloxbjh6tidparmhoxl2p3oma",
+  "title": "hermes-agent 自动更新机制调研笔记（NousResearch/hermes-agent）",
+  "type": "research"
+ },
+ "02-Hermes生态\\Hermes-Desktop-启动与Profile记忆机制-实测笔记-20261007.md": {
+  "id": "bafyreiaugkglh3awsov22bkgyyv2fm3gm4sawva2zngii3fdsozqxenwo4",
+  "title": "Hermes Desktop 启动与 Profile 记忆机制 — 实测笔记",
+  "type": "research"
+ },
+ "02-Hermes生态\\Hermes-Desktop-贡献系统与布局机制-调研笔记.md": {
+  "id": "bafyreiezonsmdlncchjt4jxfcqqixnj3dnvqswp5p4r4bjbb5nmiuoxeru",
+  "title": "Hermes Desktop 贡献系统与布局机制调研笔记",
+  "type": "research"
+ },
+ "03-记忆系统\\hindsight-调研笔记.md": {
+  "id": "bafyreihek44ombwt3vnqu2eidzy3ky2vlwekrddjm5xcth5vi5l2yfkw7e",
+  "title": "Hindsight 调研笔记",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-issue92-评审.md": {
+  "id": "bafyreifcwhcqb75cidcym5can6y6mputdsxiut564rrq3rac3ve3ull3ya",
+  "title": "pa-memory 设计 · issue #92 独立评审",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-P0影子期报告-20261116.md": {
+  "id": "bafyreiaiwaieefs3okd54rayu5wa5ylkli5crb66qprnfbz6tbyyyvvifu",
+  "title": "prime-agent memory 系统 · P0 影子期报告（2026-11-16）",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-判定书-20261116.md": {
+  "id": "bafyreicwynbdklmlnbtlh45naajjwvle54adgf5gonswlmlnbxdl6ie7qu",
+  "title": "prime-agent memory 系统 · 一页判定书（2026-11-16）",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-基线测量-20261117.md": {
+  "id": "bafyreiens3uylpzmhqrdwef2escyt62zikummaktjojctshqb5ogy2dvku",
+  "title": "pa-memory 基线测量：digest 到底占多少 token",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-批1-测试迁移报告.md": {
+  "id": "bafyreibapc4rwpahoxk7e5m5ljouyosawbupqmjmvsjehgvqaozucdcl7i",
+  "title": "pa-memory 批 1：test_harness.py 测试迁移报告",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-演练1-衰减与健康度-20261116.md": {
+  "id": "bafyreibbsxn7agkwc3f3lxawau2xhzixkhpbrnsecjx7rggn5rrzedwxa4",
+  "title": "dream 离线演练报告（2026-11-16）",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-演练2-归纳质量-20261116.md": {
+  "id": "bafyreigiky2pfzawqqnswnynhxbp4zssx4r3lx4knjzajwdfaqgjr5jhzq",
+  "title": "dream 离线演练 · 第二轮：归纳质量（2026-11-16）",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-设计v1.md": {
+  "id": "bafyreiebnin6w7f6tro3jna3vdoon3ebvyfo6laelcnmftu3utfihnsz5q",
+  "title": "pa-memory 设计 v1 · 修订稿（取代 pa-memory-设计讨论.md 中有冲突的部分）",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-设计v2-评审-架构.md": {
+  "id": "bafyreiha2s2k37e577rjlxma72zjkghnhvq77wpnz43bz47bknpgxf5g6e",
+  "title": "pa-memory 设计 v2 — 架构可行性评审（范围：§6 自排节奏 + §8 代码映射）",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-设计v2-评审-风险.md": {
+  "id": "bafyreig5upnwaha2ung3eou57zjnhwlwhjuserkg6qlzaouaixxvisqaqm",
+  "title": "pa-memory 设计 v2 — 风险评审",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-设计v2.md": {
+  "id": "bafyreih3gtekzhrr3qi353auzuqgfiaorphiig3ebqlvsiyeabdh5naaka",
+  "title": "prime-agent memory 设计 v2 — refine 与 dream 的统一语义",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-设计讨论.md": {
+  "id": "bafyreicd5zvyfyje4ltnryvg26g53nqeip7l7dn34s3e5vyfsawchlyuam",
+  "title": "prime-agent 内置 memory 系统 —— 设计讨论稿",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-评审v2.1-合并包.md": {
+  "id": "bafyreibsvbt5uo4eumzee2ajlbyhidmmrep7q7vgugt527jxvwswfvysjy",
+  "title": "pa-memory v2.1 合并前评审包",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-评审v2.1-契约与迁移.md": {
+  "id": "bafyreigevrfeoggshpz5mnabv7yfq4b2vp5guxu3pul4dpwsy6fq45btpq",
+  "title": "pa-memory v2.1 评审：跨语言契约、向后兼容与数据迁移",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-评审v2.1-存储与不变量.md": {
+  "id": "bafyreieo3kjeakebhzbjn253pvrsek7wjgljp6vzuloestpqlo5m3eup5q",
+  "title": "pa-memory v2.1 评审：存储不变量与 Rust 核心逻辑",
+  "type": "research"
+ },
+ "03-记忆系统\\pa-memory-评审v2.1-默认行为与规范.md": {
+  "id": "bafyreiaj2xxuwlhbbyvzenk4arvvmoauw3vxmpu246ihrgs4ej2oozj64u",
+  "title": "评审：feat/harness-digest-coverage（记忆页化 + dream 整理）",
+  "type": "research"
+ },
+ "04-KeePass插件\\GlobalSearch-调研笔记.md": {
+  "id": "bafyreif7duqzyjuhcmv63c6bfhscm7rkxohebit3oyie66zbfl7emy5fqa",
+  "title": "GlobalSearch-调研笔记",
+  "type": "research"
+ },
+ "04-KeePass插件\\keepass-mcp-插件-设计方案.md": {
+  "id": "bafyreic2fnnbv4oioghzggratufbjb2itcwrfzv3ajy4bj44ziarjy6aye",
+  "title": "KeePass MCP 插件设计方案（探索阶段）",
+  "type": "research"
+ },
+ "04-KeePass插件\\keepass-镜像仓库调研笔记.md": {
+  "id": "bafyreicidmmpyhkb7egg4yym75vfe53rzqr272odkrzc4be3q3orga5c4q",
+  "title": "KeePass 与 kolod/keepass 镜像仓库调研笔记",
+  "type": "research"
+ },
+ "04-KeePass插件\\KPEntryTemplates-调研笔记.md": {
+  "id": "bafyreidqepjswtx7xiowjmrqmdmgxaugyhojvyqsf2nmjzwff5iwnghcbi",
+  "title": "KPEntryTemplates-调研笔记",
+  "type": "research"
+ },
+ "05-CAD与工程自动化\\AUTODESK-ALLOW-RULES-20261022.MD": {
+  "id": "bafyreia3vhmksxbshrb7is2ekovuvgaa5c4q37r2fidnrm7xhpq2hikzoi",
+  "title": "AutoCAD 2022 本机安装 — 联网屏蔽与操作记录（2026-10-22）",
+  "type": "manual"
+ },
+ "05-CAD与工程自动化\\CAD-Agent三项目交叉对比调研笔记.md": {
+  "id": "bafyreidmj3cnen25zr7iivulgupa3z64xc5dfumu52fpg652qx6j4zzdre",
+  "title": "CAD Agent 三项<u>目交叉对比调</u>研笔记",
+  "type": "research"
+ },
+ "05-CAD与工程自动化\\CAD-MCP-vs-text-to-cad-对比调研笔记.md": {
+  "id": "bafyreign3aluovgbzpq5c6blfnorjzvpofe66vcpst74dqzkhrxapyaliy",
+  "title": "CAD-MCP vs text-to-cad 对比调研笔记",
+  "type": "research"
+ },
+ "05-CAD与工程自动化\\CAD-MCP-调研笔记.md": {
+  "id": "bafyreich2un3u76ukisnn24uz5ikafsqwpenh6hmrgh7ywnqk76gurjjoe",
+  "title": "CAD-MCP 调研笔记（daobataotie/CAD-MCP）",
+  "type": "research"
+ },
+ "05-CAD与工程自动化\\CAD-MCP工具横评调研报告.md": {
+  "id": "bafyreidzdhjfdw5vui3nfzpcg62m2c4uzu6q74tnblppmykukydfmhkj4i",
+  "title": "CAD 自动化 MCP 工具横评调研报告",
+  "type": "research"
+ },
+ "05-CAD与工程自动化\\freecad-ai-调研笔记.md": {
+  "id": "bafyreierae63b6rfqsabfdksdwwzym47bhavip64pivtpny2ludd6x2kyq",
+  "title": "ghbalf/freecad-ai 调研笔记",
+  "type": "research"
+ },
+ "06-办公与知识工具\\anytype-mcp-调研与安装笔记.md": {
+  "id": "bafyreiaq5rui7bfpa6monmfswi66o3jou2hhfsd4vlc4gf46uisofxmv4a",
+  "title": "anytype-mcp 调研与安装笔记（2026-12-03）",
+  "type": "manual"
+ },
+ "06-办公与知识工具\\moirai-办公领域定制-技术可行性讨论.md": {
+  "id": "bafyreicpkomjtnmb4gcguctl2krsymurmlao4zcdqonr6dqgnyulmfnua4",
+  "title": "Moirai 办公领域定制 —— 技术可行性讨论记录",
+  "type": "research"
+ },
+ "06-办公与知识工具\\moirai-套件配置-可行性研究-20261007.md": {
+  "id": "bafyreihgui7fjt7z4qx6yuxpsulpaekqa4wk3trep6hquv5qnaikgrifrq",
+  "title": "Moirai 套件配置（Hermes Agent + Oh My Hermes + teamai-cli）可行性研究",
+  "type": "research"
+ },
+ "06-办公与知识工具\\teamai-cli-调研笔记.md": {
+  "id": "bafyreibkskptwdixglgmmndu2ceicnxbefigciareeeyywg66qenoaesgm",
+  "title": "teamai-cli 调研笔记",
+  "type": "research"
+ },
+ "06-办公与知识工具\\workbuddy-wiki-调研笔记.md": {
+  "id": "bafyreifwi4u55rjsh62jkadfarhs3k5j6qbnta67eok6spgiiejmmxyuje",
+  "title": "workbuddy-wiki 调研笔记",
+  "type": "research"
+ },
+ "07-模型与逆向调研\\bend-调研笔记.md": {
+  "id": "bafyreieftidt2vagnnpi54rzs2w46s5frbhvpusphmc7nxa5ix7cvzbj5u",
+  "title": "bend（bendlang/bend）真假核查与定位调研笔记",
+  "type": "research"
+ },
+ "07-模型与逆向调研\\cell-lct-调研笔记.md": {
+  "id": "bafyreiab2f5z6wad5i7z5he2jnx6wnx25lc2xw7cyoezehjpn45pm6ram4",
+  "title": "cell-lct 调研笔记",
+  "type": "research"
+ },
+ "07-模型与逆向调研\\doubao-desktop-API逆向与ACP接入调研.md": {
+  "id": "bafyreic3fg6vcm2usvtjwsu46uahmzuyped623jqxv3h5kp7xh6mmzeuae",
+  "title": "Doubao 桌面端 API 逆向与 ACP/A2A 接入可行性调研",
+  "type": "research"
+ },
+ "07-模型与逆向调研\\flashrefocus-调研笔记.md": {
+  "id": "bafyreigaxoqg2eb44wnsylrvtzgoecofkwlmbdjsjrzwt3xmkcahi66jsi",
+  "title": "FlashReFocus 调研笔记（ming053l/FlashReFocus）",
+  "type": "research"
+ },
+ "07-模型与逆向调研\\gpui-调研笔记.md": {
+  "id": "bafyreiggwsvpiyeeq3vrg7woljuxpw4hlbt3r7l3fyvsfyn6r7dsubz2y4",
+  "title": "GPUI 开发调研笔记",
+  "type": "research"
+ },
+ "07-模型与逆向调研\\rwkv-lm-调研笔记.md": {
+  "id": "bafyreidz5vjuwpqh4r2idfwf7sudbb22trz7mb2lads225fvnx5b2j5rb4",
+  "title": "BlinkDL/RWKV-LM 调研笔记",
+  "type": "research"
+ },
+ "08-技能与图表生产\\anthropics-skills-调研笔记.md": {
+  "id": "bafyreifgjueregifvdpssgcbcbouq4xql75ofat2s6hiwxpt7vuplz2x4e",
+  "title": "anthropics/skills 调研笔记",
+  "type": "research"
+ },
+ "08-技能与图表生产\\Computational-chemistry-skill-调研笔记.md": {
+  "id": "bafyreidueup2oygquvb3a4z4ad56w7ead23rhikcppwvn4uwvqsqhn5lve",
+  "title": "Computational-chemistry-skill 调研笔记",
+  "type": "research"
+ },
+ "08-技能与图表生产\\hermes-skills-guide.md": {
+  "id": "bafyreibvgl7s2rx4ny7zoavdnnmcsij3x4cpvayuhdh3ocgw23is2zgiom",
+  "title": "Hermes 技能清单速查（129 个）",
+  "type": "research"
+ },
+ "08-技能与图表生产\\mattpocock-skills-notes.md": {
+  "id": "bafyreifstjecgmrbb36n6j7musbxe23lyvjcd2zkcfeszc7fugoswlyncm",
+  "title": "mattpocock/skills 调研笔记",
+  "type": "research"
+ },
+ "08-技能与图表生产\\modelviz-skill-调研笔记.md": {
+  "id": "bafyreiatuqfrdfh5jryqq3j3h5pntd3pbghgmzwunxcndql4sz66xmchbq",
+  "title": "modelviz-skill 调研笔记",
+  "type": "research"
+ },
+ "08-技能与图表生产\\taste-skill-ui-ux-pro-max-调研笔记.md": {
+  "id": "bafyreieiflrmuylooz4nlbnzl2z3e3skcw67l65fsjyso3ekbdkzks3nxe",
+  "title": "Agent UI 品味两仓库调研笔记：taste-skill 与 ui-ux-pro-max-skill",
+  "type": "research"
+ },
+ "10-方法论与手册\\Windows-工具清单-实测笔记-20261203.md": {
+  "id": "bafyreia5x6sqoiugt23556j7mbjc52je6gu5q6xn6tw6lgvixwgxnh7t4m",
+  "title": "Windows 工具清单-实测笔记-20261203",
+  "type": "manual"
+ },
+ "10-方法论与手册\\测试体系可维护性设计指南.md": {
+  "id": "bafyreiel6vg5e55i74yrjgzlvoix5e6cmjtutz6thves55pgdeywxcdesu",
+  "title": "测试体系可维护性设计指南",
+  "type": "research"
+ }
+}

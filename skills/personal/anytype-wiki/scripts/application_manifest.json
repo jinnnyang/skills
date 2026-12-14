@@ -1,0 +1,87 @@
+{
+ "apps\\cadcraft\\CADCraft-选型调研笔记.md": {
+  "id": "bafyreihpuly4skaiz4om7zgwwccmu757w24nnltr2jchx33ibewulm5wcu",
+  "title": "CADCraft 与 OpenCADStudio 选型调研笔记",
+  "type": "research"
+ },
+ "apps\\cadcraft\\CADCraft-集成排障手册.md": {
+  "id": "bafyreibburyt7jmmc3swwt4t4mkw6kahige4sdicfqimbwvaxwrfwprbfa",
+  "title": "CADCraft 集成排障手册",
+  "type": "manual"
+ },
+ "apps\\codex\\Codex-Desktop-便携化-排障手册.md": {
+  "id": "bafyreieutneblq6zsi4eo7vtpzizwqbcf3u2ygazny236t72rec4o4qwnu",
+  "title": "Codex Desktop 便携化与模型供应商切换 排障手册",
+  "type": "manual"
+ },
+ "apps\\codex-host\\Codex-会话数据重置手册.md": {
+  "id": "bafyreiaplitnharhfvxfzgv3t5cktux7rn6wmdeenbat4bi4w5rwdzgjc4",
+  "title": "Codex 便携版 会话数据重置手册",
+  "type": "manual"
+ },
+ "apps\\codex-host\\CodexHost-Portable-排障手册.md": {
+  "id": "bafyreie34y3toagyyj7tdkrg7ycnpvsexblnwzbkguusq7hx6mnvw4lgwe",
+  "title": "CodexHost Portable 排障手册",
+  "type": "manual"
+ },
+ "apps\\codex-host\\Doubao-Harness-调研笔记.md": {
+  "id": "bafyreidy6leu6ytosfzedczwq35kgfof2g6nvaczpqc2p6k4iaska3ymea",
+  "title": "Doubao Harness 调研笔记",
+  "type": "research"
+ },
+ "apps\\immich\\Immich-选型文档.md": {
+  "id": "bafyreibmybkvssdtztbn6t3aj2webnqjivpdqcgelkzjr72w3rhjfqtv5i",
+  "title": "Immich 选型文档（自托管照片/视频管理）",
+  "type": "research"
+ },
+ "apps\\keeppass\\KeePass-MCP插件-调研笔记.md": {
+  "id": "bafyreicgxu2gf4lbjv3mrus3a4n3jzdgb47j7ncgyjagkn7errt5ezo6o4",
+  "title": "KeePass MCP 插件调研笔记",
+  "type": "research"
+ },
+ "apps\\photoprism\\PhotoPrism-调研笔记.md": {
+  "id": "bafyreihm57mbwpwfbkhz3trh6p6rhkygszic6smfl6uqssvv3weylarh4a",
+  "title": "PhotoPrism 调研笔记（选型侦察）",
+  "type": "research"
+ },
+ "apps\\pi\\Pi-Agent-Desktop-选型文档.md": {
+  "id": "bafyreiec4gpmnk5ixhd6yo72z23vsinh2zffmfzxcn6yajtjqjhpbv6ebi",
+  "title": "Pi Agent Desktop 选型文档",
+  "type": "research"
+ },
+ "apps\\termux\\Termux-调研笔记.md": {
+  "id": "bafyreibybfhqpsprk75ll5pd5w3khassebirz54ajwsduforkljc3htg4a",
+  "title": "Termux 调研笔记（Android 终端与 Linux 环境）",
+  "type": "research"
+ },
+ "CONTEXT.md": {
+  "id": "bafyreibkq555hokctpdicsoueky3jipttgwxlr2kl7mp5evslss7fe2xqi",
+  "title": "CONTEXT.md — 应用层选型与改造：领域语言",
+  "type": "research"
+ },
+ "docs\\adr\\ADR-001-CodexHost-Portable-整合方案.md": {
+  "id": "bafyreiaceefz2aczvzqh4wqkuedymijrvtt3dwlc5ttps76sqzffxyripq",
+  "title": "ADR-001：CodexHost Portable 整合方案",
+  "type": "research"
+ },
+ "docs\\adr\\ADR-002-codexhost-120s-闪退根因与enabledAgents顺序补丁.md": {
+  "id": "bafyreib5uy4l77n55z6urf3c4hdjwfrcwxlc2vopn34pjacjfahjxb633u",
+  "title": "ADR-002：codexhost 120s 闪退根因与 enabledAgents 顺序补丁",
+  "type": "research"
+ },
+ "docs\\adr\\ADR-003-Desktop数据收编-junction方案.md": {
+  "id": "bafyreibkqdwan3vanps6or5lgfs4pajmxoept5jpyallwbiaghtrtkgk74",
+  "title": "ADR-003：Desktop 数据收编——junction 收编 ~/.codex 与 %APPDATA%\\Codex",
+  "type": "research"
+ },
+ "docs\\adr\\ADR-004-模型供应商切换至aptapi.md": {
+  "id": "bafyreiba6w3zcphpxa53a6bhuklmydncln7uhyrs5gqys56wru4gjipl7q",
+  "title": "ADR-004：模型供应商切换至 aptapi（OmniRoute 自建聚合）",
+  "type": "research"
+ },
+ "docs\\adr\\ADR-005-CodexHost便携化收尾-数据重定向与junction和平铺.md": {
+  "id": "bafyreigl2xfgrl5iyk7zg4d6kst4a7o4rqoidhhxjju32ek27nz6zbbt5q",
+  "title": "ADR-005：CodexHost 便携化收尾——数据重定向 + 运行期 junction + 目录平铺与命名对齐",
+  "type": "research"
+ }
+}
