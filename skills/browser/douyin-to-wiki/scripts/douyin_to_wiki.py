@@ -350,6 +350,12 @@ def transcript_match(row: dict, position: int, out_dir: Path) -> Path | None:
     return matches[0] if matches else None
 
 
+def needs_transcription(row: dict) -> bool:
+    """Phase alone is not enough: a raw/queued row may still lack a transcript."""
+    return (row.get("type") == "video" and row.get("phase") != "TEXT"
+            and not row.get("transcript"))
+
+
 def cmd_transcribe(args) -> int:
     root = Path(args.root).expanduser()
     if args.action == "prepare":
@@ -363,7 +369,7 @@ def cmd_transcribe(args) -> int:
         already_batched = set() if args.rebatch else batched_ids(root)
         skipped_batched = []
         for row in manifest["items"].values():
-            if row["type"] != "video" or row["phase"] in ("TEXT", "RAW", "QUEUED"):
+            if not needs_transcription(row):
                 continue
             if row["id"] in already_batched:
                 skipped_batched.append(row["id"])

@@ -196,6 +196,15 @@ def test_transcript_match_uses_mapping_index():
         assert w.transcript_match({"aweme_id": "761145"}, 2, out) is None
 
 
+def test_needs_transcription_uses_transcript_not_phase():
+    assert w.needs_transcription({"type": "video", "phase": "QUEUED"})
+    assert w.needs_transcription({"type": "video", "phase": "RAW"})
+    assert w.needs_transcription({"type": "video", "phase": "MEDIA"})
+    assert not w.needs_transcription({"type": "video", "phase": "RAW", "transcript": "/x.md"})
+    assert not w.needs_transcription({"type": "video", "phase": "TEXT"})
+    assert not w.needs_transcription({"type": "note", "phase": "RAW"})
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

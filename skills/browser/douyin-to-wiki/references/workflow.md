@@ -44,6 +44,9 @@ snapshot preserves them; a new `collect` recomputes them.
   assigned by time overlap, and a paragraph spanning two videos appears in both with a
   "（跨段）" note. `split-report.json` reports `uncovered`, `low_coverage`, `shared_blocks`,
   and `nearest_blocks`; `uncovered` is a stop, not a warning.
+- `transcribe prepare` takes any video without a `transcript` path, including `MEDIA`, `RAW`,
+  and `QUEUED` rows; the phase alone does not mean the transcript exists. Completed batch
+  directories (with `batches.json`) are skipped; `--rebatch` overrides.
 - `batch_folder.py` needs ffmpeg, but the CLI finds one automatically: PATH, `FFMPEG_BINARY`,
   `imageio_ffmpeg`, then the kernel venv's bundled binary. `--ffmpeg` overrides.
 - Note: the douyin note archive writes `note.json`/`note.md`; if the API body is shorter than the
