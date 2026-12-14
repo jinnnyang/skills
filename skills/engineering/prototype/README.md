@@ -12,7 +12,7 @@
 
 | Field | Value |
 |---|---|
-| Origin | Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) v1.3.1 (`engineering/prototype`) |
+| Origin | Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) v1.3.1 (`engineering/prototype`)；v1.3.2 同步于 2026-11-28；2026-12-14 追到 main `dc4eb4d` |
 | Author / License | Matt Pocock / MIT（LICENSE 随目录保留） |
 | Vendored scope | SKILL.md、LOGIC.md、UI.md 原样拷贝；剔除 `agents/openai.yaml`（Codex UI 元数据） |
 | Local modifications | none |
