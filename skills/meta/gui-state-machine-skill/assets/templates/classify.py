@@ -24,7 +24,11 @@ CONFIRM_RAW = {"确认发布", "发布吧", "发吧"}
 ACCOUNT_RE = re.compile(r"账号异常|账号受限|身份异常")
 SITE_RE = re.compile(r"访问频繁|访问频次异常|请求过于频繁")
 PAGE_RE = re.compile(r"操作频繁")
-SOFT_RE = re.compile(r"请稍后再试|网络开小差")
+SOFT_RE = re.compile(r"请稍后再试")
+TRANSPORT_RE = re.compile(
+    r"ERR_NETWORK_CHANGED|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_CONNECTION_|ERR_PROXY_"
+)
+TRANSPORT_NOTICE_RE = re.compile(r"网络开小差|网络连接失败|网络不可用|网络异常")
 EMPTY_RE = re.compile(r"暂无搜索结果|没有找到相关|no results", re.I)
 LOGIN_DOM_RE = re.compile(r"button[^\n]*name=[\"']登录")
 LOGIN_TEXT_RE = re.compile(r"^(登录|Log in|Sign in)$", re.I)
@@ -49,7 +53,7 @@ POLICY = {
 }
 # =========================================================
 
-REQUIRED_PROBE = {"probe_version", "url", "cards", "notice"}
+REQUIRED_PROBE = {"probe_version", "url", "cards", "notice", "online", "load_error"}
 PUBLISH_PROBE = {"page_url", "title", "body", "image_ids", "images",
                  "upload_text", "publish_enabled", "publish_visible",
                  "button_text", "errors"}
@@ -93,8 +97,13 @@ def _card_count(dom: dict, snapshot: str) -> int:
 def classify(snapshot: str = "", url: str = "", *, dom: dict | None = None,
              prior_state: str | None = None, notice_text: str = "",
              card_count: int | None = None,
-             captcha_count: int | None = None) -> StateResult:
+             captcha_count: int | None = None,
+             slow: bool = False,
+             input_error: bool = False) -> StateResult:
     """Pure classifier: facts in, state out. No browser calls, no sleeps."""
+    if input_error:
+        return StateResult("S_INPUT_INVALID", "high", ["resolver failure"],
+                           "ask the user; do not guess an id or bulk-open links")
     snap = snapshot or ""
     dom = dom or {}
     url = url or dom.get("url", "")
@@ -107,6 +116,19 @@ def classify(snapshot: str = "", url: str = "", *, dom: dict | None = None,
             return StateResult(state, "high" if state == "S_WRITE_FORM" else "low",
                                [str(e)], "fix the probe; do not submit or write")
     cards = card_count if card_count is not None else _card_count(dom, snap)
+
+    # 0. Environment/transport before any platform state.
+    load_error = str(dom.get("load_error") or "")
+    if slow:
+        return StateResult("S_SLOW", "medium", ["caller timeout flag"],
+                           "wait once, then re-probe; do not arm a cooldown")
+    if dom.get("online") is False or TRANSPORT_RE.search(load_error):
+        return StateResult("S_TRANSPORT", "high",
+                           [f"online={dom.get('online')}", f"load_error={load_error}"],
+                           "pause; check connectivity, reload once, retry once; do not arm a cooldown")
+    if TRANSPORT_NOTICE_RE.search(notice):
+        return StateResult("S_TRANSPORT", "medium", [f"transport notice: {notice}"],
+                           "check connectivity before treating this as a platform notice")
 
     # 1. Hard blockers: structural/probe facts and page-level notices only.
     n = int(captcha_count if captcha_count is not None
@@ -168,6 +190,30 @@ def classify(snapshot: str = "", url: str = "", *, dom: dict | None = None,
 
     return StateResult("S_UNKNOWN", "low", ["no known state"],
                        "full-page snapshot; ask or stop; no write")
+
+
+def check_record(body: str, *, page_text: str | None = None,
+                 cap: int | None = None, marker: str = "") -> tuple[str, list[str]]:
+    """Return (R_*, evidence) for a fetched record. Never infer from HTTP 200.
+
+    page_text: rendered body text, when the adapter can read it.
+    cap/marker: the documented interface cap and truncation marker string.
+    Empty or short bodies are partial, not complete.
+    """
+    body = (body or "").strip()
+    evidence = [f"len={len(body)}"]
+    if marker and marker in body:
+        return "R_PARTIAL", evidence + [f"marker={marker!r}"]
+    if page_text is not None:
+        page = (page_text or "").strip()
+        evidence.append(f"page_len={len(page)}")
+        if len(body) + 10 < len(page):
+            return "R_PARTIAL", evidence + ["body shorter than rendered page"]
+    if cap is not None and len(body) >= cap:
+        return "R_PARTIAL", evidence + [f"at cap={cap}"]
+    if not body:
+        return "R_PARTIAL", evidence + ["empty body"]
+    return "R_COMPLETE", evidence
 
 
 def publish_ready(dom: dict) -> tuple[bool, list[str]]:

@@ -2,6 +2,10 @@
 
 目标是处理“一个文件夹里很多零碎录音”的情况：**默认合并，不逐条上传**。合并后只占一条千问记录，总结和清理都简单；精确的逐文件边界由本地 mapping 保证，不依赖千问章节。
 
+## 0. ffmpeg 解析
+
+`batch_folder.py` 先找 PATH 上的 `ffmpeg`，再找 `imageio_ffmpeg.get_ffmpeg_exe()`（该 pip 包自带二进制），都找不到才报错，可用 `--ffmpeg /path/to/ffmpeg` 覆盖。macOS 的 `/usr/bin/python3` 通常没有 `imageio-ffmpeg`；用装了这个包的 Python 运行，或显式传 `--ffmpeg`。
+
 ## 1. 输入
 
 ```bash

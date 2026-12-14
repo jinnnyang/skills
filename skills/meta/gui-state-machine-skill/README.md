@@ -19,7 +19,7 @@ references/recipes.md
 references/review.md
 references/portability.md
 references/native-gui.md # 原生桌面：能力阶梯、信号、动作、生命周期、权限、安全
-assets/templates/       # 技能骨架模板（网页示例 + 能力矩阵）
+assets/templates/       # 技能骨架模板（状态表、能力矩阵、输入模板、known-issues）
 ```
 
 ## 适用

@@ -172,6 +172,7 @@ def main() -> int:
     parser.add_argument("--no-download", action="store_true", help="collect and rebuild metadata only")
     parser.add_argument("--from-snapshot", default="", help="skip the browser and rebuild from an existing folder-snapshot.json")
     parser.add_argument("--seed-id", default="", help="existing healthy /video id used as API context")
+    parser.add_argument("--skip-ids-file", default="", help="JSON list of ids to leave out of the download queue")
     args = parser.parse_args()
 
     root = Path(args.root).expanduser() if args.root else archive.default_favorites_root(args.folder)
@@ -198,7 +199,15 @@ def main() -> int:
         if str(item.get("type") or "") == "video"
     ]
     existing_rows = {str(row.get("aweme_id")) for row in archive.read_jsonl(root / "metadata" / "videos.jsonl")}
-    missing = [aweme_id for aweme_id in current_video_ids if aweme_id and aweme_id not in existing_rows]
+    missing_all = [
+        aweme_id for aweme_id in current_video_ids
+        if aweme_id and (aweme_id not in existing_rows or not (root / "media" / aweme_id / "video.mp4").exists())
+    ]
+    skip_ids = set()
+    if args.skip_ids_file:
+        skip_ids = {str(x) for x in json.loads(Path(args.skip_ids_file).expanduser().read_text(encoding="utf-8"))}
+    skipped_by_ids = [aweme_id for aweme_id in missing_all if aweme_id in skip_ids]
+    missing = [aweme_id for aweme_id in missing_all if aweme_id not in skip_ids]
 
     download_result = {"ok": True, "requested": 0, "downloaded": [], "skipped_existing": [], "unavailable": [], "failed": []}
     if missing and not args.no_download:
@@ -225,6 +234,7 @@ def main() -> int:
             "reconciliation": collected.get("reconciliation"),
         },
         "missing_before": len(missing),
+        "skipped_wiki_raw": len(skipped_by_ids),
         "download": {
             "requested": download_result.get("requested", 0),
             "downloaded": len(download_result.get("downloaded") or []),

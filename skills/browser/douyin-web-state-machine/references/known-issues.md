@@ -67,3 +67,15 @@ Real-run friction, with the workaround that worked. Keep this list short; fold f
 - Do not return the full detail JSON from one `page.evaluate`; it can exceed the ~15 s evaluate limit. Use `fetchJson` start-and-poll.
 - Download images immediately; signed `x-expires` URLs expire.
 - `note_archive.py --ids` must still rebuild the index from the full inventory; `--ids` only limits the current request.
+
+## 10. 图文 JSON 正文被截断
+
+- Symptom (2026-12-14): `aweme_detail.desc` stopped at ~107 chars, ending with「…版本过低，升级后可展示全部信息」; the rendered note page showed the full text.
+- Resolution: read the detail page DOM in the same tab (`document.body.innerText` or the note container), take the body between the first paragraph and the hashtag line, and backfill `note.json` / `note.md`. Set `desc_source: "page_dom"` so the provenance is explicit. Keep the truncated API `title` if filenames or `by-title/` links depend on it.
+- Do not record the note as unavailable because the API body is short.
+
+## 11. 传输失败不等于限流
+
+- Symptom (2026-12-14): detail calls hung and the page reported `ERR_NETWORK_CHANGED` after the machine switched to a phone hotspot; it looked like a Douyin rate limit.
+- Check first: `await page.evaluate(() => navigator.onLine)`, reload the Douyin tab once, and confirm basic connectivity. If the network changed, wait for it and retry once; do not stop the batch as risk control.
+- Classify as rate limit only on an explicit 403/429/HTML response or the rate-limit notice in the page.

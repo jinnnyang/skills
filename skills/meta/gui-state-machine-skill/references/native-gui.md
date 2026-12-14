@@ -50,7 +50,7 @@ Native apps have states the web does not:
 | Window | minimized, hidden, occluded, wrong page or tab |
 | Session | login, locked, expired, account switch |
 | Blocking | modal, system dialog, warning, confirmation |
-| Data | loading, empty, stale, partial, error |
+| Content load | loading, empty, stale, error (record completeness: `state-model.md` §1b) |
 | Write | form incomplete, ready, submitting, accepted, rejected |
 | External | closed, rate limited, server refusal |
 | Unknown | anything not positively identified |

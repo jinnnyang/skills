@@ -3,8 +3,15 @@
 One table, grouped. Web rows are examples; native rows are examples. Replace
 them with the target's real states; keep names stable.
 
+This table covers page and window states only. Record completeness (`R_NEW` / `R_PARTIAL` /
+`R_COMPLETE` / `R_UNAVAILABLE` / `R_DOWNLOADED`) is a second table; see
+`state-model.md` §1b.
+
 | Group | State | Signals | Confidence | Allowed next | Forbidden | Exit / verify |
 |---|---|---|---|---|---|---|
+| Environment | S_TRANSPORT | page error, no HTTP status, offline, `ERR_NETWORK_CHANGED` | high (offline/error code), medium (notice) | pause, one reload, ask the user | treat as a limit, retry loop | probe normal |
+| Environment | S_SLOW | request over timeout, page still loading, no platform notice | medium | wait once, then re-probe | arm a cooldown | page settles |
+| Input | S_INPUT_INVALID | resolver failed: malformed URL/id/file | high | ask the user, fix the input | guess an id, bulk-open links | valid target |
 | Entry | S_ENTRY | home URL, feed container; no login marker | high | warm up, then search | deep-link loops | search box visible |
 | Search | S_SEARCH | search URL, ≥1 unique card | high ≥6, medium 1–5 | open ≤3 cards | pagination, keyword churn | card opens |
 | Search | S_EMPTY | search URL, 0 cards + explicit empty text | high | change keyword once | reload same URL | new results or stop |

@@ -40,7 +40,7 @@ def find_ffmpeg(explicit=None):
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()
     except Exception:
-        raise SystemExit("ffmpeg not found. Install ffmpeg or pass --ffmpeg /path/to/ffmpeg")
+        raise SystemExit("ffmpeg not found. Install ffmpeg, pip install imageio-ffmpeg, or pass --ffmpeg /path/to/ffmpeg")
 
 
 def duration_s(path, ffmpeg):

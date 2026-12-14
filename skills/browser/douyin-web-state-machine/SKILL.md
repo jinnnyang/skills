@@ -59,7 +59,7 @@ Full signals, precedence, and forbidden actions: `references/states.md`.
 3. **Act on the state:**
    - `S4` wait for `video-detail` (up to ~20 s), re-probe once.
    - `S5` fetch detail JSON; if the user asked, download the mp4.
-   - `S15` fetch note detail JSON, download images to `notes/<aweme_id>/`, write `note.json` + `note.md`; use `scripts/note_archive.py` for batches.
+   - `S15` fetch note detail JSON, download images to `notes/<aweme_id>/`, write `note.json` + `note.md`; use `scripts/note_archive.py` for batches. If `desc` ends with「版本过低，升级后可展示全部信息」, backfill from the page DOM (known issue 10).
    - `S16` record as unavailable and skip; do not retry the same note.
    - `S6` take `modal_id`, navigate to `/video/<id>`, re-probe.
    - `S11/S12/S13` list or collect via `scripts/collect.js`; use `collectFolderReport` to get the declared-vs-collected reconciliation. Split `item.type === "video"` from `note`; video downloads and note archives use separate paths. Use DOM scrolling only if the API fails.
@@ -85,6 +85,7 @@ python3 scripts/note_archive.py "怎么装修" --refresh --refresh-images
 - It collects the folder snapshot, computes missing video IDs, downloads them from one healthy `/video` page, then rebuilds `videos.jsonl/csv`, `notes.csv/jsonl`, `by-title/`, and `reconciliation.json`.
 - `--limit` bounds a first run; `--no-download` only refreshes inventory; `--from-snapshot` is the offline recovery path.
 - Stop rules remain: two consecutive transport failures, or 403/429/HTML.
+- Before re-running an existing archive, follow §3f in `references/operations.md`: diff the fresh snapshot by `item.id`, back up the old snapshot, and only process `added` items.
 
 ## Manual smoke test
 
@@ -178,6 +179,7 @@ For notes, `note.json` is authoritative for one note (text, image list, hashes),
 - `scripts/archive_folder.js` — browser side of the one-command folder archive.
 - `scripts/archive_folder.py` — one-command collect -> missing-id download -> metadata/notes/by-title/reconciliation.
 - `scripts/note_archive.js` — note detail/image download in the browser; writes `notes/<id>/note.json` + `note.md`.
+- `scripts/sync_snapshot.py` — diff a fresh folder report against `metadata/folder-snapshot.json`; `--apply` backs up and replaces the snapshot.
 - `scripts/note_archive.py` — note inventory -> detail/images -> index/by-title/report/MANIFEST.
 - `scripts/smoke_live.sh` — manual live smoke test; checks page, detail, comments, and media range.
 - `data/抖音收藏_<folder>/` — default favorites archive root; runtime data, not part of the code.

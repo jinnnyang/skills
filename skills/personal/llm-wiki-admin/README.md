@@ -1,6 +1,6 @@
 # llm-wiki-admin
 
-LLM Wiki 服务的维护与查询技能：看 ingest 队列、重试失败任务、重扫来源、处理 Review、写/embed 页面、审计 slug、看容器日志、重启与备份；也提供 status/search/read/chat/files/graph。自包含，不依赖 `llm-wiki` 技能。
+LLM Wiki 服务的维护与查询技能：看 ingest 队列、重试失败任务、重扫来源、处理 Review、写/embed 页面、审计 slug、看容器日志、重启与备份；也提供 status/search/read/chat/files/graph。自包含，不依赖 `llm-wiki` 技能；`llm-wiki` 现为它的兼容别名。
 
 本文用 `<SKILL PATH>` 表示包含 `SKILL.md` 的技能目录；运行命令前替换为实际路径。
 

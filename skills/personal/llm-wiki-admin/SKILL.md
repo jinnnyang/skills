@@ -30,8 +30,8 @@ Administrative operations for the LLM Wiki service, plus read/search/chat helper
 
 ## Portability
 
-- **Self-contained:** `scripts/llm_wiki.py` is bundled; no sibling skill is needed. The client uses only the Python standard library (Python 3.9+).
-- **API commands** work from any machine that can reach the API and has a config/token: `status`, `projects`, `profiles`, `files`, `read`, `search`, `chat`, `graph`, `rescan`, `reviews`, `page`, `ops health`.
+- **Self-contained:** `scripts/llm_wiki.py` is bundled; no sibling skill is needed. The client uses only the Python standard library (Python 3.9+). The `llm-wiki` skill is now only a compatibility alias: its CLI and `import llm_wiki` load this implementation.
+- **API commands** work from any machine that can reach the API and has a config/token: `status`, `projects`, `profiles`, `config`, `files`, `read`, `search`, `chat`, `graph`, `rescan`, `reviews`, `page`, `ops health`.
 - **Local-only commands** need the Mac mini's Docker instance and data: `queue`, `retry-failed`, `ops logs`, `ops restart`, `ops backup`, `slug audit`.
 - Local paths can be overridden with environment variables:
   `LLM_WIKI_ROOT`, `LLM_WIKI_PROJECT`, `LLM_WIKI_PROJECT_ROOT`, `LLM_WIKI_STATE_DIR`, `LLM_WIKI_QUEUE`, `LLM_WIKI_REVIEW`, `LLM_WIKI_APP_STATE`, `LLM_WIKI_COMPOSE_DIR`, `LLM_WIKI_CONTAINER`, `LLM_WIKI_BACKUP_DIR`.
@@ -50,6 +50,50 @@ Use when the user says things like:
 
 Read/search/chat are available here too (`status`, `search`, `read`, `chat`, `files`, `graph`), so this skill can be the only wiki skill installed.
 
+## 导入原始资料（标准流程）
+
+先决定“进哪个 wiki”，再进 raw；**不要手写 wiki 页面**。app 自带 ingest：生成来源页、实体页、更新 index/log/overview 都由它做。
+
+1. **提取材料信息**：标题、3–8 个关键词、一句话用途、来源类型（视频/图文/文档）、作者与链接。
+2. **匹配已有 wiki**：
+   - `llm-wiki-admin projects` 列出所有库；
+   - 在候选库里 `llm-wiki-admin --project <name> files --root wiki` 或 `search "<关键词>"`，确认是否已有同主题覆盖。
+3. **匹配上：先看 raw 的组织方式，再放文件**
+   - `find <项目>/raw -maxdepth 2 -type d`，再抽 1–2 个已有文件看命名、目录层级和元数据头。
+   - 已有 raw 按主题分目录就进对应主题目录；按来源分目录就进对应来源目录；本来就是扁平 `raw/sources/<type>-<id>.md` 就保持扁平。**不要为几条新材料另起一套结构。**
+   - 附件/图片/规范等放进该项目已有的 `raw/assets`、`raw/standards` 等对应位置，不要新造目录。
+   - 放好后 `llm-wiki-admin --project <name> rescan --yes`，确认入队。
+   - `llm-wiki-admin --project <name> rescan --yes`，再用 `queue` / `.llm-wiki/file-snapshot.json` 确认已入队。
+   - 生成结果由 app 负责；agent 不写 `wiki/sources/*`、`wiki/entities/*`、`wiki/concepts/*`。
+4. **匹配不上：停下来问用户**——“新建一个 wiki”还是“放弃导入”。不要塞进近似但不相关的库，也不要手写页面代替 ingest。
+
+排障提示：
+
+- `queue` 默认读 `math-reference` 的队列；查看别的项目要用 `LLM_WIKI_PROJECT_ROOT=~/Docker/llm-wiki/data/wiki/<项目> llm-wiki-admin queue`。
+- 如果目标项目的 ingest 队列被另一个项目的大批量任务占住，如实报告并问用户是否切换/等待，不要绕过 ingest 手写。
+- 已经在别的库里手写过的内容，先问用户是否保留；不要自行删除。
+
+## Create a new wiki project (local Docker)
+
+The HTTP API has no create-project endpoint. On the local Docker host:
+
+1. Scaffold the directory: `data/wiki/<name>/` with `raw/sources`, `raw/assets`,
+   `wiki/{entities,concepts,sources,queries,comparisons,synthesis}`, `.llm-wiki/`.
+   Write `schema.md`, `purpose.md`, `wiki/{index,log,overview}.md`, and
+   `.llm-wiki/project.json` (`{"id":"<uuid>","createdAt":<ms>}`).
+2. Minimal state files: `ingest-queue.json` = `[]`, `review.json` = `[]`,
+   `ingest-cache.json` = `{"entries":{}}`, `file-change-queue.json` =
+   `{"version":1,"tasks":[]}` (an array here causes HTTP 500), `file-snapshot.json` =
+   `{"version":1,"files":{}}`.
+3. Set `WIKI_PROJECT=<name>` in `~/Docker/llm-wiki/.env`; the entrypoint rewrites
+   `lastProject` on every start, so editing `app-state.json` alone does not switch projects.
+4. `docker compose up -d` (recreates the container); verify with
+   `llm-wiki-admin projects` and `--project <name> status`.
+5. Add a `sourceWatchConfig` entry if the project needs auto-ingest; otherwise call
+   `--project <name> rescan --yes` explicitly.
+
+Switching `WIKI_PROJECT` pauses the other projects' ingest queues.
+
 ## Safety invariants
 
 1. **Read-only by default.** Mutations require an explicit user request and `--yes` where the CLI asks for it.
@@ -58,7 +102,7 @@ Read/search/chat are available here too (`status`, `search`, `read`, `chat`, `fi
 4. **Queue is app state.** Editing it while the app runs can be overwritten. Prefer `retry-failed --restart` or pause the queue in the UI first.
 5. **Review resolve is mark-only.** The API marks an item resolved; it does **not** create a concept page. Page creation still happens in the desktop UI.
 6. **Page writes stay under `wiki/`.** The CLI rejects other paths; `--allow-overwrite` must be explicit.
-7. **One project at a time.** These admin commands target `math-reference` unless `--project` is given; queue paths are only for `math-reference`.
+7. **One project at a time.** These admin commands target `math-reference` unless `--project` is given. `queue`, `retry-failed` and `slug audit` now resolve `--project` to that project's local state; `queue` prints the path it read.
 8. **Permissions are server-side.** The CLI does not enforce a read-only public profile and has no `--allow-public-write` switch. The API token and server-side policy must limit what a remote client can do; `--yes` is only a confirmation guard.
 
 ## Decision flow
@@ -75,11 +119,12 @@ Read/search/chat are available here too (`status`, `search`, `read`, `chat`, `fi
 
 ## Common commands
 
-On this Windows host the launcher is `C:\Users\jinnn\.prime\agent\skills\llm-wiki-admin\scripts\llm-wiki-admin.cmd`; the config already defaults to the `nginx` profile.
+Launcher paths differ by host: on macOS/Linux use `llm-wiki-admin` (or `python3 <skill>/scripts/llm_wiki_admin.py`); on Windows use `<skill>\scripts\llm-wiki-admin.cmd`. Check `llm-wiki-admin config` and `llm-wiki-admin profiles` to confirm the active config and profile.
 
 ```bash
 # read / search / chat
 llm-wiki-admin status
+llm-wiki-admin config
 llm-wiki-admin search "费马小定理" --top-k 5
 llm-wiki-admin read wiki/sources/fermat-little-theorem.md
 llm-wiki-admin chat "费马小定理和欧拉定理是什么关系？"

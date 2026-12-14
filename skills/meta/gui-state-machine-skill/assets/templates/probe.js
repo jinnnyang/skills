@@ -1,6 +1,8 @@
 // Copy into an ego nodejs script. Requires Node >= 18 with top-level await.
 // `page` is the ego page handle. The callback runs in the page.
 // This adapter collects raw facts only. Text/URL classification lives in classify.py.
+// On a failed navigation, the adapter sets `window.__navError` (browser error code)
+// before re-evaluating, so the classifier can return S_TRANSPORT instead of S_LOAD_ERROR.
 const d = await page.evaluate(() => {
   // ===== SITE CONFIG: selectors only. No text or URL patterns here. =====
   const SITE = {
@@ -55,6 +57,8 @@ const d = await page.evaluate(() => {
   return {
     probe_version: 1,
     url: location.href,
+    online: navigator.onLine,
+    load_error: window.__navError || '',
     page_url: location.href,
     cards: new Set(cardLinks).size,
     card_links: cardLinks,

@@ -6,11 +6,13 @@ Walk the site or app once and list what can appear. A useful default inventory:
 
 | Group | States to look for |
 |---|---|
+| Input | missing, malformed, short link unresolved, list file unparsable |
 | Entry | home, login required, login expired, user-control handoff |
 | Read | search results, empty result, load error, note detail, comments partial, unavailable |
 | Write | form incomplete, form ready, submitting, published, draft box |
 | Limits | soft notice, page limit, site limit, account penalty, captcha |
 | Navigation | modal over list, deep-link referer risk, unexpected redirect |
+| Environment | offline, network changed, DNS/proxy failure, slow request, browser-reported error |
 | Unknown | anything not positively identified |
 
 Native apps add:
@@ -32,6 +34,35 @@ For each state record:
 - What is forbidden in this state.
 
 If a state in the table cannot be produced by `classify()`, either implement it or remove it from the table. Unreachable states are worse than missing ones because readers trust them.
+
+## 1b. Record states (a second table)
+
+Page states say where you are; record states say how complete the fetched item is. A skill that stores items needs both.
+
+| State | Meaning | Signal | Allowed next | Forbidden |
+|---|---|---|---|---|
+| R_NEW | listed, not fetched | item in the list snapshot; no local record | fetch detail | store as complete; skip without a manifest row |
+| R_PARTIAL | fetched but incomplete | truncation marker; DOM holds more text; missing asset/field | backfill, or keep with provenance | mark complete; delete the original |
+| R_COMPLETE | body matches the rendered page; required assets present | length/field check against the page; assets exist | store and index | refetch loop; overwrite without a diff |
+| R_UNAVAILABLE | deleted, private, or region-blocked | detail 404, empty detail object, explicit notice | record it; do not retry | retry loop; invent an id |
+| R_DOWNLOADED | media fetched and verified | non-zero size and magic bytes | index | re-download; index without a size check |
+
+Rules:
+
+- `R_COMPLETE` is never inferred from HTTP 200. Compare with the rendered page or the documented interface cap.
+- Every stored record carries `provenance` (`api` / `page_dom` / `manual`) and the fetch time.
+- Record states live in the manifest and `data/schema.md`, not in `classify()`; they describe data, not a page.
+
+Recipe outcome labels map to these states:
+
+| Recipe outcome | Record state |
+|---|---|
+| added | R_NEW |
+| downloaded | R_DOWNLOADED |
+| present / kept | R_COMPLETE |
+| partial | R_PARTIAL |
+| failed | R_UNAVAILABLE |
+
 
 ## 2. Signal layers
 
@@ -73,6 +104,7 @@ Exception: a full-page ban may replace the page and leave only body text. Scan t
 
 Document one order and implement exactly that order. A safe default:
 
+0. environment / transport — offline, `ERR_NETWORK_CHANGED`, DNS or proxy failure, a request with no HTTP status and no page notice
 1. captcha
 2. account penalty
 3. site rate limit
@@ -87,6 +119,8 @@ Document one order and implement exactly that order. A safe default:
 12. unknown
 
 Penalty and login checks come before content checks: if the page is blocked, its content is irrelevant.
+
+A failure with no platform evidence is transport until proven otherwise; the check order is in `references/recipes.md` (Transport check). Only an explicit 403/429 or a visible limit notice is a limit state.
 
 For native apps, put process and blocking dialogs first: app not running/no window → permission denied → login/locked → modal/warning → external refusal → content. A modal blocks the window behind it.
 
@@ -138,3 +172,7 @@ The probe schema lives in `references/portability.md` §1. `notice` is the raw v
 - **Row index as identity** — rows move; select by stable ID.
 - **Closed dialog as success** — read the target list or result state.
 - **Screenshots that accumulate** — fixed names or retention, clean on park.
+- **Timeout treated as a limit** — socket, DNS, and proxy failures are transport; check the environment before any penalty.
+- **Truncated body stored as complete** — a 200 with a short body is `R_PARTIAL`; compare with the rendered page.
+- **Whole collection re-downloaded** — diff by stable ID and keep snapshots before mutating.
+- **Unmarked environment** — a behavior claim without OS/tool is a hypothesis, not a fact.

@@ -20,7 +20,8 @@ State names describe a condition, not a site: `S_DETAIL`, `S_WRITE_READY`, `S_PA
 `probe.js` prints one JSON object. Base keys (always required):
 
 ```text
-probe_version, url, page_url, cards, card_links, home, login_labels,
+probe_version, url, page_url, online, load_error,
+cards, card_links, home, login_labels,
 write_form, note_container, captcha, image_ids, images, notice,
 upload_text, title, body, publish_enabled, publish_visible,
 button_text, errors
@@ -28,7 +29,7 @@ button_text, errors
 
 Publish keys (required when `write_form` is true): `page_url`, `title`, `body`, `image_ids`, `images`, `upload_text`, `publish_enabled`, `publish_visible`, `button_text`, `errors`.
 
-`validate_probe(dom, require_publish=...)` checks the sets. `classify()` calls it when `probe_version == 1`; `publish_ready()` calls it with `require_publish=True`. A missing key is a fail-closed error, not a default.
+`online` is `navigator.onLine`; `load_error` is the browser-reported navigation error code (`ERR_NETWORK_CHANGED`, `ERR_NAME_NOT_RESOLVED`, ...), set by the adapter. Both feed the transport branch. `validate_probe(dom, require_publish=...)` checks the sets. `classify()` calls it when `probe_version == 1`; `publish_ready()` calls it with `require_publish=True`. A missing key is a fail-closed error, not a default.
 
 ## 2. Browser tool
 
@@ -56,7 +57,9 @@ Snapshot format is part of the contract: refs, line semantics, and whether hidde
 
 ```python
 classify(snapshot, url, *, dom=None, prior_state=None, notice_text="",
-         card_count=None, captcha_count=None) -> StateResult
+         card_count=None, captcha_count=None, slow=False,
+         input_error=False) -> StateResult
+check_record(body, *, page_text=None, cap=None, marker="") -> (R_*, evidence)
 validate_probe(dom, require_publish=False) -> None
 publish_ready(dom) -> (bool, missing)
 publish_confirmed(user_text, preview_shown, *, preview_ts, confirm_ts,
@@ -87,7 +90,7 @@ The policy is also tool-independent. A native adapter provides whichever rows th
 | `begin(page)` / `park()` | lifecycle; restore the previous app |
 | `trusted()` | permission check |
 
-The capability ladder decides which rows exist. The policy (states, precedence, gates) stays in the classifier. See `native-gui.md` for the thinking.
+The capability ladder decides which rows exist. The policy (states, precedence, gates) stays in the classifier. See `references/native-gui.md` for the thinking.
 
 ## 4. Machine and OS
 
@@ -97,6 +100,7 @@ The capability ladder decides which rows exist. The policy (states, precedence, 
 - Use `tempfile.gettempdir()` or a caller-supplied `state_dir`; `/tmp` does not exist on Windows.
 - Pass `encoding="utf-8"` on every text read/write.
 - Avoid POSIX-only commands in recipes; if unavoidable, mark the platform.
+- Every recipe and behavior claim that depends on OS, shell, or browser version carries a `[verified: 2026-12-14, macOS 14, ego-lite]` marker. An unmarked claim is a hypothesis.
 - macOS: accessibility and screen capture are separate TCC grants; rebuilding a signed helper invalidates its grant. Minimize with a writable attribute such as `AXMinimized`; check writability first.
 - Windows: UI Automation and UIAccess; elevation boundaries matter. Linux: AT-SPI; Wayland may block global input.
 - Do not assume a background click works; test it and record the result.

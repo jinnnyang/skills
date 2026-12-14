@@ -12,11 +12,32 @@ Action: one primary action
 Wait: render condition, not a fixed human sleep
 Verify: observable evidence of success
 On failure: stop / one re-probe / hand off
+Verified: [verified: YYYY-MM-DD, OS, tool] — or [unverified]
 ```
 
 Every recipe ends with one of: `ok`, `retry once with new evidence`, `stop`, `hand off`.
 
+## Input forms (one owner)
+
+Accepted forms and their failure states live in `assets/templates/input-template.md`; this section owns only the rules.
+
+Rules:
+
+- Resolve before probing. A failed resolve is a state, not an exception to swallow.
+- Never bulk-open links to resolve a list; one page, one action.
+- Every column here is a field in `data/schema.md` when the skill stores records; a read-only skill keeps this table as the owner and says so.
+
+Start from `assets/templates/input-template.md`.
+
 ## Read actions
+
+### Transport check (any action)
+
+1. If the request failed with no HTTP status, the page reports a load error, or the browser reports offline, classify `S_TRANSPORT` before any limit state.
+2. Check `navigator.onLine`, reload once, and confirm whether the machine changed network, VPN, or DNS.
+3. Retry once after connectivity is restored. Do not arm a cooldown from a timeout.
+
+
 
 ### Search
 
@@ -40,6 +61,27 @@ Every recipe ends with one of: `ok`, `retry once with new evidence`, `stop`, `ha
 3. Verify the expand text disappeared and a reply appeared.
 4. Record partial if it did not.
 5. "Load more comments" is pagination, not expansion. Off by default.
+
+### Read a record completely
+
+1. Fetch the detail record; do not stop at HTTP 200.
+2. Run `check_record(body, page_text=..., cap=..., marker=...)`: a body shorter than the rendered text by more than a small normalisation margin, at the documented cap, or containing the truncation marker is `R_PARTIAL`. Never store the truncated string as the body.
+3. Backfill from the page DOM in the same tab; keep the API title if filenames depend on it.
+4. Store `provenance` (`api` / `page_dom` / `manual`), the fetch time, and the marker you saw.
+5. An empty body plus an explicit "not available" notice is `R_UNAVAILABLE`; do not confuse it with partial.
+
+## Collections and incremental runs
+
+A skill that keeps a local list is run more than once. Give it a snapshot, a diff, and an outcome code per item. Never re-download or re-report the whole collection because the run is new.
+
+1. Load the previous snapshot; if none, every item is `added` (first run).
+2. Copy it to `<data>/_snapshots/<YYYYmmdd-HHmmss>.prev.json` (keep the last N).
+3. Fetch a fresh list to `<data>/_snapshots/<YYYYmmdd-HHmmss>.json` with stable IDs only.
+4. Diff by stable ID. Never by title, position, or order.
+5. Process `added`, plus `kept` items explicitly requested by the user.
+6. Report counts per outcome, using the mapping in `state-model.md` §1b: added / downloaded / present / partial / failed.
+7. Items that disappeared: mark them in `MANIFEST.csv`. Do not delete local artifacts — removal is a write and needs a gate.
+8. Re-running against an unchanged collection must perform zero downloads and zero record writes; snapshot files are expected. If records change, the diff or the store is wrong.
 
 ## Write actions
 
@@ -74,7 +116,7 @@ This is a checklist, not a recipe. For a native app:
 - **Safety**: preview, confirmation, fingerprint, TTL, audit; external refusal and time window are states.
 - **Artifacts**: screenshots are evidence; fixed names or retention; redact account data.
 
-For the full question set, see `native-gui.md`.
+For the full question set, see `references/native-gui.md`.
 
 ## Invariants
 
@@ -87,6 +129,9 @@ For the full question set, see `native-gui.md`.
 - **Native writes**: foreground unless background clicking is proven; stable ID, not row index.
 - **Artifact retention**: fixed names or last-N; clean transient screenshots on park.
 - **Corrections log**: when an API claim changes, keep the old claim and the correction.
+- **Idempotent re-run**: an unchanged input produces no downloads and no record writes; snapshot files are expected.
+- **Snapshot before mutate**: back up the previous list snapshot before overwriting it; a diff you cannot re-derive is not a diff.
+- **Stable item ID**: the diff key is an ID from the source, never a title.
 
 ## Recovery table
 
@@ -95,6 +140,8 @@ separate and do not inherit the web cooldowns.
 
 | State | Action |
 |---|---|
+| Transport / offline / network changed | pause, check connectivity (`navigator.onLine`, one reload), retry once; do not arm a cooldown |
+| Slow request, page still loading | wait once, then re-probe; do not classify as a limit |
 | Login required / expired | hand off; after user confirms, take over and re-probe |
 | Captcha | hand off; user solves; `n = CaptchaLog(...).record()`; 2nd in a day stops the day, 3rd stops ≥7 days |
 | Page limit | stop 30 min; one read-only probe |
@@ -166,9 +213,10 @@ Then `classify(snapshot, d.url, dom=d)`. Do not keep a second copy of the select
 
 Every selector/API claim gets:
 
-- date verified
+- date verified, OS, and browser/tool version
 - exact call
 - error text or observed behavior
 - correction row if the claim later changes
+- `[unverified]` if it was never run
 
 Do not mix "tested" and "assumed" in the same list.

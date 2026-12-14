@@ -189,6 +189,30 @@ python3 scripts/archive_folder.py "怎么装修" --from-snapshot "$PWD/data/抖�
 - `--no-download` refreshes the inventory only; `--from-snapshot` skips the browser entirely.
 - Default root is `data/抖音收藏_<folder>/`, not `data/<folder>/`.
 
+## 3f. Incremental refresh (added/removed items)
+
+Run this before touching an existing archive so you report the delta instead of re-downloading everything.
+
+1. Collect a fresh folder report (`collectFolderReport` from §6) and save it as JSON.
+2. Diff it against the stored snapshot:
+
+```bash
+# dry run: print added/removed counts and ids
+python3 scripts/sync_snapshot.py --root "data/抖音收藏_怎么装修" --report /tmp/folder-report.json
+
+# apply: back up folder-snapshot.json, then replace it with the fresh report
+python3 scripts/sync_snapshot.py --root "data/抖音收藏_怎么装修" --report /tmp/folder-report.json --apply
+```
+
+The output includes `added`/`removed` counts, `addedIds`/`removedIds`, per-type counts, `declared` vs `collected`, and (with `--apply`) the backup path.
+
+Rules:
+
+- Download or archive only the `added` items after the user confirms; leave existing media untouched.
+- `removed` usually means deleted/private, not a local mistake. Do not delete local files unless the user asks.
+- Report `declared` vs `collected`; the gap is expected and is not an error.
+- Write the backup path into the task report so the delta is auditable.
+
 ## 4. Search and open a result
 
 ```js
@@ -322,4 +346,5 @@ python3 scripts/note_archive.py "怎么装修" --refresh --refresh-images
 - `notes/<id>/note.json` is authoritative for one note; `note.md` is human-readable; `metadata/notes.jsonl/csv` are generated indexes.
 - Image selection: `images[].url_list` JPEG first; `download_url_list` is watermarked and only a fallback.
 - `complete` notes are skipped; `partial`/`failed` retry missing images; `notes/report.md` lists what needs a rerun.
+- `note.md` layout: `# <API title>` → bullet metadata (作者/链接/发布时间/图片数/状态) → `## 正文` with the full text → `## 图片` with one `![alt](images/NNN.jpg "caption")` per image, in API order.
 - Image recognition / summaries are downstream; the skill stops at text + images + metadata.

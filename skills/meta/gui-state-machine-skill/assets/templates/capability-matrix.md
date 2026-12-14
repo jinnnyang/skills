@@ -16,6 +16,21 @@ and action layers are possible; the policy stays the same.
 | Template matching? | | assets, threshold, scale |
 | Coordinates only? | | last resort |
 
+## Data fidelity
+
+Availability is not fidelity: a layer can answer 200 and still return a partial record.
+
+| Question | Answer | Evidence / note |
+|---|---|---|
+| Does each layer return the complete record? | | |
+| Exact truncation marker or cap (quote it) | | |
+| Longest record tested, and how completeness was checked | | |
+| Is empty distinguishable from truncated? | | |
+| Where are completeness and provenance stored? | | `data/schema.md` field |
+| Fallback layer when the record is incomplete? | | DOM / page text / none |
+| Fields omitted for guest or limited sessions? | | list them |
+| Is the list diffable by a stable ID? | | field: ___ |
+
 ## Action
 
 | Question | Answer | Evidence / note |
@@ -48,3 +63,4 @@ and action layers are possible; the policy stays the same.
 - Can writes run in the background? ___
 - Required foreground steps: ___
 - Unknown / stop conditions: ___
+- Completeness check (layer, marker, fallback): ___

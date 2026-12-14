@@ -200,6 +200,14 @@ await page.keyboard.press("Enter");
 
 前提：在详情页。
 
+2026-12-14 实测补充：
+
+- **先勾选，再设格式**。未勾选的项目（导读、脑图、原文）没有可用的 `PanelBodyCompo__SelectSingle` 下拉；顺序是：取消 `PPT / 音视频 / 笔记` → 勾选 `导读 / 脑图` → 逐项设 `.md`。
+- **浮层比视口宽**（实测 1088 px，视口 1028 px）。顶部「导出」按钮和 `PanelBodyCompo__SelectSingle` 的中心可能超出右边界；先 `scrollIntoView({block:"center"})`，坐标夹到 `innerWidth - 4` 内，或直接点按钮可视的左缘。
+- **选项匹配**：格式选项在 `.ant-select-dropdown` 里，选项节点可能带子元素。按 `x.textContent.trim() === ".md"` 找，取最后一个匹配；不要要求 `childElementCount === 0`。
+- 每设一项都回读 `PanelBodyCompo__SelectSingle.innerText` 验证；下拉没打开就重读坐标再点一次，失败不要按 Escape（会关掉整个浮层，设置全部丢失）。
+- 勾选/取消任何一项后，浮层会重排，之前缓存的按钮坐标全部失效；每次点击前重新取坐标。
+
 ```js
 // 1) 打开导出浮层（真实点击顶部「导出」）
 const ex = await page.evaluate(() => {
@@ -311,7 +319,13 @@ for suffix, name in mapping.items():
 q.write_export_meta(dest, title=title, record_time=when, record_id=record_id)
 ```
 
-- 只保留三份 md + `meta.json`；确认能打开后，删除同标题的 docx/xmind/mp3/mp4。
+- 只保留三份 md + `meta.json`；确认能打开后，删除同标题的 docx/xmind/mp3/mp4，以及被 ` (1)`、` (2)` 挤出来的旧副本：
+
+```python
+for p in dl.glob(f"{title}*"):
+    if p.suffix.lower() in {".docx", ".xmind", ".pdf", ".mp3", ".mp4"}:
+        p.unlink()
+```
 - `exports/` 默认被 `.gitignore` 忽略；同步到共用仓库前先检查隐私和远端权限。
 - 如果 Chromium 弹出「允许下载多个文件」，ego 会抛权限提示：handOff，用户允许后再继续。
 - 文件名会带 ` (1)` 后缀当重名；按时间取最新。

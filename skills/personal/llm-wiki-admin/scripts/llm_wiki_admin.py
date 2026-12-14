@@ -100,6 +100,44 @@ def _run_compose(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return proc
 
 
+def _project_root_for(project: str) -> Path:
+    """Resolve a project name/id/path to its wiki root on this host."""
+    base = WIKI_ROOT / "data" / "wiki"
+    if project in ("current", ""):
+        try:
+            state = json.loads(APP_STATE.read_text())
+        except (OSError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"cannot read app state {APP_STATE}: {error}") from error
+        name = Path(str((state.get("lastProject") or {}).get("path", ""))).name
+        if name and (base / name).is_dir():
+            return base / name
+        raise RuntimeError("cannot resolve the current project")
+    candidate = Path(project).expanduser()
+    if candidate.is_dir():
+        return candidate
+    if (base / project).is_dir():
+        return base / project
+    try:
+        registry = json.loads(APP_STATE.read_text()).get("projectRegistry") or {}
+    except (OSError, json.JSONDecodeError):
+        registry = {}
+    for info in registry.values():
+        if project in (info.get("name"), info.get("id")):
+            name = Path(str(info.get("path", ""))).name
+            if name and (base / name).is_dir():
+                return base / name
+    raise RuntimeError(f"unknown project: {project}")
+
+
+def _use_project_root(root: Path) -> None:
+    """Point local state paths at another project (env overrides win)."""
+    global PROJECT_ROOT, STATE_DIR, QUEUE_PATH, REVIEW_PATH
+    PROJECT_ROOT = root
+    STATE_DIR = Path(os.environ.get("LLM_WIKI_STATE_DIR", root / ".llm-wiki")).expanduser()
+    QUEUE_PATH = Path(os.environ.get("LLM_WIKI_QUEUE", STATE_DIR / "ingest-queue.json")).expanduser()
+    REVIEW_PATH = Path(os.environ.get("LLM_WIKI_REVIEW", STATE_DIR / "review.json")).expanduser()
+
+
 def _queue() -> list[dict[str, Any]]:
     _require_local(QUEUE_PATH, "ingest queue")
     return _read_json(QUEUE_PATH)
@@ -141,6 +179,7 @@ def cmd_queue(args: argparse.Namespace) -> int:
     stats = _queue_stats(_queue())
     if args.json:
         print(json.dumps({
+            "queuePath": str(QUEUE_PATH),
             "total": stats["total"],
             "counts": stats["counts"],
             "failed": [
@@ -150,6 +189,7 @@ def cmd_queue(args: argparse.Namespace) -> int:
             "processing": [{"sourcePath": t.get("sourcePath")} for t in stats["processing"]],
         }, ensure_ascii=False, indent=2))
         return 0
+    print(f"queue: {QUEUE_PATH}")
     print(f"total: {stats['total']}")
     print("counts: " + ", ".join(f"{k}={v}" for k, v in sorted(stats["counts"].items())))
     if stats["processing"]:
@@ -226,6 +266,12 @@ def cmd_rescan(args: argparse.Namespace) -> int:
         return 0
     result = core.rescan(project=args.project)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    changed = (result.get("result") or {}).get("changedTasks") or []
+    if not changed:
+        print(
+            "note: no changed tasks; sources are unchanged or already represented by a wiki page",
+            file=sys.stderr,
+        )
     return 0
 
 
@@ -391,6 +437,11 @@ def cmd_profiles(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_config(args: argparse.Namespace) -> int:
+    print(core._config_file())
+    return 0
+
+
 def cmd_files(args: argparse.Namespace) -> int:
     result = core.files(
         root=args.root,
@@ -455,6 +506,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_profiles = sub.add_parser("profiles", help="show connection profiles and token sources")
     p_profiles.add_argument("--json", action="store_true")
     p_profiles.set_defaults(func=cmd_profiles)
+    p_config = sub.add_parser("config", help="show the active config file path")
+    p_config.set_defaults(func=cmd_config)
 
     p_files = sub.add_parser("files", help="list project files")
     p_files.add_argument("--root", default="wiki", choices=["wiki", "sources", "all"])
@@ -554,6 +607,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.project and args.cmd in ("queue", "retry-failed", "slug"):
+        _use_project_root(_project_root_for(args.project))
     if args.config:
         core.set_config_path(args.config)
     if args.profile:

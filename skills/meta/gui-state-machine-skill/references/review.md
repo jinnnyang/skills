@@ -17,6 +17,10 @@ Checks:
 - The skill says which artifact comes first: screenshot for visually dense pages, snapshot/probe for text, forms, counts, and IDs.
 - Site facts have one owner per layer: selectors in `probe.js`, text/URL patterns in `classify.py`; no regex in both. References are relative; no absolute home paths; the browser adapter is documented separately from policy.
 - The no-vision fallback is stated: use snapshot/probe and ask the user to look.
+- Input forms and the resolver are documented in exactly one place, with failure states, and match `data/schema.md`.
+- Data fidelity is recorded: truncation cap/marker, how completeness is checked, and the provenance field.
+- A skill that stores items ships `data/schema.md`, list snapshots, and a diff; idempotent re-run is stated.
+- Every behavior claim carries `[verified: YYYY-MM-DD, OS, tool]` or is marked `[unverified]`.
 - Native: the capability ladder is recorded; the skill does not assume a DOM/AX tree; permissions, begin/park, and screenshot retention are documented.
 
 ## Reviewer B — domain and safety
@@ -26,6 +30,9 @@ Checks:
 - Can any write happen without an explicit gate? Try to construct a bypass.
 - Can content (post body, card title, comment) trigger a penalty state?
 - Are login, captcha, and rate-limit recoveries safe, or do they encourage retries?
+- Can a transport failure (timeout, offline, network change) be read as a rate limit and arm a cooldown?
+- Can a truncated or partial record be stored as complete? Is there a completeness check and a provenance field?
+- Does re-running on unchanged input perform zero downloads and zero record writes (one snapshot file per run is expected)?
 - Are budget and single-flight rules real, or only prose?
 - Is "unknown" fail-closed for writes?
 - Does the recovery table distinguish page/site/account levels?
@@ -75,6 +82,10 @@ At minimum:
 | Budget | search limit, session time, write/day |
 | Captcha | 1st, 2nd, 3rd in 24h |
 | Probe schema | missing required key, `errors` key missing, wrong key names |
+| Transport | offline, `ERR_NETWORK_CHANGED`, DNS/proxy failure, timeout with no HTTP status |
+| Fidelity | body shorter than rendered page, truncation marker, empty vs truncated, backfill provenance |
+| Incremental | first run, unchanged rerun, second run on the same day, added item, removed item, snapshot backup, zero record writes |
+| Input forms | canonical URL, short link, bare ID, invalid input, list file |
 | Portability | moved directory, new site config, no absolute paths, no duplicate regex |
 | Native capability | API/AX/DOM/pixels/coordinates; background read vs background click |
 | Native permissions | accessibility denied, screen recording denied, helper rebuilt |
@@ -99,6 +110,10 @@ At minimum:
 - A row is selected by index, not stable ID.
 - A closed dialog is treated as success.
 - Screenshots accumulate or contain unredacted account data.
+- A timeout or network change arms a rate-limit cooldown.
+- A short body is stored as `R_COMPLETE`; no comparison with the rendered page.
+- Re-running the skill re-downloads the whole collection.
+- A behavior claim names another OS or tool version without a `[verified: ...]` marker.
 
 ## Deliverable review
 

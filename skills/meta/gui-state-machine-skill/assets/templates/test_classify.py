@@ -11,6 +11,7 @@ import classify as x
 def probe(**kw):
     d = {
         "probe_version": 1, "url": "https://x/", "page_url": "",
+        "online": True, "load_error": "",
         "cards": 0, "card_links": [], "login_labels": [],
         "home": False, "write_form": False, "note_container": False,
         "captcha": False, "image_ids": [], "images": 0, "notice": "",
@@ -28,6 +29,25 @@ def test_states():
     assert x.classify("", "https://x/", dom=probe(captcha=True)).state == "S_CAPTCHA"
     assert x.classify("", "https://x/", dom=probe(notice="账号异常")).state == "S_ACCOUNT_PENALTY"
     assert x.classify("", "https://x/", dom=probe(notice="操作频繁")).state == "S_PAGE_LIMIT"
+
+
+def test_transport_and_input():
+    assert x.classify("", "https://x/", dom=probe(online=False)).state == "S_TRANSPORT"
+    assert x.classify("", "https://x/", dom=probe(load_error="ERR_NETWORK_CHANGED")).state == "S_TRANSPORT"
+    assert x.classify("", "https://x/", dom=probe(notice="网络开小差")).state == "S_TRANSPORT"
+    assert x.classify("", "https://x/", dom=probe(), slow=True).state == "S_SLOW"
+    assert x.classify("", "https://x/", dom=probe(), input_error=True).state == "S_INPUT_INVALID"
+    # a blank page on a healthy network stays a load error
+    assert x.classify("", "https://x/search", dom=probe(cards=0)).state == "S_LOAD_ERROR"
+
+
+def test_record_completeness():
+    assert x.check_record("x" * 200, page_text="x" * 200)[0] == "R_COMPLETE"
+    assert x.check_record("x" * 100, page_text="x" * 200)[0] == "R_PARTIAL"
+    assert x.check_record("x" * 100 + "……版本过低，升级后可展示全部信息",
+                          page_text="x" * 100, marker="版本过低")[0] == "R_PARTIAL"
+    assert x.check_record("x" * 100, cap=100)[0] == "R_PARTIAL"
+    assert x.check_record("")[0] == "R_PARTIAL"
 
 
 def test_content_is_not_a_penalty():

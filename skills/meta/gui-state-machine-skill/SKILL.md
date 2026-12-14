@@ -44,7 +44,7 @@ walk.
 
 | # | Step | Output |
 |---|---|---|
-| 0 | Define scope, non-goals, and the capability ladder | Task list, "Not covered", capability matrix |
+| 0 | Define scope, non-goals, and the capability ladder | Task list, "Not covered", capability matrix, record schema if the skill stores data |
 | 1 | Walk the site/app and inventory states, including failures | State table |
 | 2 | Extract observable signals for each state | `signals`, confidence |
 | 3 | Map transitions and forbidden actions | `state -> action -> next` |
@@ -54,7 +54,8 @@ walk.
 | 7 | Freeze representative snapshots | `fixtures/` (recommended; required for regression tests) |
 | 8 | Run one narrow happy path, then edge states | Field notes |
 | 9 | Adversarial review: reachability, false positives, bypasses | Reviewer reports |
-| 10 | Deliver usage, limits, first-run scope | Final skill |
+| 10 | Run again on unchanged input | Diff report: zero downloads and zero record writes; field findings folded into `known-issues.md` |
+| 11 | Deliver usage, limits, first-run scope | Final skill |
 
 Step 0 is not optional for native apps: decide whether the app exposes an API,
 an accessibility tree, a DOM, window pixels, or only coordinates. The answer
@@ -70,6 +71,7 @@ Details: `references/state-model.md`, `references/recipes.md`, `references/revie
 - **Probe returns facts, classifier returns state.** The browser probe collects `url`, `cards`, `notice`, `note_container`, captcha/login/publish booleans. The Python classifier decides. A native observer collects window, AX, OCR/template facts; the same classifier decides.
 - **Ordered precedence.** Permission, penalty, login, and blocking-dialog checks run before content checks. Document the order and keep code and docs identical.
 - **Unknown means stop.** Do not guess a state to keep moving.
+- **No evidence, no penalty.** A timeout, offline error, or `ERR_NETWORK_CHANGED` is transport until a platform notice or an explicit 403/429 proves otherwise. Check connectivity before arming a cooldown.
 - **Pixels are evidence, not a shortcut.** OCR confidence and template scores are not states; a fuzzy read is not success.
 
 ## Screenshot policy
@@ -197,13 +199,23 @@ A generated site or app skill usually looks like this:
 ├── references/
 │   ├── state-model.md       # signals, order, edge cases
 │   ├── operations.md        # tested recipes
+│   ├── known-issues.md      # observed friction, with symptom and workaround
 │   ├── native-gui.md        # native apps: thinking guide (optional)
 │   └── risk-control.md      # why the rules exist (optional)
 ├── scripts/
 │   ├── <name>_state.py      # classifier + gate + budgets
 │   └── test_<name>_state.py # required
+├── data/
+│   ├── schema.md            # record fields, provenance, diff key, idempotency
+│   └── _snapshots/          # list snapshots for the incremental diff
+├── assets/
+│   └── input-template.md    # accepted inputs and the resolver
 └── fixtures/                # real snapshots (recommended)
 ```
+
+A skill that stores items ships `data/schema.md` and a snapshot diff; without them every run re-downloads the collection and rewrites the report.
+
+Seed `references/known-issues.md` with four headings even if empty: interface limits (caps, truncation markers), transport (hangs, network changes), environment (OS/tool-specific behavior), and corrections to earlier claims.
 
 This template itself ships `references/state-model.md`, `references/recipes.md`, `references/review.md`, `references/portability.md`, `references/native-gui.md`, and `assets/templates/` including a smoke test. A generated skill must add its own site or app tests.
 
@@ -212,7 +224,10 @@ For a native app, use the same tree with `references/native-gui.md` and a platfo
 ## Hard rules
 
 - Do not ship a linear script and call it a state machine.
-- Do not claim a selector or API without a real run; record date and error text.
+- Do not claim a selector, API, or behavior without a real run; record date, OS + browser/tool version, and the error text.
+- Do not describe behavior for an environment you did not run. Write `[verified: 2026-12-14, macOS 14, ego-lite]` or mark it `[unverified]`; never present another OS's path or dialog as observed.
+- Do not store a truncated or partial record as complete. If the body is shorter than the rendered page, it is `R_PARTIAL` with a provenance field.
+- Do not re-download or rewrite an unchanged collection; an unchanged input produces zero downloads and zero record writes (snapshot files are expected).
 - Do not scan note bodies, card titles, comments, or sidebars for rate-limit signals. Exception: a full-page ban with no note container and no feed cards may be read from the first lines.
 - Do not retry a write when the result is unknown.
 - Do not automate login, captcha, or account recovery; hand off and wait.
@@ -230,12 +245,14 @@ For a native app, use the same tree with `references/native-gui.md` and a platfo
 
 When delivering, report:
 
-1. Capability notes: API/AX/DOM/pixels/coordinates, and background vs foreground.
-2. State table with signals and allowed actions.
-3. Action recipes with verify steps.
-4. Invariants and budgets.
-5. Test list and last result.
-6. Known limitations and states intentionally not covered.
+1. Accepted input forms, the resolver, and its failure states.
+2. Capability notes: API/AX/DOM/pixels/coordinates, and background vs foreground.
+3. Data fidelity: whether the interface truncates, the exact marker, and how completeness is recorded.
+4. State table with signals and allowed actions.
+5. Action recipes with verify steps.
+6. Invariants and budgets.
+7. Test list and last result.
+8. Known limitations and states intentionally not covered.
 
 ## Worked example
 
@@ -250,8 +267,11 @@ The optional `ths-state-machine-intel-mac14` desktop example (same skills root, 
 - `references/review.md` — dual review protocol, checklists, exit criteria
 - `references/portability.md` — site, browser/native adapter, machine, project, model, and language portability
 - `references/native-gui.md` — native desktop thinking: capability ladder, signals, actions, lifecycle, permissions, safety
-- `assets/templates/capability-matrix.md` — capability questions before states
-- `assets/templates/state-table.md` — blank table
+- `assets/templates/capability-matrix.md` — capability questions before states, including data fidelity
+- `assets/templates/state-table.md` — blank state table, with transport rows
+- `assets/templates/schema.md` — record fields, provenance, completeness, diff key
+- `assets/templates/input-template.md` — accepted inputs, resolver, failure states
+- `assets/templates/known-issues.md` — seeded issue log (interface limits, transport, environment, corrections)
 - `assets/templates/classify.py` — classifier skeleton
 - `assets/templates/test_classify.py` — smoke test for the web template
 - `assets/templates/probe.js` — browser probe skeleton

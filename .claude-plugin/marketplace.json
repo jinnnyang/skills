@@ -16,6 +16,7 @@
       "strict": false,
       "skills": [
         "skills/browser/chrome-cdp",
+        "skills/browser/douyin-to-wiki",
         "skills/browser/douyin-web-state-machine",
         "skills/browser/ego-browser",
         "skills/browser/jike-web-state-machine",
