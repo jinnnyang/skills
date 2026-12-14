@@ -3,7 +3,7 @@
 ## 来源
 
 - 上游：https://github.com/vercel-labs/agent-desktop（Apache-2.0）
-- vendored：`skills/agent-desktop/SKILL.md`，2026-12-04；CLI 版本 1.4.0（npm `agent-desktop`）
+- vendored：`skills/agent-desktop/SKILL.md`，2026-12-04；2026-12-14 从本机安装副本回收（约上游 v1.4.1 文本，CLI 版本 1.4.0~1.4.1）
 - 详见 [VENDORED.md](VENDORED.md)
 
 ## 触发

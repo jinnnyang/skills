@@ -13,6 +13,8 @@ metadata:
 
 # GitHub 仓库内容读取（三源 Pull + 分段 Read/Edit）
 
+> 更新已有调研笔记 / 需要精确清单（技能列表、版本号、目录）时的补充流程与 ground-truth API 命令：见 `references/notes-update-ground-truth.md`。
+
 为大型 GitHub 仓库拉取**仓库理解资料**，然后按「章节 / 行区间」分段读取或编辑，**避免把整份大文档一次性塞进上下文**。
 
 支持三个数据源，产物互补：

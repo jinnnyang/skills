@@ -15,6 +15,28 @@ metadata:
 
 Complete guide for managing the PR lifecycle. Each section shows the `gh` way first, then the `git` + `curl` fallback for machines without `gh`.
 
+## Picking the base repo
+
+When a change makes sense only in a fork (it points default config at the fork's own release page, installs fork-only assets, or otherwise depends on fork-only infrastructure), open the PR in the fork against the fork's base branch. Do not silently retarget an upstream repo whose maintainers would reject it, and do not stall on a clarify prompt for the destination when the change's own content already answers it — state the choice and the one-line reason in the reply instead.
+
+## Before you commit: which branch?
+
+Decide the PR's base branch BEFORE committing. A commit landed directly on a shared branch (`main`) produces an empty-diff PR against that same branch — the head already contains the base.
+
+To recover when you already committed to the branch that should be the base:
+
+```bash
+PARENT=$(git rev-parse <bad-commit>^)
+git switch -c feat/<topic> "$PARENT"    # branch off the pre-commit commit
+git cherry-pick <bad-commit>            # replay the work there
+git branch -f <base> "$PARENT"          # move the local base back
+git push --force-with-lease=<base>:<sha-the-remote-actually-has> origin "$PARENT":<base>
+```
+
+`--force-with-lease` takes `<ref>:<expected-remote-sha>`; fetch first and use the sha the remote reports so the push aborts if someone else moved it. Never force-push a base branch without it.
+
+Confirm the PR carries the change you think it does: `gh pr view <n> --json files,mergeable` — `files` should list exactly your edits, and `mergeable` should not be `UNKNOWN`.
+
 ## Prerequisites
 
 - Authenticated with GitHub (see `github-auth` skill)
@@ -30,10 +52,10 @@ else
   AUTH="git"
   # Ensure we have a token for API calls
   if [ -z "$GITHUB_TOKEN" ]; then
-    if [ -f ~/.hermes/.env ] && grep -q "^GITHUB_TOKEN=" ~/.hermes/.env; then
-      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" ~/.hermes/.env | head -1 | cut -d= -f2 | tr -d '\n\r')
+    if _hermes_env="${HERMES_HOME:-$HOME/.hermes}/.env"; [ -f "$_hermes_env" ] && grep -q "^GITHUB_TOKEN=" "$_hermes_env"; then
+      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_hermes_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(grep "github.com" ~/.git-credentials 2>/dev/null | head -1 | sed 's|https://[^:]*:\([^@]*\)@.*|\1|')
+      GITHUB_TOKEN=$(uv run python "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/git-credential-token.py")
     fi
   fi
 fi
@@ -173,7 +195,7 @@ SHA=$(git rev-parse HEAD)
 curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/status \
-  | python3 -c "
+  | python -c "
 import sys, json
 data = json.load(sys.stdin)
 print(f\"Overall: {data['state']}\")
@@ -184,7 +206,7 @@ for s in data.get('statuses', []):
 curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/check-runs \
-  | python3 -c "
+  | python -c "
 import sys, json
 data = json.load(sys.stdin)
 for cr in data.get('check_runs', []):
@@ -200,7 +222,7 @@ for i in $(seq 1 20); do
   STATUS=$(curl -s \
     -H "Authorization: token $GITHUB_TOKEN" \
     https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/status \
-    | python3 -c "import sys,json; print(json.load(sys.stdin)['state'])")
+    | python -c "import sys,json; print(json.load(sys.stdin)['state'])")
   echo "Check $i: $STATUS"
   if [ "$STATUS" = "success" ] || [ "$STATUS" = "failure" ] || [ "$STATUS" = "error" ]; then
     break
@@ -234,7 +256,7 @@ BRANCH=$(git branch --show-current)
 curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   "https://api.github.com/repos/$OWNER/$REPO/actions/runs?branch=$BRANCH&per_page=5" \
-  | python3 -c "
+  | python -c "
 import sys, json
 runs = json.load(sys.stdin)['workflow_runs']
 for r in runs:
@@ -319,7 +341,7 @@ Merge methods: `"merge"` (merge commit), `"squash"`, `"rebase"`
 PR_NODE_ID=$(curl -s \
   -H "Authorization: token $GITHUB_TOKEN" \
   https://api.github.com/repos/$OWNER/$REPO/pulls/$PR_NUMBER \
-  | python3 -c "import sys,json; print(json.load(sys.stdin)['node_id'])")
+  | python -c "import sys,json; print(json.load(sys.stdin)['node_id'])")
 
 curl -s -X POST \
   -H "Authorization: token $GITHUB_TOKEN" \
