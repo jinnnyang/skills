@@ -26,6 +26,7 @@
         "skills/browser/qr-login-relay",
         "skills/browser/xhs-session-state-machine",
         "skills/communication/agentmail",
+        "skills/communication/mail-139",
         "skills/creative/human-signal",
         "skills/design/html-page",
         "skills/design/visualization",

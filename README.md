@@ -58,7 +58,8 @@ skills/
 │   │   ├── wechat-ilink/            # 微信 iLink Bot 网关控制面（自研）
 │   │   └── pc-optimizer/            # 电脑清理与性能优化（vendor 自 Doubao，仅个人内部使用）
 │   ├── communication/
-│   │   └── agentmail/               # agent 自有托管邮箱（vendor 自 Hermes 可选技能, MIT）：收发/线程/OTP/webhook
+│   │   ├── agentmail/               # agent 自有托管邮箱（vendor 自 Hermes 可选技能, MIT）：收发/线程/OTP/webhook
+│   │   └── mail-139/                # 139 邮箱 IMAP/SMTP 收发（自研，Python 标准库）：列信/搜索/读信/附件/发信
 │   ├── creative/
 │   │   └── human-signal/            # 去 AI 味写作（vendor 自 Doubao 桌面端技能，仅个人内部使用）
 │   ├── design/
