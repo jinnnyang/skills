@@ -37,10 +37,13 @@ python3 scripts/douyin_to_wiki.py plan --root data/creator_<name>
 # 3. archive media/notes through the douyin skill
 python3 scripts/douyin_to_wiki.py archive --root data/creator_<name> --limit 20
 
-# 4. optional: merge short videos for one Qianwen upload, split back
+# 4. merge short videos, upload/export via Qianwen helper, split back
 python3 scripts/douyin_to_wiki.py transcribe prepare --root data/creator_<name> --limit 10
 #    add --rebatch to include IDs already merged into a previous batch
-#    upload the produced batch .m4a with qianwen-audioread-web-state, export 原文.md
+python3 scripts/douyin_to_wiki.py transcribe run --root data/creator_<name>
+#    default: latest transcribe/batch-*; --batch-dir <dir> selects one
+#    --dry-run prints the Qianwen manifest; requires a logged-in ego-browser
+#    manual one-off split:
 python3 scripts/douyin_to_wiki.py transcribe split --root data/creator_<name> \
   --mapping <batch>/mapping.json --transcript <原文.md>
 
@@ -74,6 +77,7 @@ python3 scripts/douyin_to_wiki.py status --root data/creator_<name>
 - `archive`: treats an item as missing when either its metadata row is absent **or** `media/<id>/video.mp4` is gone; existing media is skipped. IDs already `RAW`/`QUEUED` or present in any wiki `raw/sources` are excluded from the download queue (`skipped_wiki_raw`).
 - `transcribe prepare`: skips IDs already merged into a completed batch (a batch dir with `batches.json`). `--rebatch` overrides. A failed merge leaves no `batches.json`, so those IDs are retried.
 - `transcribe split`: rewrites the same per-item transcript files; rerunning does not duplicate them.
+- `transcribe run`: skips batches whose transcripts are already complete; the underlying Qianwen helper skips existing `<title>/原文.md` exports before uploading, and chunks uploads to at most 10 files so every record stays in the page's recent-10 list.
 - `wiki import`: compares the generated body with the existing raw file. Identical → skipped (`skipped_identical`); changed → updated (`updated`); absent → written. A `video-<id>.md` found in any other `raw/sources/*` subdir also skips the item (`skipped_elsewhere`). Only real changes reach `rescan`.
 - `wiki verify`: moves `RAW → QUEUED` only when the queue is empty and has no failures; repeated runs mark nothing.
 - `rescan`: file-snapshot driven; identical raw files are not enqueued again.
@@ -91,13 +95,14 @@ data/creator_<name>/
   notes/<id>/...
   transcripts/<id>.md
   transcribe/batch-.../        # merge output + mapping
+  transcribe/batch-.../qwen-exports/<title>/原文.md  # Qianwen export (transcribe run)
   raw/<id>                     # local staging for wiki raw (optional)
 ```
 
 ## Reuse policy
 
 - Media download, metadata rebuild, note archiving: `douyin-web-state-machine/scripts/archive_folder.py`.
-- Merge/split: `qianwen-audioread-web-state/scripts/batch_folder.py` and `split_transcript.py`.
+- Merge/split/upload: `qianwen-audioread-web-state/scripts/batch_folder.py`, `split_transcript.py`, and `batch_upload_export.py` (+ `.js`).
 - Wiki import: `llm-wiki-admin` (`rescan`, `page`, `queue`).
 - This skill must not copy selectors, API params, or the state policy from those skills.
 
@@ -108,5 +113,5 @@ data/creator_<name>/
   `ffmpeg` on PATH, `FFMPEG_BINARY`, `imageio_ffmpeg.get_ffmpeg_exe()`, or the binary bundled in
   `~/.prime/agent/kernel-venv/.../imageio_ffmpeg/binaries/`. `--ffmpeg` overrides. System
   `/usr/bin/python3` has no `imageio_ffmpeg`; that is why a bare `python3` run can report ffmpeg missing.
-- Qianwen upload is agent-driven; this skill stops after producing the batch and after splitting.
+- `transcribe run` drives Qianwen through `batch_upload_export.py`, still requiring a logged-in ego-browser; if the upload fails or a record is not visible in Qianwen's recent-10 list, export cannot be recovered from the list and the batch must be retried.
 - The wiki ingest queue may be busy with another project; `QUEUED` can wait.

@@ -39,7 +39,9 @@ snapshot preserves them; a new `collect` recomputes them.
 - Video: `transcribe prepare` calls `batch_folder.py` with a manifest (`file,title,aweme_id`),
   merges short videos into one batch, and prefixes each segment with the nonce marker `哔啵`.
   Boundaries come from `mapping.json` (`content_start/end`), never from the ASR's spelling of
-  the marker. Upload one batch at a time with the qianwen skill.
+  the marker. `transcribe run` passes the prepared batch audio to
+  `qianwen-audioread-web-state/scripts/batch_upload_export.py`, which uploads <=10 files per chunk,
+  waits for each export, saves `qwen-exports/<title>/原文.md`, then splits every batch.
 - After exporting `原文.md`, `transcribe split` calls `split_transcript.py`; paragraphs are
   assigned by time overlap, and a paragraph spanning two videos appears in both with a
   "（跨段）" note. `split-report.json` reports `uncovered`, `low_coverage`, `shared_blocks`,
@@ -75,6 +77,7 @@ snapshot preserves them; a new `collect` recomputes them.
 | `plan` | phases rebuilt from disk; diff kept for the same snapshot |
 | `archive` | missing = no metadata row **or** no `media/<id>/video.mp4`; existing files and wiki-RAW ids skipped |
 | `transcribe prepare` | IDs in a completed batch (`batches.json`) skipped; `--rebatch` overrides |
+| `transcribe run` | completed batches skipped; helper skips existing exports before upload; <=10 files per upload chunk |
 | `transcribe split` | same output names; rerun overwrites |
 | `wiki import` | identical body skipped; changed body updated; same id under another `raw/sources` subdir skipped |
 | `wiki verify` | only marks QUEUED when queue is empty and failure-free |

@@ -356,6 +356,42 @@ def needs_transcription(row: dict) -> bool:
             and not row.get("transcript"))
 
 
+def transcript_files_complete(batch_path: Path, mapping_path: Path) -> bool:
+    mapping = load_json(mapping_path, []) or []
+    if not mapping:
+        return False
+    out_dir = batch_path / "transcripts"
+    for i, row in enumerate(mapping, 1):
+        if not transcript_match(row, i, out_dir):
+            return False
+    return True
+
+
+def split_batch_transcript(root: Path, mapping_path: str, transcript_path: str,
+                           out_dir: Path, manifest: dict) -> tuple[subprocess.CompletedProcess, dict]:
+    proc = run([sys.executable, str(QIANWEN_SKILL / "scripts" / "split_transcript.py"),
+                "--mapping", mapping_path, "--transcript", transcript_path,
+                "--out-dir", str(out_dir)], timeout=300)
+    if proc.returncode != 0:
+        return proc, {}
+    mapping = load_json(Path(mapping_path), []) or []
+    by_id = {}
+    for i, row in enumerate(mapping, 1):
+        aweme_id = row.get("aweme_id")
+        if not aweme_id:
+            continue
+        match = transcript_match(row, i, out_dir)
+        if match:
+            by_id[aweme_id] = match
+    for aweme_id, path in by_id.items():
+        row = manifest.setdefault("items", {}).get(aweme_id)
+        if row is not None:
+            row["phase"] = "TEXT"
+            row["transcript"] = str(path)
+    write_json(root / "manifest.json", manifest)
+    return proc, by_id
+
+
 def cmd_transcribe(args) -> int:
     root = Path(args.root).expanduser()
     if args.action == "prepare":
@@ -417,30 +453,89 @@ def cmd_transcribe(args) -> int:
         if not args.mapping or not args.transcript:
             raise SystemExit("--mapping and --transcript are required for split")
         out_dir = Path(args.out_dir or (root / "transcripts")).expanduser()
-        proc = run([sys.executable, str(QIANWEN_SKILL / "scripts" / "split_transcript.py"),
-                    "--mapping", args.mapping, "--transcript", args.transcript,
-                    "--out-dir", str(out_dir)], timeout=300)
+        manifest = load_json(root / "manifest.json") or {"items": {}}
+        proc, by_id = split_batch_transcript(root, args.mapping, args.transcript, out_dir, manifest)
         sys.stdout.write(proc.stdout or "")
         if proc.returncode != 0:
+            if proc.stderr:
+                sys.stderr.write(proc.stderr)
             return proc.returncode
-        mapping = load_json(Path(args.mapping), [])
-        by_id = {}
-        for i, row in enumerate(mapping, 1):
-            aweme_id = row.get("aweme_id")
-            if not aweme_id:
-                continue
-            # split_transcript names files by mapping index: NNN_<stem>.md.
-            match = transcript_match(row, i, out_dir)
-            if match:
-                by_id[aweme_id] = match
-        manifest = load_json(root / "manifest.json") or {"items": {}}
-        for aweme_id, path in by_id.items():
-            if aweme_id in manifest["items"]:
-                manifest["items"][aweme_id]["phase"] = "TEXT"
-                manifest["items"][aweme_id]["transcript"] = str(path)
-        write_json(root / "manifest.json", manifest)
         print(json.dumps({"ok": True, "split": len(by_id), "out": str(out_dir)}, ensure_ascii=False, indent=2))
         return 0
+    if args.action == "run":
+        batch_dir = Path(args.batch_dir).expanduser() if args.batch_dir else None
+        if not batch_dir:
+            candidates = sorted(p for p in (root / "transcribe").glob("batch-*") if (p / "batches.json").exists())
+            if not candidates:
+                raise SystemExit("no prepared batch; run transcribe prepare first")
+            batch_dir = candidates[-1]
+        batch_dir = batch_dir.resolve()
+        payload = load_json(batch_dir / "batches.json", {}) or {}
+        batches = payload.get("batches", []) if isinstance(payload, dict) else payload
+        if not batches:
+            raise SystemExit(f"batches.json missing or empty: {batch_dir / 'batches.json'}")
+        export_dir = Path(args.export_dir).expanduser().resolve() if args.export_dir else (batch_dir / "qwen-exports")
+        m = re.search(r"batch-(\d{8})", batch_dir.name)
+        date_tag = m.group(1) if m else time.strftime("%Y%m%d")
+        root_label = root.name[8:] if root.name.startswith("creator_") else root.name
+        qwen_items = []
+        batch_info = []
+        skipped_complete = []
+        for b in batches:
+            name = b["batch"]
+            bpath = batch_dir / name
+            mapping = b.get("mapping") or str(bpath / "mapping.json")
+            audio = b.get("audio") or str(bpath / f"{name}.m4a")
+            title = f"{root_label}-{name}-{date_tag}"
+            batch_info.append({"name": name, "title": title, "mapping": mapping,
+                               "audio": audio, "path": bpath})
+            if transcript_files_complete(bpath, Path(mapping)):
+                skipped_complete.append(name)
+                continue
+            qwen_items.append({"title": title, "file": audio})
+        if not qwen_items:
+            print(json.dumps({"ok": True, "message": "all batches already split",
+                              "skipped_complete": skipped_complete}, ensure_ascii=False, indent=2))
+            return 0
+        manifest_path = batch_dir / "qwen-manifest.json"
+        write_json(manifest_path, qwen_items)
+        helper = QIANWEN_SKILL / "scripts" / "batch_upload_export.py"
+        if not helper.is_file():
+            raise SystemExit(f"qianwen batch helper missing: {helper}")
+        if args.dry_run:
+            print(json.dumps({"ok": True, "dry_run": True, "batch_dir": str(batch_dir),
+                              "export_dir": str(export_dir), "items": qwen_items,
+                              "skipped_complete": skipped_complete}, ensure_ascii=False, indent=2))
+            return 0
+        proc = run([sys.executable, str(helper), "--manifest", str(manifest_path),
+                    "--out-dir", str(export_dir), "--chunk-size", str(args.chunk_size)],
+                   timeout=args.timeout)
+        sys.stdout.write(proc.stdout or "")
+        if proc.stderr:
+            sys.stderr.write(proc.stderr)
+        helper_ok = proc.returncode == 0
+        manifest = load_json(root / "manifest.json") or {"items": {}}
+        split_results = {}
+        for info in batch_info:
+            name = info["name"]
+            title = info["title"]
+            bpath = info["path"]
+            transcript = export_dir / title / "原文.md"
+            if not transcript.exists():
+                split_results[name] = {"ok": False, "reason": "missing export"}
+                continue
+            out_dir = bpath / "transcripts"
+            sproc, by_id = split_batch_transcript(root, info["mapping"], str(transcript), out_dir, manifest)
+            result = {"ok": sproc.returncode == 0 and bool(by_id), "split": len(by_id), "out": str(out_dir)}
+            if sproc.returncode != 0:
+                result["error"] = (sproc.stderr or sproc.stdout or "")[-500:]
+            split_results[name] = result
+        all_ok = all(v.get("ok") for v in split_results.values()) if split_results else True
+        print(json.dumps({"ok": bool(helper_ok and all_ok), "batch_dir": str(batch_dir),
+                          "export_dir": str(export_dir), "helper_exit": proc.returncode,
+                          "skipped_complete": skipped_complete,
+                          "batches": split_results}, ensure_ascii=False, indent=2))
+        return 0 if (helper_ok and all_ok) else 1
     raise SystemExit(f"unknown transcribe action: {args.action}")
 
 
@@ -582,7 +677,8 @@ def main() -> int:
     p.set_defaults(func=cmd_status)
 
     p = sub.add_parser("transcribe", help="merge short videos to one batch and split the transcript")
-    p.add_argument("action", choices=["prepare", "split"])
+    p.add_argument("action", choices=["prepare", "split", "run"],
+                   help="prepare: merge audio; split: split one transcript; run: upload/export via qianwen helper and split all batches")
     p.add_argument("--root", required=True)
     p.add_argument("--limit", type=int, default=10)
     p.add_argument("--mapping", default="")
@@ -590,6 +686,10 @@ def main() -> int:
     p.add_argument("--out-dir", default="")
     p.add_argument("--ffmpeg", default="")
     p.add_argument("--rebatch", action="store_true", help="include IDs already merged into a previous batch")
+    p.add_argument("--batch-dir", default="", help="run: prepared batch directory (default: latest under transcribe/)")
+    p.add_argument("--export-dir", default="", help="run: where qianwen exports land (default: <batch-dir>/qwen-exports)")
+    p.add_argument("--chunk-size", type=int, default=10, help="run: qianwen upload chunk size (max 10)")
+    p.add_argument("--dry-run", action="store_true", help="run: print qianwen manifest without opening the browser")
     p.add_argument("--timeout", type=int, default=3600)
     p.set_defaults(func=cmd_transcribe)
 

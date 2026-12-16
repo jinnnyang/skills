@@ -205,6 +205,20 @@ def test_needs_transcription_uses_transcript_not_phase():
     assert not w.needs_transcription({"type": "note", "phase": "RAW"})
 
 
+def test_transcript_files_complete():
+    with tempfile.TemporaryDirectory() as d:
+        batch = Path(d) / "batch-01"
+        batch.mkdir()
+        mapping = batch / "mapping.json"
+        mapping.write_text(json.dumps([{"index": 1, "aweme_id": "1"}]))
+        assert not w.transcript_files_complete(batch, mapping)
+        out = batch / "transcripts"
+        out.mkdir()
+        (out / "001_x.md").write_text("body")
+        assert w.transcript_files_complete(batch, mapping)
+        assert not w.transcript_files_complete(batch, batch / "missing.json")
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
