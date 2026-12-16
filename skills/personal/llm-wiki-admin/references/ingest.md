@@ -143,6 +143,17 @@ llm-wiki-admin retry-failed --limit 10 --yes --restart
 
 `--restart` stops the container, re-reads the queue, rewrites it, then starts the container. Without `--restart`, the CLI refuses to edit while the container is running; use the UI Retry button or stop the container first.
 
+## Stuck processing tasks
+
+If `queue` shows tasks stuck in `processing` and the queue file has not changed for several minutes, reset the stuck tasks to `pending`:
+
+```bash
+llm-wiki-admin --project <name> queue reset-processing --dry-run
+llm-wiki-admin --project <name> queue reset-processing --yes --restart
+```
+
+The command backs up the queue, resets every `processing` task to `pending`, and restarts the container. It refuses to edit a running queue without `--restart`. Do not reset repeatedly in a loop; wait a few minutes for the restarted app to pick the tasks up. If the same tasks stall again, inspect their source files and the provider error instead of retrying blindly.
+
 ## Pause / cancel
 
 The UI queue footer has **Pause** and **Cancel all**. Pausing is safer than editing the queue while the app runs. A provider usage limit also triggers an automatic pause/resume in the app.

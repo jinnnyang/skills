@@ -176,6 +176,8 @@ def _safe_wiki_path(path: str) -> str:
 
 
 def cmd_queue(args: argparse.Namespace) -> int:
+    if getattr(args, "action", None) == "reset-processing":
+        return cmd_queue_reset_processing(args)
     stats = _queue_stats(_queue())
     if args.json:
         print(json.dumps({
@@ -202,6 +204,58 @@ def cmd_queue(args: argparse.Namespace) -> int:
             print(f"  - {t.get('sourcePath')}  [{t.get('retryCount', 0)} retries]")
             print(f"    {(t.get('error') or '')[:300]}")
     return 0
+
+
+def cmd_queue_reset_processing(args: argparse.Namespace) -> int:
+    queue = _queue()
+    processing = [t for t in queue if t.get("status") == "processing"]
+    if not processing:
+        print("No processing tasks.")
+        return 0
+    print(f"selected {len(processing)} processing task(s):")
+    for t in processing:
+        print(f"  - {t.get('sourcePath')}")
+    if args.dry_run or not args.yes:
+        print("dry run only. Re-run with --yes --restart to mark them pending.")
+        return 0
+    if not args.restart and _container_running():
+        raise RuntimeError(
+            "llm-wiki is running; editing the queue now can be overwritten. "
+            "Use --restart (stop, edit, start) or pause the queue in the UI first."
+        )
+
+    label = time.strftime("%Y%m%d-%H%M%S")
+    stopped = False
+    try:
+        if args.restart:
+            print("stopping llm-wiki before editing the queue...")
+            _run_compose("stop", CONTAINER)
+            stopped = True
+        # Re-read AFTER the app has stopped; the earlier snapshot may be stale.
+        queue = _queue()
+        processing = [t for t in queue if t.get("status") == "processing"]
+        if not processing:
+            print("No processing tasks after stopping; nothing to do.")
+            return 0
+        backup = _backup(QUEUE_PATH, label)
+        if backup:
+            print(f"queue backup: {backup}")
+        for t in processing:
+            t["status"] = "pending"
+            t["error"] = None
+        _write_json(QUEUE_PATH, queue)
+        print(f"marked {len(processing)} task(s) pending.")
+        if args.restart:
+            print("starting llm-wiki...")
+            _run_compose("up", "-d", CONTAINER)
+            stopped = False
+            print("restarted.")
+        else:
+            print("llm-wiki is stopped; start it to reload the queue.")
+        return 0
+    finally:
+        if stopped:
+            _run_compose("up", "-d", CONTAINER, check=False)
 
 
 def cmd_retry(args: argparse.Namespace) -> int:
@@ -538,9 +592,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_graph.add_argument("--limit", type=int, default=100)
     p_graph.set_defaults(func=cmd_graph)
 
-    p_queue = sub.add_parser("queue", help="show ingest queue stats and failures")
+    p_queue = sub.add_parser("queue", help="show ingest queue stats, or reset stuck tasks")
+    p_queue.add_argument(
+        "action",
+        nargs="?",
+        choices=["reset-processing"],
+        help="reset-processing: mark tasks stuck in processing as pending (requires --restart when the app is running)",
+    )
     p_queue.add_argument("--json", action="store_true")
     p_queue.add_argument("--limit", type=int, default=20)
+    p_queue.add_argument("--yes", action="store_true")
+    p_queue.add_argument("--dry-run", action="store_true")
+    p_queue.add_argument("--restart", action="store_true", help="stop/edit/start the container")
     p_queue.set_defaults(func=cmd_queue)
 
     p_retry = sub.add_parser("retry-failed", help="mark failed ingest tasks pending")

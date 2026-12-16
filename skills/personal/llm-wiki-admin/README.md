@@ -1,6 +1,6 @@
 # llm-wiki-admin
 
-LLM Wiki 服务的维护与查询技能：看 ingest 队列、重试失败任务、重扫来源、处理 Review、写/embed 页面、审计 slug、看容器日志、重启与备份；也提供 status/search/read/chat/files/graph。自包含，不依赖 `llm-wiki` 技能；`llm-wiki` 现为它的兼容别名。
+LLM Wiki 服务的维护与查询技能：看 ingest 队列、重试失败任务、重扫来源、处理 Review、写/embed 页面、审计 slug、看容器日志、重启与备份；也提供 status/search/read/chat/files/graph。自包含，不依赖 `llm-wiki` 技能。
 
 本文用 `<SKILL PATH>` 表示包含 `SKILL.md` 的技能目录；运行命令前替换为实际路径。
 
@@ -18,6 +18,8 @@ LLM Wiki 服务的维护与查询技能：看 ingest 队列、重试失败任务
 llm-wiki-admin queue
 llm-wiki-admin retry-failed --limit 10 --dry-run
 llm-wiki-admin retry-failed --limit 10 --yes --restart
+llm-wiki-admin queue reset-processing --dry-run
+llm-wiki-admin --project <name> queue reset-processing --yes --restart
 llm-wiki-admin rescan --yes
 llm-wiki-admin reviews list --status unresolved --limit 20
 llm-wiki-admin page embed wiki/concepts/example.md --yes
@@ -53,7 +55,7 @@ references/                 # ingest / reviews / pages / ops / public-access
 
 - 自包含，仅用 Python 标准库；Python 3.9+。
 - API 命令可在任何能访问 API 的机器上运行：`status/projects/profiles/files/read/search/chat/graph/rescan/reviews/page/ops health`。
-- 本地命令需要 Mac mini 的 Docker 与数据：`queue/retry-failed/ops logs/ops restart/ops backup/slug audit`。
+- 本地命令需要 Mac mini 的 Docker 与数据：`queue/retry-failed/queue reset-processing/ops logs/ops restart/ops backup/slug audit`。
 - 本地路径可用环境变量覆盖：`LLM_WIKI_ROOT`、`LLM_WIKI_PROJECT`、`LLM_WIKI_PROJECT_ROOT`、`LLM_WIKI_STATE_DIR`、`LLM_WIKI_QUEUE`、`LLM_WIKI_REVIEW`、`LLM_WIKI_APP_STATE`、`LLM_WIKI_COMPOSE_DIR`、`LLM_WIKI_CONTAINER`、`LLM_WIKI_BACKUP_DIR`。
 - 其他主机直接运行 `python3 <skill>/scripts/llm_wiki_admin.py ...`；Docker 只在本地命令需要。
 
@@ -62,7 +64,7 @@ references/                 # ingest / reviews / pages / ops / public-access
 - **默认只读**：修改操作需要用户明确要求；CLI 要求 `--yes` 时才执行。
 - **先备份再批量改**：retry 和 Review 操作会在状态文件旁写 `.bak-<timestamp>`。
 - **不删内容**：未经单独、明确指令和备份，不删除 `raw/sources` 或 `wiki/`。
-- **队列是 app 状态**：app 运行时直接编辑会被覆盖；优先 `retry-failed --restart` 或先在 UI 暂停。
+- **队列是 app 状态**：app 运行时直接编辑会被覆盖；优先 `retry-failed --restart` / `queue reset-processing --restart`，或先在 UI 暂停。
 - **Review resolve 只标记**：API 只把条目标为已解决，不创建概念页；页面创建仍在桌面 UI。
 - **页面写入限制在 `wiki/`**：CLI 拒绝其他路径；覆盖必须显式 `--allow-overwrite`。
 - **权限由服务端管理**：CLI 不再按 profile 强制只读，也没有 `--allow-public-write`；token/服务端策略负责限制写操作。`--yes` 只是确认，不是授权。

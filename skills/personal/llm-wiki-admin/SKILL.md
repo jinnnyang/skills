@@ -32,7 +32,7 @@ Administrative operations for the LLM Wiki service, plus read/search/chat helper
 
 - **Self-contained:** `scripts/llm_wiki.py` is bundled; no sibling skill is needed. The client uses only the Python standard library (Python 3.9+). The `llm-wiki` skill is now only a compatibility alias: its CLI and `import llm_wiki` load this implementation.
 - **API commands** work from any machine that can reach the API and has a config/token: `status`, `projects`, `profiles`, `config`, `files`, `read`, `search`, `chat`, `graph`, `rescan`, `reviews`, `page`, `ops health`.
-- **Local-only commands** need the Mac mini's Docker instance and data: `queue`, `retry-failed`, `ops logs`, `ops restart`, `ops backup`, `slug audit`.
+- **Local-only commands** need the Mac mini's Docker instance and data: `queue`, `queue reset-processing`, `retry-failed`, `ops logs`, `ops restart`, `ops backup`, `slug audit`.
 - Local paths can be overridden with environment variables:
   `LLM_WIKI_ROOT`, `LLM_WIKI_PROJECT`, `LLM_WIKI_PROJECT_ROOT`, `LLM_WIKI_STATE_DIR`, `LLM_WIKI_QUEUE`, `LLM_WIKI_REVIEW`, `LLM_WIKI_APP_STATE`, `LLM_WIKI_COMPOSE_DIR`, `LLM_WIKI_CONTAINER`, `LLM_WIKI_BACKUP_DIR`.
 - On another host, run `python3 <skill>/scripts/llm_wiki_admin.py ...` or create a small wrapper; Docker is only needed for local-only commands.
@@ -99,7 +99,7 @@ Switching `WIKI_PROJECT` pauses the other projects' ingest queues.
 1. **Read-only by default.** Mutations require an explicit user request and `--yes` where the CLI asks for it.
 2. **Back up before bulk edits.** Queue retry and review operations create a `.bak-<timestamp>` next to the state file.
 3. **Never delete `raw/sources` or `wiki/` content** without a separate, explicit instruction and a backup.
-4. **Queue is app state.** Editing it while the app runs can be overwritten. Prefer `retry-failed --restart` or pause the queue in the UI first.
+4. **Queue is app state.** Editing it while the app runs can be overwritten. Prefer `retry-failed --restart` / `queue reset-processing --restart`, or pause the queue in the UI first.
 5. **Review resolve is mark-only.** The API marks an item resolved; it does **not** create a concept page. Page creation still happens in the desktop UI.
 6. **Page writes stay under `wiki/`.** The CLI rejects other paths; `--allow-overwrite` must be explicit.
 7. **One project at a time.** These admin commands target `math-reference` unless `--project` is given. `queue`, `retry-failed` and `slug audit` now resolve `--project` to that project's local state; `queue` prints the path it read.
@@ -111,6 +111,7 @@ Switching `WIKI_PROJECT` pauses the other projects' ingest queues.
 |---|---|
 | Add documents / import a folder | Copy into `raw/sources/` preserving structure, then `llm-wiki-admin rescan --yes`; verify queue. See `references/ingest.md`. |
 | “Queue is stuck / how many failed?” | `llm-wiki-admin queue`; inspect `failed`; see `references/ingest.md`. |
+| Stuck `processing` tasks | `llm-wiki-admin --project <name> queue reset-processing --dry-run`, then `--yes --restart`. |
 | Retry failures | `llm-wiki-admin retry-failed --limit N --dry-run`, then `--yes --restart`. |
 | Review items / concept pages | `llm-wiki-admin reviews list`; resolve only after the user decides. See `references/reviews.md`. |
 | Write or embed a page | `llm-wiki-admin page write/embed`. See `references/pages.md`. |
