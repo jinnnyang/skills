@@ -24,6 +24,17 @@ If ingest fails with `LLM request failed after 3 retries: error sending request 
 - Use an IP, not a single-label hostname (e.g. `http://100.96.1.198:7897`), then `docker compose up -d`.
 - The current project is `WIKI_PROJECT` in `.env`; the entrypoint rewrites `lastProject` on every start. Edit `.env` and restart to switch projects.
 
+## Queue stuck in processing
+
+Symptom: `llm-wiki-admin --project <name> queue` shows 3 tasks in `processing`, `wiki/sources` stops growing, and the queue file mtime does not change for several minutes. Cause: the app's in-flight generation stalls or loses its provider connection; the tasks never move on.
+
+```bash
+llm-wiki-admin --project <name> queue reset-processing --dry-run
+llm-wiki-admin --project <name> queue reset-processing --yes --restart
+```
+
+This stops the container, backs up `ingest-queue.json`, resets every `processing` task to `pending`, and starts the container again. Check again after a few minutes; if the same tasks stall repeatedly, inspect their raw sources and the provider error instead of resetting in a loop.
+
 ## Stalled ingest: resume checkpoint never confirms
 
 Symptom: one queue task keeps failing with `Generation resume returned no complete wiki file and did not confirm completion.` even after `retryCount` 3–5; other tasks finish, and `wiki/sources` already contains the page.
