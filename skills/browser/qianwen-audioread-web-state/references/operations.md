@@ -6,11 +6,14 @@
 ## 0. 会话初始化
 
 ```js
-// 后续脚本：复用已知的 space id
+// 同一会话内可复用合法的 space id；跨 ego-browser 调用时 space 可能过期。
 const task = await taskSpace(<SPACE ID>);
 const page = task.page("p1");
-// 仅首次：const task = await taskSpace("qianwen audioread"); 用 task.spaceId 记下 id
+// 无人值守的批量任务：在同一份 nodejs 脚本内创建 taskSpace("qwen batch " + Date.now())，
+// 完成上传+等待+导出后再退出，不依赖跨进程复用 space。
 ```
+
+**task space 会过期（实测）**：两次独立的 `ego-browser nodejs` 调用之间，命名 task space 可能返回 `task space not found`。长期批处理用一次性的完整脚本，把 space 创建、上传、等待、导出放在同一次调用里；脚本开头 `goto` audioread 重建页面状态。
 
 ```python
 import sys
@@ -196,6 +199,26 @@ await page.keyboard.press("Enter");
 
 读页面上的 `1/N` 计数；不要用 JS 改 input.value（React 不认）。
 
+## 4.5 批量上传 + 等待 + 逐条导出原文（helper）
+
+当有多份音频/视频要连续转写并导出 `原文.md` 时，用 helper 而不是临时拼多段脚本：
+
+```bash
+python3 <SKILL PATH>/scripts/batch_upload_export.py \
+  --manifest /abs/batches.json \
+  --out-dir /abs/exports/run-name
+```
+
+或用 `--item "标题=/abs/file.m4a"` 重复指定。manifest 是 `[{"title":..., "file":...}]`（或 `{"items":[...]}`）。
+
+- 输出：`<out>/<title>/原文.md`，以及 `<out>/qwen-batch-report.json`。
+- **默认每批 10 个文件**（`--chunk-size 1..10`）。千问页面只显示最近 10 条记录；一批超过 10 条时，最早上传的记录会从列表消失，无法再从页面打开导出。隐藏记录即使仍在云端，也看不到、点不到；只能重新上传或保留已有详情 URL。
+- **导出成功按文件出现判断**：浏览器下载完成会在 `~/Downloads` 出现新的 `标题_原文.md`（重名时可能是 `标题_原文 (1).md`）；helper 比较导出前后的 mtime/文件名，等待文件出现并落盘后再移动到输出目录。不要只等「导出成功」toast——实测 toast 有时不出现，文件已经落盘。
+- **就绪要等导读/原文真正生成**：列表行有 `时长>0` 甚至导出按钮可用，都不保证导读/原文已完成（实测刚解析完时导出会静默不落盘）。helper 打开详情后等待页面出现 `全文概要`/`章节速览` 且不再含 `关键词处理中/回顾处理中/生成中/解析中`，再等「导出」按钮未 disabled 才点击导出。
+- **幂等**：目标 `<out>/<title>/原文.md` 已存在且非空时跳过导出。
+- **失败的标题会留在 report**：`status` 为 `failed` / `error`；不要默默当成功，后续用新标题重试或单独处理。
+- 文件名/标题不要重复；同标题会在列表产生多行，导出时按最新非失败行处理，旧失败行可能残留。
+
 ## 5. 导出 导读/脑图/原文 三份 md
 
 前提：在详情页。
@@ -302,6 +325,8 @@ await page.waitForFunction(() => document.body.innerText.includes("导出成功"
 ```
 
 > 实测 2026-12-14：同一浮层勾选 `原文 + 导读 + 脑图` 后点一次导出，实际只落盘 `原文.md` 和 `导读.md`；`脑图` 需要重新打开浮层、只勾 `脑图`、再导出一次。下载文件在点击后 5–15 秒才出现，先等再判断失败。
+
+> 实测 2026-12-15：点导出后「导出成功」toast 可能不出现，但文件已经出现在 `~/Downloads`。等待时优先轮询文件系统的新文件/更新时间（并确认大小 >0），不要仅凭 toast 判断成功或超时重试。
 
 导出完成后，把三个 md 移进技能目录，作为自包含结果缓存：
 

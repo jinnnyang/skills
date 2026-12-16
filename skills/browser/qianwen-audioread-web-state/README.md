@@ -19,6 +19,7 @@ cd "<SKILL PATH>"
 python3 scripts/batch_folder.py "/path/to/folder" --out-dir /tmp/qwen-batch --max-minutes 60
 python3 scripts/split_transcript.py --mapping /tmp/qwen-batch/batch-01/mapping.json \
   --transcript "/path/to/原文.md" --out-dir /tmp/qwen-batch/batch-01/transcripts
+python3 scripts/batch_upload_export.py --manifest /abs/batches.json --out-dir /abs/exports/run
 python3 scripts/test_qianwen_state.py
 python3 scripts/test_batch_folder.py
 ```
@@ -47,6 +48,8 @@ exports/                 # 本地导出结果（按记录分目录；内容不�
 - **预算**：每会话 ≤3 次上传、≤10 次打开、≤5 次导出、≤3 次删除、≤30 分钟；超了即停。
 - **不走后端 API**：直接调 `api.qianwen.com` 会返回 `NOT_LOGIN`，状态以 DOM 为准。
 - **容量**：音频 >500MB 或视频 >6GB 先压缩或分更多批。
+- **列表只显示最近 10 条记录**：批量上传/导出按 ≤10 条分批（`batch_upload_export.py --chunk-size` 默认 10）；更早的记录从页面消失，无法点开导出。
+- **导出成功看文件**：点导出后以 `~/Downloads` 出现新文件为准，不要只等「导出成功」toast。
 
 ## 验证
 

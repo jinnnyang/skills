@@ -31,10 +31,10 @@ description: 用 ego-browser 操作千问「音视频速读」(qianwen.com/disco
 4. **上传只处理用户给的文件**：先过 `check_upload_gate`；批量上传要单独确认；正在上传时不再点「确认」。
 5. **删除必须过门禁**：先列出标题+时间并得到用户明确确认，再核对界面弹窗文案，只点一次「确定删除」；结果未知不重试。
 6. **不走 API**：直接 `page.fetch` 调 `api.qianwen.com` 会返回 `NOT_LOGIN`；状态以 DOM 为准。
-7. **轮询状态，不靠固定睡眠**：用 `waitForFunction` / 定时读 DOM；只对渲染条件做固定等待。
+7. **轮询状态，不靠固定睡眠**：用 `waitForFunction` / 定时读 DOM；只对渲染条件做固定等待。导出完成以文件系统出现新文件为准，不要只等 toast。跨独立 `ego-browser nodejs` 调用不要依赖复用 task space（会过期）；批处理在同一个完整脚本里创建 space 并完成上传、等待、导出。
 8. **预算**：每次会话 ≤3 次上传、≤10 次打开、≤5 次导出、≤3 次删除、≤30 分钟；超了就停。
 9. **浏览器权限提示**（如「允许下载多个文件」）→ 交给用户处理，不绕过。
-10. **列表是工作队列，不是档案库**：导出并核对 `<SKILL PATH>/exports/<日期>_<标题>/` 里的三份 md 后，按删除门禁清理云端记录；这个导出目录才是结果缓存。不要清理尚未导出或用户没确认的记录。
+10. **列表是工作队列，不是档案库**：导出并核对 `<SKILL PATH>/exports/<日期>_<标题>/` 里的三份 md 后，按删除门禁清理云端记录；这个导出目录才是结果缓存。不要清理尚未导出或用户没确认的记录。注意页面只显示最近 10 条记录（`最近记录 +N` 只是计数，不能展开）；批量上传每批不超过 10 条，否则旧记录会从列表消失。
 11. **零碎录音默认合并**：输入是一个目录时，先走 `scripts/batch_folder.py`；不要逐条上传短文件，除非用户明确要求每条独立记录。合并段之间用固定非词标记，逐文件边界以 mapping 为准。
 
 ## 快速开始
@@ -90,6 +90,21 @@ print(q.list_records(dom))
 完整信号、优先级和边界见 `references/states.md`。
 
 ## 主要流程
+
+### 批量上传 + 导出 helper
+
+需要连续处理多个音频并逐条导出 `原文.md` 时：
+
+```bash
+python3 <SKILL PATH>/scripts/batch_upload_export.py \
+  --manifest /abs/batches.json \
+  --out-dir /abs/exports/run-name
+```
+
+- manifest：`[{"title": "...", "file": "/abs/a.m4a"}]`；也可重复 `--item "标题=/abs/file"`。
+- 每批最多 10 个文件（`--chunk-size` 默认 10），因为页面只显示最近 10 条记录。
+- 输出 `<out>/<title>/原文.md` 与 `<out>/qwen-batch-report.json`；导出成功按 `~/Downloads` 出现新文件判断，不只看 toast。
+- 详情和参数见 `references/operations.md` 第 4.5 节。
 
 ### 0. 目录批处理（零碎录音默认）
 

@@ -131,7 +131,11 @@ transcripts/
 
 ## 7. 千问等待与导出（实测）
 
-- 列表行 `ready` 只代表转写完成，不代表导读已生成。
+- **列表只有最近 10 条**：一次上传/导出不要超过 10 条。超过 10 条时较早的记录会从页面消失，即使云端还在也点不到；用 `scripts/batch_upload_export.py --chunk-size 10` 分批处理，或保留已有详情 URL。
+- **批量 helper**：`python3 <SKILL PATH>/scripts/batch_upload_export.py --manifest <batches.json> --out-dir <out>` 完成上传、等待、逐条导出 `原文.md`。manifest 项为 `{title, file}`。
+- **导出成功看文件**：点导出后轮询 `~/Downloads` 的 `标题_原文*.md` 新文件/更新时间，不要只等「导出成功」toast；toast 可能不出现但文件已经落盘。重名文件可能是 `标题_原文 (1).md`。
+- **task space 会过期**：跨 `ego-browser nodejs` 调用不要复用命名 space；批量 helper 在单次调用内创建 space 并完成全流程。
+- 列表行 `ready` 只代表上传/转写完成，不代表导读/原文已生成；导出前等在详情页看到 `全文概要`/`章节速览` 且无处理中状态，并确认「导出」按钮可用。刚解析完就点导出可能静默不落盘。
 - 不要只等「回顾处理中」消失；要等到导读文本真正有内容：`guide_text` 长度 >800，且不再包含「关键词处理中 / 回顾处理中」。
 - 导出时如果同名文件已存在，浏览器会生成 `导读 (1).md`、`原文 (1).md`；取匹配前缀中**最新修改时间**的文件，不能拿旧的空导读。
 - 合并批次用 `--manifest` 可以保留完整 title 和 `aweme_id`；默认目录枚举时 title 只取文件名 stem。

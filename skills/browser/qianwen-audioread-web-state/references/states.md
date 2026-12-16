@@ -19,6 +19,7 @@
 - 导出浮层、行菜单、重命名都是模态 UI，先处理才能回到页面。
 - 详情页的编辑/搜索是同一页面的子状态。
 - 列表进度只看**最新一行**，避免一条旧的失败记录永久卡住阅读。
+- 列表 DOM 只渲染**最近 10 条记录**（`最近记录 +N` 不展开、滚动也不加载更多）；这是 UI 限制，不要把列表当完整档案。需要处理超过 10 条时按 `<=10` 分批上传并立即导出。
 
 ## 状态表
 
@@ -29,7 +30,7 @@
 | S2_FILE_SELECTED | `file.selected>=1`，`confirm_enabled=true` | high | 设语言/翻译/发言人 → 截图 → 点一次「确认」 | 连续点确认、并行第二个上传 | toast「任务添加成功」；最新行进入上传中 |
 | S3_UPLOADING | 最新行 `status` 匹配 `上传中`（可能含 `N%`） | high | `waitForFunction` 轮询 | 再点确认、刷新页面、关闭标签页 | 状态变为解析中或完成 |
 | S4_PROCESSING | 最新行 `status` 匹配 `解析中/转写中/处理中/生成中/排队中` | high | 轮询；可先读旧记录 | 打开未完成的记录、重复上传 | 状态清空且时长>0 |
-| S5_LIST_READY | 至少一行 `state=ready`（无状态且时长>0） | high | 打开详情、导出、重命名、收藏、笔记 | 把 `00:00` 当完成 | 打开后进入详情状态 |
+| S5_LIST_READY | 至少一行 `state=ready`（无状态且时长>0） | high | 打开详情、导出、重命名、收藏、笔记 | 把 `00:00` 当完成；把时长>0 当作导读已生成 | 打开后进入详情状态；导出前等详情出现 `全文概要/章节速览` 且无处理中状态、导出按钮可用 |
 | S6_PROCESS_FAILED | 最新行 `status` 匹配 `失败/错误/已失效/无法处理`，且没有可读旧记录 | high | 记录文案并停；询问用户 | 盲目重试同一文件 | 用户决定换文件；重新探测 |
 | S7_ROW_MENU | `row_menu_items` 非空（导出/删除） | high | 导出或删除（删除先过门禁） | 在菜单外猜按钮 | 菜单关闭或进入下一状态 |
 | S8_RENAME_INLINE | `rename_input.visible=true` | high | 填标题 → Enter | 空标题、超长标题、并发改名 | toast「标题修改成功」；行标题更新 |
@@ -40,7 +41,7 @@
 | S13_DETAIL_SEARCH | 可见 input `placeholder=输入内容回车进行搜索` | high | 输入 → Enter → 读 1/N | 空查询、频繁切换关键词 | 点「取消」关闭；计数可见 |
 | S14_DETAIL_NOTES | 激活 tab=笔记；`.note-editor` 存在 | high | 点编辑区 → 粘贴 → 等自动保存 | 把 placeholder 当已保存 | 页脚「已保存于 HH:MM:SS」；刷新核对 |
 | S15_DETAIL_MINDMAP | 激活 tab=脑图；SVG 节点出现 | high | 读图或导出 .md | 直接改 SVG/节点 | 切回导读或导出成功 |
-| S16_EXPORTING | `toasts` 含「导出中」 | high | 等「导出成功」并核对文件 | 重复点导出、同时改格式 | toast「导出成功」；3 个 md 存在 |
+| S16_EXPORTING | `toasts` 含「导出中」或已点导出 | high | 轮询 `~/Downloads` 新文件；toast 仅作辅助 | 重复点导出、只等 toast 就重试、同时改格式 | `~/Downloads` 出现新的 `标题_原文*.md` 且大小>0；toast 可能缺失 |
 | S17_WORKSPACE | URL `/creations/` 或 `workspace=true` | high | 返回 audioread 页 | 在空间里批量删改 | 回到 `/discover/audioread` |
 | S_UNKNOWN | 无匹配；或 probe 缺键 | low | 截图、问用户、停 | 任何写入 | 重新探测 |
 
