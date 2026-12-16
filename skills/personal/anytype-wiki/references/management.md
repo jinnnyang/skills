@@ -7,6 +7,7 @@
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| v0.4.8 | 2026-12-16 | 空间选择与写入门槛（依 haiku 评审修订）：SKILL.md 选空间改为 1 用户点名 → 2 章程/类型匹配 → 3 唯一匹配才用并说明依据 → 4 default 仅单空间兜底；新增「写入前硬清单」7 项（含 bootstrap 例外、归属检查、去重、蓝图确认、自检）；Lint 要求显式 sid；ingest.md §-0 章程查找代码、蓝图加「空间」行、缓存键 `space_id:sha256`；README 口径同步 |
 | v0.4.7 | 2026-12-14 | Windows 启动修复：`Start-Process` 启动的 Anytype 会被 Job Object 连带杀死，改用 `explorer.exe (Get-Command Anytype).Path`。回收本地三个 ingest 脚本（application/lectotype/concepts）与 manifest；`api-v2-facts` 补 Mermaid/代码块实测（mermaid 围栏是 code 块，可预览形状是 `embed+processor=mermaid`） |
 | v0.4.6 | 2026-12-08 | 列表接口统一分页：新增 `Client._pages`（limit=1000 + `has_more`），用于 `spaces`/`types`/`properties`/`query_items`/`collection_items`。实测服务端默认 limit 25：本机 55 个属性只回 25；Handbook 的 Set 1180 条只回 25；types 21 条逼近上限。补分页与 lint 回归测试（30 项全过）。`lint` 的 `_eligible` 排除 wiki_log/wiki_memory/template，infra 对象不再误报 orphan/dead_end。Private 空间章程 v1 落地：内容类型 来源/概念/项目 + 复用 治疗记录，基础类型 wiki_memory/wiki_log；状态与领域用 text（API 不能铸 select 选项）；集合索引 4 个；13 个旧对象归档 |
 | v0.4.5 | 2026-12-08 | 新增 `merge_blocks(space, keep, dup, unique_only=True, dry_run=True)`：调用方显式给 keep/dup，只追加 dup 独有文本块；默认只预览，不自动归档；有 `properties.name` 时跳过名字首块（note 首块按内容处理）；补 9 个 FakeClient 测试 |

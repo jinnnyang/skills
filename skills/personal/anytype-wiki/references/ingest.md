@@ -2,7 +2,31 @@
 
 > `SKILL.md` 的模式一只给步骤；这里是可直接复制的代码与模板。第一次 Ingest 前通读一遍。
 > `<SKILL DIR>` = 包含 SKILL.md 的目录；`raw_dir` 默认 `<SKILL DIR>/raw`。
+> 开始前先过 `SKILL.md` 的「写入前硬清单」（空间章程 → 模式 → 类型 key → 去重 → 蓝图确认 → 自检）。
 > 所有 `c.*` 的参数以 `SKILL.md` 的「常用调用速查」为准；`sid` 来自 `c.space_id(空间名)`。
+
+## -0. 选空间（写入前第一件；按 SKILL.md「选哪个空间」判定序列）
+
+用户已指定空间名就直接 `sid = c.space_id(名)`。否则逐个空间找章程（对象名含「章程」；有 `wiki_memory` 类型时优先查该类型；若该空间章程另有命名，以章程/约定为准），把空间名 + 章程摘要/类型清单拿给用户确认，**不要只看 `default_space_id`**：
+
+```python
+def charter_of(space_id, c):
+    tmap = {x["name"]: (x.get("key") or x.get("id")) for x in c.types(space_id)}
+    k = tmap.get("wiki_memory")
+    if k:
+        hits = [x for x in c.search(space_id, query="章程", type=k)["data"] if "章程" in (x.get("name") or "")]
+        if hits:
+            return c.read(space_id, hits[0]["id"])
+    for x in c.search(space_id, query="章程")["data"]:
+        if "章程" in (x.get("name") or ""):
+            return c.read(space_id, x["id"])
+    return None
+
+for sp in c.spaces():
+    ch = charter_of(sp["id"], c)
+    print(sp["name"], sp["id"], "有章程" if ch else "无章程", (anytype_wiki.object_text(ch)[:120] if ch else ""))
+# 唯一匹配 → sid = 对应空间 id，并在回复里说明所选空间与依据；否则问用户
+```
 
 ## 0. 先赋值（后面所有代码都用这些变量）
 
@@ -45,8 +69,8 @@ def cache_save(cache):
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
 
 def already_ingested(path, space_id, c):
-    """返回 True 表示跳过；对象已删则清掉缓存条目继续。"""
-    h = sha256_file(path)
+    """返回 True 表示跳过；对象已删则清掉缓存条目继续。缓存键带空间 id，避免同一资料合法进多个空间时误 skip。"""
+    h = f"{space_id}:{sha256_file(path)}"
     cache = cache_load()
     hit = cache.get(h)
     if not hit:
@@ -74,6 +98,7 @@ skip, h, cache = already_ingested(path, sid, c)
 
 ```markdown
 ### 提取蓝图：<标题>
+- 空间：<名称>（依据：章程目的/类型匹配）
 - 一句话摘要：
 - 核心论点与关键数据：
 - 实体（人名/产品/组织/数据集）：
