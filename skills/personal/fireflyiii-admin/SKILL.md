@@ -154,6 +154,7 @@ Firefly III 装上后主币种默认是 **EUR**，所有汇总、图表、首页
 | "余额趋势 / 曲线" | `GET v1/chart/account/overview?start=&end=&period=1M` |
 | "查某笔交易 / 找关键词" | `GET v1/search/transactions?query=` |
 | "这个账户 / 这个分类的 ID 是几" | `GET v1/autocomplete/<资源>?query=` |
+| "余额和 App 对不上 / 月度对账 / 改期初" | `GET v1/accounts` 看 `current_balance`；流程见 `references/operations.md` §11 |
 | "改这笔交易的分类/预算/金额" | 先 `GET v1/transactions/{组ID}`，再 `PUT` 回写 split |
 | "导出 / 清空" | `v1/data/export/*`、`v1/data/destroy`（后者不可逆） |
 
@@ -294,7 +295,7 @@ JSON
 踩过的坑，违反会静默出错：
 
 1. **写操作先展示再执行**：删除、批量更新、改预算额度、提交交易前，把要动的东西（ID + 名称 + 金额/影响范围）列给用户，确认后再调。
-2. **改交易用 split 数组**：`PUT v1/transactions/<组ID>` 的 body 是 `{"transactions":[{...}]}`，每个 split 必须带 `transaction_journal_id`；只改一条也要放在数组里。改核心字段时先 `GET` 拿完整 split 再整体回写，最小局部更新容易漏。
+2. **改交易用 split 数组**：`PUT v1/transactions/<组ID>` 的 body 是 `{"transactions":[{...}]}`，每个已有 split 必须带 `transaction_journal_id`（新增的 split 不带）；只改一条也要放在数组里。**改成多 split 时 body 顶层还要带 `group_title`**（缺了 422「在有多笔交易时，组标题为必填项」）。改核心字段时先 `GET` 拿完整 split 再整体回写，最小局部更新容易漏。
 3. **预算额度用 `POST v1/budgets/{id}/limits`**，不是 `/v1/budget-limits`（后者只有 GET）。改预算本身传 `budget_id`，`budget_name` 在 update schema 里标为只读。
 4. **`source_name` 不会自动建账户**：名字对不上直接 422（"没有找到有效的来源账户"）。目标方向 `destination_name` 缺失时会自动新建，会污染账户表——优先用 ID，或先建账户。
 5. **金额是字符串**：`"amount": "20.00"`。日期 ISO 8601 带时区，不要用 `00:00:00` 占位。
@@ -323,7 +324,10 @@ JSON
     ```
     它会跳过 PDF/CSV 和已合规的图，跳过自己生成的 `*-opt.jpg`。
 12. **负债账户要补 `interest`，否则 UI 露 `% ((firefly.interest_calc_null))`**：这是 Firefly 模板缺翻译键的 bug，不是数据坏了。建完负债账户后 `PUT /v1/accounts/{id}` 补 `{"interest": "2.05", "interest_period": "yearly"}`；无息借款填 `"0"`。详见 `references/operations.md` §8。
-13. 更多 payload 模板、统计维度矩阵、错误码全表见 `references/operations.md`。
+13. **账户类型决定 `type`**：`transfer` 两端必须都是 asset（银行卡、信用卡、预付卡、证券户都算 asset）；`withdrawal` 的目标只能是 expense 户——把 asset 填成目标会 422「找不到有效的目标账户」（例如 银行卡 → 预付/抖音团购券 要用 `transfer`，不能用 `withdrawal`）；`deposit` 的来源同理只能是 revenue（或负债，见 §10）。
+14. **改期初余额要带日期**：`PUT v1/accounts/{id}` 改 `opening_balance` 时必须同时传 `opening_balance_date`，否则期初不变（余额也不变）。新建资产户时 `opening_balance` + `opening_balance_date` 一起给。
+15. **对账（余额校准）**：`GET v1/accounts` 的 `current_balance` 是字符串，比余额前先 `float()`；差额先归因再补录，说不清来源就记对账调整。完整流程与对账调整账户的用法见 `references/operations.md` §11。
+16. 更多 payload 模板、统计维度矩阵、错误码全表见 `references/operations.md`。
 
 ## 6. 边界
 

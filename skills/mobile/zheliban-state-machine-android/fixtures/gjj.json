@@ -1,0 +1,10 @@
+{
+ "app": "浙里办",
+ "package": "com.hanweb.android.zhejiang.activity",
+ "texts": [
+  "公积金查询",
+  "住房公积金",
+  "个人账户信息",
+  "公积金提取"
+ ]
+}

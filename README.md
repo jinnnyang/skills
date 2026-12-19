@@ -46,12 +46,26 @@ skills/
 │   │   ├── qianwen-audioread-web-state/     # 千问音视频速读状态机（自研，转写/导出/删除门禁）
 │   │   └── qr-login-relay/                  # 扫码登录转发为文本二维码 + 后台看守（自研）
 │   ├── desktop/
-│   │   └── ths-state-machine-intel-mac14/   # 同花顺 macOS 桌面状态机（自研，Intel Mac/macOS 14）
+│   │   ├── ths-state-machine-intel-mac14/   # 同花顺 macOS 桌面状态机（自研，Intel Mac/macOS 14）
+│   │   └── zhezhengding-gui/                # 浙政钉桌面版 GUI 状态机（自研，Windows，含群文件下载）
+│   ├── mobile/
+│   │   ├── use-phone/                       # 操作真实 Android 手机（Pinky MCP / adb / Termux SSH，自研）
+│   │   ├── bankcomm-state-machine-android/  # 交通银行余额状态机（自研，只读）
+│   │   ├── icbc-state-machine-android/      # 工商银行余额/明细状态机（自研，只读）
+│   │   ├── ccb-state-machine-android/       # 建设银行余额/明细状态机（自研，只读）
+│   │   ├── cmb-state-machine-android/       # 招商银行余额/车贷状态机（自研，只读）
+│   │   ├── mybank-state-machine-android/    # 网商银行余利宝/周利宝状态机（自研，只读）
+│   │   ├── galaxy-state-machine-android/    # 银河证券资产状态机（自研，只读）
+│   │   ├── zheliban-state-machine-android/  # 浙里办公积金状态机（自研，只读）
+│   │   ├── alipay-state-machine-android/    # 支付宝总资产/月度账单状态机（自研，只读）
+│   │   ├── wechat-state-machine-android/    # 微信零钱/零钱明细状态机（自研，只读，OCR）
+│   │   └── wxxq-state-machine-android/      # 王者万象棋对局状态机（自研，OCR 分类器）
 │   ├── gitnexus/
 │   │   └── ...                      # GitNexus 代码知识图谱 12 件套（bundled 自 npm gitnexus 1.6.12, 仅供个人内部使用）
 │   ├── personal/
 │   │   ├── fireflyiii-account/      # 记账判断层（自研）：会计知识路由 + 借贷平衡核验
 │   │   ├── fireflyiii-admin/        # Firefly III 操作（自研）：账户/交易/预算/报表/导入导出
+│   │   ├── firefly-monthly-reconcile/  # Firefly III 月度对账 SOP（自研）：逐账户对平、补录/对账调整
 │   │   ├── omniroute-admin/         # OmniRoute 网关管理 API（自研，地址与密钥首跑配置，无内置默认）
 │   │   ├── llm-wiki/                # LLM Wiki 兼容别名（自研；实现与命令在 llm-wiki-admin）
 │   │   ├── llm-wiki-admin/          # LLM Wiki 维护与查询（自研：自包含；队列/重试/Review/页面/运维 + status/search/read/chat；Windows launcher）
@@ -71,6 +85,7 @@ skills/
 │       ├── skills-ecosystem/        # 元技能：用 npx skills 管理技能生态（发现/安装/更新/移除，自研，参考 vercel-labs/skills docs, MIT）
 │       ├── verifier-hub/            # 产物确定性校验 CLI（vendor 自 Doubao 桌面端技能，仅个人内部使用）
 │       ├── gui-state-machine-skill/ # 元技能：把网站流程整理成状态机技能（自研）
+│       ├── troubleshooting-sop/     # 元技能：失效排查与故障诊断方法论（自研：七步骨架/报告模板）
 │       └── writing-for-agents/      # 元技能：给 agent 写文档的方法论（vendor 自 mattpocock/skills, MIT）
 ├── spec/
 │   └── agent-skills-spec.md         # 规范指针（正文见 agentskills.io/specification）
@@ -97,6 +112,7 @@ skills/
 - `github/github-state-machine`：2026-12-11 收编的自研 GitHub 状态机；API/`gh` 优先、浏览器回退，fixtures 为探针与分类样本。
 - `personal/llm-wiki`、`personal/llm-wiki-admin`：2026-12-12 收编的自研本机 wiki 查询/维护技能。`llm-wiki-admin` 已自包含（内置 `scripts/llm_wiki.py`、`config.example.json`、Windows launcher），可单独安装，负责队列、Review、页面、运维，并提供 status/search/read/chat；2026-12-14 起 `llm-wiki` 退化为兼容别名（CLI 与 `import llm_wiki` 转发到 admin），不再维护第二份实现。`llm-wiki-admin` 同时补充了新建项目与导入流程文档。token 不入库。
 - `browser/douyin-to-wiki`：2026-12-14 新建的工作流编排技能（v1）。串起 `douyin-web-state-machine`、`qianwen-audioread-web-state`、`llm-wiki-admin`；自身只维护 manifest、阶段、差量、幂等门禁和 wiki 导入，不复制选择器/API/状态策略。
+- `personal/fireflyiii-admin`、`personal/fireflyiii-account`、`personal/firefly-monthly-reconcile`、`mobile/*`（`use-phone` + 10 个 `*-state-machine-android`）、`desktop/zhezhengding-gui`、`meta/troubleshooting-sop`：2026-12-19 从 `~/.prime/agent/skills` 同步的自研技能。`fireflyiii-admin` 增 §11 对账（余额校准）与账户类型/改期初字段规则；`fireflyiii-account` 增 PR14–PR20 对账规则；新增月度对账 SOP、Android 手机状态机套件（原 `*-android-sm` 更名）、浙政钉桌面 GUI、失效排查方法论。
 - `personal/*`：fireflyiii 系、wechat-ilink、anytype-wiki 为自研（前两者 2026-11-28、anytype-wiki 2026-12-08 从 `~/.prime/agent/skills` 收编；安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。

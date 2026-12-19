@@ -449,3 +449,71 @@ transfer   负债→资产   ERR 422
 ```
 
 所以"还房贷"是 `withdrawal 借记卡 → 房贷`，"放款"是 `deposit 房贷 → 借记卡`。写反了余额方向就反。
+
+## 11. 对账（余额校准）
+
+触发："对账 / 同步这个月 / 余额对不对 / 改期初"。一条完整流程：
+
+1. `GET v1/accounts`（或 `ff.py list v1/accounts`）拿每个 asset/liability 的 `current_balance`（**字符串**，比较前 `float()`）和 `notes`（上次核对日期、口径常记在这里）。
+2. 手机上逐账户读当前余额（走对应 *-state-machine-android / 对账技能）。
+3. 差额 = App 余额 − 账面余额。**先归因再补录**，别先把期初拉过去。
+4. 归因优先级：
+   - 漏记 / 多记交易 → 用 App 明细页补录。明细里每笔后面有「余额」（余额链），可逐笔验算；顶部「总支出 N 共 X 笔 / 总收入」可以校总数
+   - 收益 / 利息 → `deposit 收入/利息 → 资产`（或 `收入/其他`）
+   - 净值 / 估值浮动 → `withdrawal 资产 → 账务调整`（或按重估口径单列）
+   - 期初口径错 → 直接改 `opening_balance`（§11.1）
+   - 查不清来源 → 记「对账调整」一笔（§11.2），摘要 `对账调整·<原因>`
+5. 写完复算：`GET v1/accounts/{id}` 的 `current_balance` 要正好等于目标。
+
+### 11.1 改期初
+
+```bash
+# 只传 opening_balance 不生效 —— 必须同时传 opening_balance_date
+ff.py raw PUT v1/accounts/131 --data '{"name":"预付/抖音团购券","type":"asset","account_role":"defaultAsset","currency_code":"CNY","opening_balance":"339.38","opening_balance_date":"2026-10-31"}'
+```
+
+- 期初是账户字段，`current_balance` 立刻按新期初重算；不要另外删改那条 `initial-balance` 交易。
+- 改期初会同时影响历史月份报表；只有「历史已对平、现在差一点」或「一开始口径就错」才动。
+- `opening_balance_date` 决定期初落在哪个月。
+
+### 11.2 对账调整的方向
+
+| 要的效果 | 写法 |
+|---|---|
+| asset（含信用卡 asset）要 **+x** | `deposit  收入/对账调整 → 资产` |
+| asset 要 **−x** | `withdrawal  资产 → 账务调整`（expense 户） |
+| 负债（loan，余额是负数）| 记一条后 `GET` 看余额方向；方向反了就把 source / destination 对调（`deposit 负债 → 收入/对账调整` 会让负债更负） |
+
+摘要统一 `对账调整·<原因>`，别把调整混进消费 —— 否则月度支出/分类报表会被污染。
+
+### 11.3 本轮实测的 422 速查
+
+| 请求 | 报错 | 修法 |
+|---|---|---|
+| `withdrawal` 目标写 asset 户（如 `预付/抖音团购券`） | 「找不到有效的目标账户」 | 用 `transfer`（asset ↔ asset） |
+| `deposit` 来源写 asset 户（如 `支付宝/职工福利`） | 「没有找到有效的来源账户」 | 用 `withdrawal`：asset → expense |
+| `PUT v1/transactions/<组ID>` 改成多 split | 「在有多笔交易时，组标题为必填项」 | body 顶层加 `group_title` |
+| `PUT` 已有 split 不带 `transaction_journal_id` | 新建了 split 或报错 | 每个已有 split 回填 id；新 split 不带 |
+| 改 `opening_balance` 没带 date | 期初不变 | 同传 `opening_balance_date` |
+| `PUT v1/accounts/{id}` 缺 name/type | 422 | 至少回填 `name`、`type`、`account_role`、`currency_code` 再改字段 |
+
+### 11.4 新建账户（对账时常用）
+
+```json
+// 新支出户
+{"name":"湖州龙都装饰科技","type":"expense","currency_code":"CNY"}
+// 新资产户 + 期初（= 现在余额）
+{"name":"招行/黄金","type":"asset","account_role":"defaultAsset","currency_code":"CNY","opening_balance":"5.57","opening_balance_date":"2026-12-19"}
+```
+
+- 新资产户的 `current_balance` 立刻等于 `opening_balance`。
+- 新建前先按名找（`GET v1/accounts` / `ff.py meta`），别重复建。
+- 命名先看 `~/agent-context/context/<机器>/firefly-ledger.md`（`机构/产品(尾号)`、`收入/xxx`、`预付/xxx`）。
+
+### 11.5 对账要验的不变量
+
+1. **余额链**：App 明细每笔后的余额，能从上笔推下一笔（有差异就是漏笔）。
+2. **汇总**：App 顶部「总支出 N 共 X 笔 / 总收入 N 共 Y 笔」= 自己逐笔求和 + 笔数。
+3. **分项和**：总资产 = 各分项之和（例：支付宝 总资产 = 余额宝可用 + 攒着 + 余额 + 稳健理财 + 进阶偏股 + 黄金 + 养老金；余额宝 = 可用 + 攒着）。
+4. **信用卡**：额度 − 可用额度 = 已用（通常含「未入账」）；与账面 `current_balance` 的差 = 未入账那几笔。
+5. **联动**：一笔提现/还款要在两边都对上（微信零钱提现 ↔ 招行 财付通入账；交行 0409 还款 ↔ 交行信用卡）。
