@@ -1,5 +1,5 @@
 ---
-name: zhezhengding-gui
+name: zhezhengding-state-machine-windows
 description: 操作桌面版浙政钉（DingTalkGov）的 GUI 状态机：按固定布局定位窗口、导航一级入口，搜索并打开会话，发送/撤回消息，以及定位群文件附件、下载并处理另存为。用于浙政钉桌面 GUI 的读取、下载和经确认的消息操作。
 ---
 

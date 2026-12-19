@@ -1,10 +1,10 @@
-# zhezhengding-gui
+# zhezhengding-state-machine-windows
 
 桌面版浙政钉（DingTalkGov）GUI 状态机：定位窗口、导航入口、搜索并打开会话、发送/撤回消息，以及定位群文件附件、下载并另存为。
 
 ## 来源
 
-本机自研（2026-12-18）。无上游仓库。原目录与安装副本：`~/.prime/agent/skills/zhezhengding-gui`。仓库副本与安装副本需手工同步。
+本机自研（2026-12-18）。无上游仓库。原目录与安装副本：`~/.prime/agent/skills/zhezhengding-state-machine-windows`。仓库副本与安装副本需手工同步。
 
 ## 触发
 
