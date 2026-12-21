@@ -73,6 +73,7 @@ Details: `references/state-model.md`, `references/recipes.md`, `references/revie
 - **Unknown means stop.** Do not guess a state to keep moving.
 - **No evidence, no penalty.** A timeout, offline error, or `ERR_NETWORK_CHANGED` is transport until a platform notice or an explicit 403/429 proves otherwise. Check connectivity before arming a cooldown.
 - **Pixels are evidence, not a shortcut.** OCR confidence and template scores are not states; a fuzzy read is not success.
+- **Expand/collapse affordances hide states.** A screen is not fully inventoried until its overflow and collapsible controls have been opened read-only. Record the closed and expanded forms as separate states. The control list and rules are in `references/state-model.md` §1 (Hidden surfaces).
 
 ## Screenshot policy
 
@@ -152,6 +153,7 @@ Details: `references/portability.md`.
 - One primary action per state. No "try three things" loops.
 - Every action has a **verify** step and an explicit unknown branch.
 - Read actions may retry once with new evidence. Write actions never retry while outcome is unknown.
+- **Batch stable read-only paths, verify at checkpoints.** Once a read-only path has been verified end to end, its steps may run as one bounded batch: a fixed sequence of stable targets, small randomized dwell between steps, counted against the session budget. Verify at each named state checkpoint, and stop the batch at the first unexpected signal, missing target, or new dialog, then re-observe. Writes, gates, and any step with a conditional branch stay single-step. Batching never replaces render-condition waits.
 - Web writes need a gate: preview, explicit confirmation, content fingerprint, and a cross-process receipt.
 - Use a session budget (time, searches, note opens, expands, writes/day). Stop on exhaustion.
 - Single-flight: one page, one action at a time (use `SingleFlight` or an equivalent lock file). Parallel tabs cause cross-page state.

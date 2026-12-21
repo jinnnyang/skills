@@ -59,6 +59,7 @@ skills/
 │   │   ├── zheliban-state-machine-android/  # 浙里办公积金状态机（自研，只读）
 │   │   ├── alipay-state-machine-android/    # 支付宝总资产/月度账单状态机（自研，只读）
 │   │   ├── wechat-state-machine-android/    # 微信零钱/零钱明细状态机（自研，只读，OCR）
+│   │   ├── xiaopeng-state-machine-android/  # 小鹏汽车 App 家充桩/订单状态机（自研，只读）
 │   │   └── wxxq-state-machine-android/      # 王者万象棋对局状态机（自研，OCR 分类器）
 │   ├── gitnexus/
 │   │   └── ...                      # GitNexus 代码知识图谱 12 件套（bundled 自 npm gitnexus 1.6.12, 仅供个人内部使用）
@@ -113,6 +114,7 @@ skills/
 - `personal/llm-wiki`、`personal/llm-wiki-admin`：2026-12-12 收编的自研本机 wiki 查询/维护技能。`llm-wiki-admin` 已自包含（内置 `scripts/llm_wiki.py`、`config.example.json`、Windows launcher），可单独安装，负责队列、Review、页面、运维，并提供 status/search/read/chat；2026-12-14 起 `llm-wiki` 退化为兼容别名（CLI 与 `import llm_wiki` 转发到 admin），不再维护第二份实现。`llm-wiki-admin` 同时补充了新建项目与导入流程文档。token 不入库。
 - `browser/douyin-to-wiki`：2026-12-14 新建的工作流编排技能（v1）。串起 `douyin-web-state-machine`、`qianwen-audioread-web-state`、`llm-wiki-admin`；自身只维护 manifest、阶段、差量、幂等门禁和 wiki 导入，不复制选择器/API/状态策略。
 - `personal/fireflyiii-admin`、`personal/fireflyiii-account`、`personal/firefly-monthly-reconcile`、`mobile/*`（`use-phone` + 10 个 `*-state-machine-android`）、`desktop/zhezhengding-state-machine-windows`、`meta/troubleshooting-sop`：2026-12-19 从 `~/.prime/agent/skills` 同步的自研技能。`fireflyiii-admin` 增 §11 对账（余额校准）与账户类型/改期初字段规则；`fireflyiii-account` 增 PR14–PR20 对账规则；新增月度对账 SOP、Android 手机状态机套件（原 `*-android-sm` 更名）、浙政钉桌面 GUI、失效排查方法论。
+- `mobile/xiaopeng-state-machine-android`：2026-12-21 新增小鹏汽车 App 只读状态机（我的家桩/家充设置/服务记录/商城订单）；`mobile/cmb-state-machine-android` 增 `S_FENCE`（录屏围栏用 `phone_handoff` 请机主处理）规则；`meta/gui-state-machine-skill` 增隐藏入口展开规则与稳定只读路径批量执行规则（经 Haiku 审阅后写入）。
 - `personal/*`：fireflyiii 系、wechat-ilink、anytype-wiki 为自研（前两者 2026-11-28、anytype-wiki 2026-12-08 从 `~/.prime/agent/skills` 收编；安装副本仍在用，更新需双向手工同步）；pc-optimizer vendor 自 Doubao（改名，无平台耦合）。
 - `documents/pdf`、`documents/sheet`：vendor 自 Doubao（2026-11-28）。pdf 纯本地 Python；sheet 已完成平台解耦（删飞书引擎与上传链路，仅本地 Excel/CSV）。两者填补原「docx/pdf/xlsx 按需自研」待办中的 pdf 与 xlsx 空缺。
 - `github/update-from-github`：自研通用工具（2026-11-29）：GitHub 子树镜像更新，哈希比对、全量备份、迁移提示；参数 --remote/--local/--dry-run/--yes。

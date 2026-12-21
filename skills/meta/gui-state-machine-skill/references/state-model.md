@@ -25,6 +25,8 @@ Native apps add:
 | Blocking | modal, system dialog, warning, confirmation |
 | External | closed, rate limited, server refusal |
 
+**Hidden surfaces.** Inventory expand/collapse controls together with the visible list: disclosure chevrons/triangles, `+`/`-` expanders, horizontal `...` overflow, vertical `⋮` kebab, gear/menu buttons, and "More" labels. Open a control only when opening it is read-only—no add, purchase, toggle, save, or navigation into a write form. Leave controls with an unknown or mutating effect unopened and mark them `[unverified]`. Add each revealed surface (menu, filter panel, sub-page) to the state table with its own open signal, separate from the closed state, because it usually keeps the same URL or window. Do not conclude a screen has no such entry until the affordance has been opened and recorded.
+
 For each state record:
 
 - URL pattern, or window/page identity for a native app.
