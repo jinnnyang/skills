@@ -1,0 +1,16 @@
+{
+  "template_section": "1) Single Video \u2014 Best Quality, MP4 Container When Possible",
+  "required_flags": [
+    "--no-playlist",
+    "-f",
+    "--merge-output-format",
+    "--download-archive",
+    "-o"
+  ],
+  "forbidden_flags": [
+    "--yes-playlist",
+    "-x"
+  ],
+  "format_selector_pattern": "-f\\s+\"bv\\*\\+ba/b\"",
+  "scenario": "Downloading a single public video"
+}

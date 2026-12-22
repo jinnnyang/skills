@@ -1,0 +1,12 @@
+{
+  "template_section": "3) Playlist Download",
+  "required_flags": [
+    "--yes-playlist",
+    "--download-archive",
+    "%(playlist_index)"
+  ],
+  "forbidden_flags": [
+    "--no-playlist"
+  ],
+  "scenario": "Downloading a full playlist"
+}

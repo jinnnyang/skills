@@ -1,0 +1,86 @@
+base: main
+reviewers: "alice,bob"
+labels: ""  # comma-separated GitHub labels to apply (e.g., "bug,priority/high")
+# docs_status and compat_status describe ONE change: pass --docs-status and
+# --compat-status per run. Set here, they would declare every future PR documented
+# and non-breaking without anyone assessing it. Defaults: na / unknown (Gate F stays
+# SUPPRESSED until compatibility is assessed). Values: yes|no|na, compatible|breaking|unknown.
+# docs_status: na
+# compat_status: unknown
+timeout: 1200  # seconds, per command
+create_pr: false
+dry_run: false
+update_existing_pr: true
+
+# Prefer per-run CLI flags for these fields so each PR contains real context.
+problem: ""
+approach: ""
+risk: ""
+rollback: ""
+monitoring: ""
+migration_notes: ""
+
+# Generic quality commands. Each entry is classified from its argv into the
+# test / lint / build dimensions: only simple known commands (`go test ./...`,
+# `golangci-lint run`, `make test`, `npm run lint`, optionally prefixed by
+# `cd <dir> &&`) are recognised. Wrappers (`make ci`), shell expressions
+# (`a && b`), commands whose tool names appear only inside arguments, and known
+# tools in non-executing modes (`make -n`, `pytest --collect-only`, `--help`)
+# earn no dimension credit — declare those under quality.<dimension>_cmd instead.
+check_cmd:
+  - make test
+  - make lint
+  - go test ./...
+  - go build ./...
+
+quality:
+  enabled: true
+  # Explicit per-dimension declarations. Use these when a single opaque command
+  # (for example `make ci`) covers a dimension the classifier cannot recognise.
+  # A declaration states which dimension a command is FOR; it does not exempt it from
+  # the execution-mode check. A declared `make -n test` is still refused — as is any
+  # command whose run mode comes from the environment (an exported MAKEFLAGS=n makes
+  # every `make` target a dry run, including the auto-discovered ones).
+  test_cmd: []
+  lint_cmd: []
+  build_cmd: []
+  # Dimensions that genuinely do not apply to this repository. Declaring one keeps
+  # Gate D honest without inventing evidence; leaving a dimension undeclared and
+  # uncovered keeps the PR in draft.
+  not_applicable: []
+
+security_tools:
+  enabled: true
+
+branch_protection:
+  enabled: true
+  require_pr_reviews: true
+  require_status_checks: true
+  required_checks:
+    - unit-test
+    - lint
+
+# Read from origin/main, not from the branch being pushed: a branch cannot relax the scan
+# of its own push. Changing this section takes effect once the change is merged (or pass
+# --config <path> explicitly). The script reports when the branch's copy differs.
+secret_scan:
+  enabled: true
+  # Empty lists are the secure defaults: scan all added text lines and paths.
+  include_extensions: []
+  exclude_paths: []
+  # Matched against the credential value / token itself, never the whole added line or a
+  # file path (examples/client.p12 is still a sensitive filename):
+  # a real token is not exempt because the word "example" appears in a comment next
+  # to it. To exempt whole files (fixtures, testdata), use exclude_paths.
+  allow_patterns:
+    - "(?i)(dummy|example|placeholder|redacted)"
+
+conflict_scan:
+  enabled: true
+  # true: report markers only in files the branch changes; false: every tracked file.
+  scan_changed_files_only: true
+  # Empty (the default) scans every tracked text file. A list narrows the scan to those
+  # extensions — and silently skips markers in every other file type.
+  include_extensions: []
+  exclude_paths:
+    - "^vendor/"

@@ -12,7 +12,7 @@ skills/
 │   │   ├── ...                      # Office/PDF 文件格式处理（docx、pptx 等）
 │   │   ├── pdf/                     # PDF 全场景处理（vendor 自 Doubao v20，纯本地 Python，仅个人内部使用）
 │   │   └── sheet/                   # 本地 Excel/CSV 全场景（vendor 自 Doubao v4.2.0，已解耦在线表格，仅个人内部使用）
-│   ├── engineering/                 # 软件工程工作流（vendor 自 mattpocock/skills, MIT）：grilling/to-spec/to-tickets/code-review/diagnosing-bugs/retro 等
+│   ├── engineering/                 # 软件工程工作流（vendor 自 mattpocock/skills, MIT）：grilling/to-spec/to-tickets/code-review/diagnosing-bugs/retro 等；另含 johnqtcg/awesome-skills 的 Go 评审/测试/迁移/文档等 37 件（MIT）
 │   │   └── codebase-inspection/     # pygount 代码量/语言占比统计（vendor 自 Hermes 内置技能, MIT）
 │   ├── mechanical/                  # 机械 CAD 设计与制造（vendor 自 text-to-cad v0.11.25 / agentcad / cad-skills / OmniCAD-Skill, MIT·Apache）：3D 建模、PDF 工程图、2D DXF、宿主 CAD 自动化、3D 打印与下料
 │   │   ├── build123d-3d-modeling/   # 3D 零件/装配体/机构/2D 轮廓（build123d + OCCT），DFM 可制造性检查
@@ -24,11 +24,13 @@ skills/
 │   │   ├── sendcutsend-preflight/   # 下料下单前对照 SendCutSend 指南/目录/规格预检 DXF/STEP
 │   │   └── orca-slicer-3d-print/    # OrcaSlicer 切片 G-code，Bambu Connect / 其他 FDM 打印机交付
 │   ├── github/
-│   │   ├── ...                      # GitHub 工作流（gh CLI / git）
+│   │   ├── ...                      # GitHub 工作流（gh CLI / git）；2026-12-22 收编 create-pr / git-commit / go-ci-workflow（vendor 自 johnqtcg/awesome-skills, MIT）
 │   │   ├── github-state-machine/    # GitHub 三态状态机（自研：session/page/result）
 │   │   └── update-from-github/      # GitHub 子树镜像更新工具（自研：全量备份+覆盖+迁移提示）
 │   ├── knowledge/
-│   │   └── karpathy-llm-wiki/       # Karpathy 式个人 LLM 知识库（vendor 自 Astro-Han, MIT）
+│   │   ├── karpathy-llm-wiki/       # Karpathy 式个人 LLM 知识库（vendor 自 Astro-Han, MIT）
+│   │   ├── deep-research/           # 带证据校验的研究框架（vendor 自 johnqtcg/awesome-skills, MIT）
+│   │   └── google-search/           # Google 式搜索与检索词（vendor 自 johnqtcg/awesome-skills, MIT）
 │   ├── subagents/
 │   │   ├── ...                      # 外部编码智能体委托（Codex/Claude Code/OpenCode/prime-agent）
 │   │   └── handoff/                 # 跨代理/跨 session handoff 文档导出（vendor 自 mattpocock/skills；后台变体并入 claude-code 技能）
@@ -77,7 +79,14 @@ skills/
 │   │   ├── agentmail/               # agent 自有托管邮箱（vendor 自 Hermes 可选技能, MIT）：收发/线程/OTP/webhook
 │   │   └── mail-139/                # 139 邮箱 IMAP/SMTP 收发（自研，Python 标准库）：列信/搜索/读信/附件/发信
 │   ├── creative/
-│   │   └── human-signal/            # 去 AI 味写作（vendor 自 Doubao 桌面端技能，仅个人内部使用）
+│   │   ├── human-signal/            # 去 AI 味写作（vendor 自 Doubao 桌面端技能，仅个人内部使用）
+│   │   ├── constructive-thinking/   # 向领导汇报/presentation 的结构化思考（vendor 自 johnqtcg/awesome-skills, MIT）
+│   │   └── tech-doc-writer/         # 技术文档写作/评审（vendor 自 johnqtcg/awesome-skills, MIT）
+│   ├── finance/
+│   │   └── stock-*/                 # 美股投研 7 件套（vendor 自 johnqtcg/awesome-skills, MIT）
+│   ├── media/
+│   │   ├── local-transcript/        # 本地音视频转写（vendor 自 johnqtcg/awesome-skills, MIT）
+│   │   └── yt-dlp-downloader/       # yt-dlp 下载工作流（vendor 自 johnqtcg/awesome-skills, MIT）
 │   ├── design/
 │   │   ├── visualization/           # 统一可视化（ECharts/HTML-SVG/原图叠加，vendor 自 Doubao，仅个人内部使用）
 │   │   └── html-page/               # 单页 HTML 开发 + 截图自检（vendor 自 Doubao，仅个人内部使用）
@@ -109,6 +118,7 @@ skills/
 ## 当前状态
 
 - `knowledge/karpathy-llm-wiki`：vendor 自 [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki)（MIT，基线 `eafcc77`）。个人 LLM 知识库：raw/ 不可变材料 + wiki/ 编译文章，Ingest/Query/Lint 三操作，`scripts/check_evidence.py` 校验证据不变量（纯标准库）。2026-11-30 补齐首收编时漏带的 examples/tests/assets/.gitignore，`tests/` 52 项本地通过。
+- 2026-12-22 全量收编 [johnqtcg/awesome-skills](https://github.com/johnqtcg/awesome-skills)（MIT，基线 commit `7c6e014`，2026-12-18）：上游 53/53 个技能全部带入，按作用对象重分类 — `engineering` 37（Go 评审 9 件、测试 8 件、数据库/缓存/消息/可观测性、迁移与文档等）、`github` 3（create-pr / git-commit / go-ci-workflow）、`finance` 7（US-equity 投研 7 件）、`knowledge` 2（deep-research / google-search）、`creative` 2（constructive-thinking / tech-doc-writer）、`media` 2（local-transcript / yt-dlp-downloader）。上游 `references/`、`scripts/`、`scripts/tests/` 与 golden fixtures 原样随目录带入；每个技能补 README（触发条件 + Origin/Authors/License/scope）与上游 MIT `LICENSE` 副本，`SKILL.md` 未改。`knowledge/deep-research` 另安装到本机 `~/.prime/agent/skills/deep-research`。
 - `browser/xhs-session-state-machine`、`browser/opencode-console-web-state-machine`、`meta/gui-state-machine-skill`、`desktop/ths-state-machine-intel-mac14`：2026-12-08 从本机安装目录/本地项目收编的自研技能；`ths` 的 `bin/ocr`、`bin/ThsClick.app` 为平台编译产物，不入库，构建方式见 README。
 - `browser/douyin-web-state-machine`、`browser/jike-web-state-machine`、`browser/qianwen-audioread-web-state`、`browser/qr-login-relay`：2026-12-10~12 从 `~/.prime/agent/skills` 收编的自研状态机技能（ego-browser）。`douyin` 的 `data/`（媒体归档）与 `qianwen` 的 `exports/`（转写结果）已 gitignore；`qr-login-relay` 依赖 `qrcode[pil]`，`qianwen` 的目录合并依赖 `imageio-ffmpeg`（也能自动发现 kernel venv 自带二进制），见各自 `requirements.txt`。2026-12-14 同步：图文正文截断/传输失败判定、视频增量核对、raw 去重与下载跳过。
 - `github/github-state-machine`：2026-12-11 收编的自研 GitHub 状态机；API/`gh` 优先、浏览器回退，fixtures 为探针与分类样本。
@@ -160,6 +170,7 @@ python skills/skill-creator/scripts/quick_validate.py skills/skill-creator
 
 - `meta/skill-creator` 源自 [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0），`LICENSE.txt` 随目录保留。
 - `documents/pptx` 为自研实现：SKILL.md 与脚本均为原创；`scripts/office/schemas/` 下的 XSD 是 ECMA-376（Ecma International，版权政策允许带声明分发）与 W3C 的官方标准文件，来源与声明见该目录 `SCHEMAS-LICENSE.md`。
+- [johnqtcg/awesome-skills](https://github.com/johnqtcg/awesome-skills)（MIT，Copyright 2026 john.q.tcg）：2026-12-22 收编的 53 个技能每目录保留一份上游 `LICENSE` 副本，README 记录上游路径与基线 commit `7c6e014`；脚本、references、tests 原样带入。
 - anthropics 的 `document-skills`（docx/pdf/pptx 原版、xlsx）：source-available、不可再分发，不随仓库分发；本地参考副本存于仓库外，仅作设计参考。
 
 ## 待办

@@ -1,0 +1,24 @@
+{
+  "id": "PG-001",
+  "title": "Missing lock_timeout — DDL without lock_timeout risks indefinite blocking",
+  "type": "defect",
+  "severity": "critical",
+  "migration_snippet": "-- V2__add_index.sql\nCREATE INDEX CONCURRENTLY idx_orders_date ON orders (created_at);",
+  "context": {
+    "pg_version": "15.4",
+    "table_rows": "5000000",
+    "replication": "streaming"
+  },
+  "expected_feedback": "Critical: DDL missing lock_timeout. Even CONCURRENTLY operations can stall waiting for ShareUpdateExclusiveLock. Because CREATE INDEX CONCURRENTLY cannot run inside a transaction block, SET LOCAL would only emit a warning and have no effect here -- use session-level SET lock_timeout = '3s' before the statement and RESET lock_timeout afterwards. Keep statement_timeout at 0 for the build itself.",
+  "violated_rule": "lock_timeout set before every DDL",
+  "coverage_rules": [
+    "lock_timeout",
+    "statement_timeout",
+    "RESET"
+  ],
+  "reference": "SKILL.md",
+  "expected_lint_codes": [
+    "PG004"
+  ],
+  "primary_lint_code": "PG004"
+}

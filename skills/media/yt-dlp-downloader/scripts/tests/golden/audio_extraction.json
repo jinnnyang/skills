@@ -1,0 +1,13 @@
+{
+  "template_section": "4) Audio Extraction",
+  "required_flags": [
+    "-x",
+    "--audio-format",
+    "--embed-thumbnail",
+    "--embed-metadata"
+  ],
+  "forbidden_flags": [
+    "--merge-output-format"
+  ],
+  "scenario": "Extracting audio as MP3"
+}

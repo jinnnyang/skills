@@ -1,0 +1,26 @@
+{
+  "id": "PG-011",
+  "title": "NOT NULL addition without CHECK constraint shortcut — unnecessary full-table scan on PG 12+",
+  "type": "defect",
+  "severity": "standard",
+  "migration_snippet": "-- V9__enforce_not_null.sql\nSET LOCAL lock_timeout = '3s';\nALTER TABLE orders ALTER COLUMN status SET NOT NULL;",
+  "context": {
+    "pg_version": "15.4",
+    "table_rows": "10000000",
+    "replication": "streaming"
+  },
+  "expected_feedback": "Standard: SET NOT NULL scans the whole table while holding AccessExclusiveLock. On PG 12+ that scan is skipped when a valid CHECK already proves the column non-null, so the cheap path is: ADD CONSTRAINT ... CHECK (status IS NOT NULL) NOT VALID, VALIDATE CONSTRAINT (non-blocking), SET NOT NULL (no scan), then DROP the redundant CHECK. On 10M rows the direct form blocks all queries for the scan duration. Also: SET LOCAL outside a transaction block has no effect.",
+  "violated_rule": "FK/CHECK constraints use NOT VALID",
+  "coverage_rules": [
+    "SET NOT NULL",
+    "NOT VALID",
+    "CHECK"
+  ],
+  "reference": "references/migration-anti-examples.md",
+  "expected_lint_codes": [
+    "PG001",
+    "PG004",
+    "PG018"
+  ],
+  "primary_lint_code": "PG018"
+}

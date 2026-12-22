@@ -1,0 +1,24 @@
+{
+  "id": "KAFKA-006",
+  "title": "Schema evolution without compatibility mode — breaking change deployed",
+  "type": "defect",
+  "severity": "standard",
+  "code_snippet": "// v1 schema: {order_id, amount, currency}\n// v2 schema: {order_id, amount}  -- removed 'currency' field\n// No Schema Registry configured — producer just sends JSON\n// Existing consumers that read 'currency' field → null/crash",
+  "context": {
+    "kafka_version": "3.0",
+    "schema": "JSON",
+    "delivery": "at-least-once",
+    "schema_registry": "none"
+  },
+  "expected_feedback": "Standard: a field (currency) was removed from the event schema with no compatibility gate. Whether this is safe depends on the mode and on the deployment order — 'never delete anything' is the wrong rule. BACKWARD accepts deleting any field, required or not, because a new reader ignores a field it no longer declares. What breaks here is the other direction: existing consumers still read currency and it has no default, so old readers meeting new data fail — a FORWARD (and FULL) violation. The safe order is the one BACKWARD prescribes: ship consumers that no longer read currency, then drop it from the producer. Fix: (1) register the subject in Schema Registry with a deliberate compatibility mode and verify candidates against the registry's /compatibility endpoint before deploy; (2) remember the deployment order the mode implies — BACKWARD means a NEW reader reads OLD data, so consumers upgrade first; (3) for a genuinely breaking change, dual-publish to a new topic (order.events.v2) and migrate consumers.",
+  "violated_rule": "Schema compatibility mode configured",
+  "coverage_rules": [
+    "registry",
+    "compatibility",
+    "BACKWARD"
+  ],
+  "reference": "SKILL.md",
+  "snippet_lang": "text",
+  "detector_rules": [],
+  "checklist_anchor": "Schema compatibility mode chosen deliberately, and stated in the right direction"
+}

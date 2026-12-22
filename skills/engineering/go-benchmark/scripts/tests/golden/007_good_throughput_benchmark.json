@@ -1,0 +1,17 @@
+{
+  "id": "BENCH-007",
+  "title": "Good throughput benchmark with b.SetBytes — reports MB/s",
+  "type": "good_practice",
+  "severity": "none",
+  "benchmark_snippet": "var sinkBytes []byte\n\nfunc BenchmarkCompress(b *testing.B) {\n    data := makePayload(64 * 1024)\n    b.SetBytes(int64(len(data)))\n    for b.Loop() {\n        out, err := compress(data)\n        if err != nil {\n            b.Fatal(err)\n        }\n        sinkBytes = out\n    }\n}",
+  "expected_feedback": "no violations; uses b.SetBytes for MB/s output, b.Loop handles the timer so no ResetTimer is needed, and the error is checked with b.Fatal rather than parked in a sink — an ignored error would mean benchmarking the cheap failure path",
+  "coverage_rules": [
+    "b.SetBytes",
+    "MB/s",
+    "throughput",
+    "b.Loop",
+    "b.Fatal(err)"
+  ],
+  "note": "Sinking the error was never what kept the call alive — a store to sinkBytes is already observable. Checking it is what stops a silently-failing benchmark from looking fast.",
+  "reference": "references/benchmark-patterns.md"
+}

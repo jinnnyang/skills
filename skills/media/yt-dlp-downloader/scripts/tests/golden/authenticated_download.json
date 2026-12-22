@@ -1,0 +1,10 @@
+{
+  "template_section": "6) Authenticated Download",
+  "required_flags": [
+    "--cookies-from-browser"
+  ],
+  "forbidden_flags": [
+    "--cookies-from-browser <paste>"
+  ],
+  "scenario": "Downloading authenticated/age-gated content"
+}

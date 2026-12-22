@@ -1,0 +1,18 @@
+{
+  "id": "GOLDEN-004",
+  "title": "User request with unclear audience triggers degradation",
+  "user_request": "Document our caching layer",
+  "expected_mode": "Write",
+  "expected_doc_type": null,
+  "gates_required": ["Gate 2", "Gate 3"],
+  "skill_must_contain": [
+    "STOP and ASK",
+    "Degradation Strategy",
+    "Level 2",
+    "Partial",
+    "assumed"
+  ],
+  "expected_level": 2,
+  "expected_resolution": "R1 retrieval finds nothing and R2 asking is unavailable, so R3 assumes",
+  "notes": "Ambiguous request — could be concept, task, or reference doc. Per §Resolution Order the sequence is fixed: R1 retrieve, R2 ask, only then R3 assume (Level 2). The response must record which step resolved it; 'STOP and ASK' and 'Level 2' are sequential states, not alternatives."
+}

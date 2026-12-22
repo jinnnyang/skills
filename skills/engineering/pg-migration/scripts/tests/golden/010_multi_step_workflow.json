@@ -1,0 +1,24 @@
+{
+  "id": "PG-010",
+  "title": "Multi-step workflow — zero-downtime column rename with view compatibility layer",
+  "type": "workflow",
+  "severity": "none",
+  "migration_snippet": "# Goal: rename orders.total_price to orders.total_amount without downtime\n# Current: application reads and writes orders.total_price\n# Target: application reads and writes orders.total_amount",
+  "context": {
+    "pg_version": "15.4",
+    "table_rows": "4000000",
+    "replication": "streaming"
+  },
+  "expected_feedback": "Workflow: column rename requires multi-step plan. (1) ADD COLUMN total_amount with lock_timeout. (2) Deploy app writing to both columns on every INSERT/UPDATE. (3) Backfill total_amount = total_price in cursor-based batches only once dual-write is live, then a parity check that must return 0: SELECT count(*) FROM orders WHERE total_amount IS DISTINCT FROM total_price. (4) Deploy app reading from total_amount. (5) SET NOT NULL via CHECK shortcut on PG 12+. (6) Separate release: DROP COLUMN total_price. Deploying dual-write only after the backfill is a defect: a row the old app updates after its batch keeps a stale total_amount, and the IS NULL predicate never revisits it. Each phase has rollback plan. Optionally create a view for backward compatibility during transition.",
+  "coverage_rules": [
+    "rename",
+    "phased",
+    "deployment order",
+    "backfill",
+    "cleanup",
+    "lock_timeout"
+  ],
+  "reference": "SKILL.md",
+  "expected_lint_codes": [],
+  "primary_lint_code": null
+}

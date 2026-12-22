@@ -1,0 +1,11 @@
+{
+  "scenario": "Evidence chain requirements and confidence levels",
+  "required_keywords": [
+    "Evidence Requirements",
+    "Minimum Evidence Chain",
+    "Target Confidence",
+    "fresh validator-controlled Web capture",
+    "typed evidence",
+    "Numeric Claim Labels"
+  ]
+}
