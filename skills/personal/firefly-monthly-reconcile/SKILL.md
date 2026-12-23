@@ -45,7 +45,8 @@ description: Firefly III 月度对账（“同步这个月的经济情况”）S
 |---|---|
 | 漏记消费 / 转账 / 还款 | 补交易（类型见 fireflyiii-admin §10） |
 | 利息 / 理财收益 | `deposit 收入/利息 → 资产`（或 `收入/其他`）|
-| 基金净值波动 | `withdrawal 资产 → 账务调整` 或重估口径 |
+| 投资持仓市值波动（未实现） | 跌：`withdrawal 持仓资产 → 投资损失/未实现`；涨：`deposit 投资收益/未实现 → 持仓资产`；分类 `投资/市值变动`、标签 `未实现` |
+| 非金融资产重估 | `账务调整` / 专项重估户（PR20） |
 | 期初口径错 | 改 `opening_balance` + `opening_balance_date` |
 | 查不清来源 | 对账调整：`收入/对账调整 → 资产`(+x) / `资产 → 账务调整`(−x) |
 | App 出现新产品（黄金/养老金…） | 新建 asset 户，`opening_balance` = 当前余额，`opening_balance_date` = 今天 |
