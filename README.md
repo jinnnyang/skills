@@ -66,6 +66,7 @@ skills/
 │   ├── personal/
 │   │   ├── fireflyiii-account/      # 记账判断层（自研）：会计知识路由 + 借贷平衡核验
 │   │   ├── fireflyiii-admin/        # Firefly III 操作（自研）：账户/交易/预算/报表/导入导出
+│   │   ├── fireflyiii-audit/        # Firefly III 独立只读审计（自研）：余额勾稽、分类、重复候选、凭证覆盖、PASS/FAIL 报告
 │   │   ├── firefly-monthly-reconcile/  # Firefly III 月度对账 SOP（自研）：逐账户对平、补录/对账调整
 │   │   ├── omniroute-admin/         # OmniRoute 网关管理 API（自研，地址与密钥首跑配置，无内置默认）
 │   │   ├── llm-wiki/                # LLM Wiki 兼容别名（自研；实现与命令在 llm-wiki-admin）
